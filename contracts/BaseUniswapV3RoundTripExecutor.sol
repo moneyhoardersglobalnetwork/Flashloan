@@ -3,7 +3,18 @@ pragma solidity ^0.8.24;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
-import {UniswapV3SingleHopAdapter} from "./adapters/UniswapV3SingleHopAdapter.sol";
+
+interface IBoundUniswapV3Adapter {
+    function EXECUTOR() external view returns (address);
+    function swapExactInputSingle(
+        address tokenIn,
+        address tokenOut,
+        uint24 fee,
+        uint256 amountIn,
+        uint256 amountOutMinimum,
+        uint256 deadline
+    ) external returns (uint256 amountOut);
+}
 
 /// @title BaseUniswapV3RoundTripExecutor
 /// @notice Narrow two-leg, same-venue executor for atomic Aave callback/fork validation.
@@ -24,18 +35,20 @@ contract BaseUniswapV3RoundTripExecutor {
     }
 
     address public immutable DEPLOYER;
-    UniswapV3SingleHopAdapter public immutable ADAPTER;
+    address public adapter;
     address public engine;
 
     error WrongChain();
     error InvalidConfiguration();
     error Unauthorized();
+    error AdapterAlreadySet();
     error EngineAlreadySet();
     error EngineNotSet();
     error InvalidRoute();
     error IntermediateBalanceMismatch();
     error FinalBalanceMismatch();
 
+    event AdapterConfigured(address indexed adapter);
     event EngineConfigured(address indexed engine);
     event RoundTripExecuted(
         address indexed borrowedAsset,
@@ -45,25 +58,34 @@ contract BaseUniswapV3RoundTripExecutor {
         uint256 finalOut
     );
 
-    constructor(address factory, address router, address policy) {
+    constructor() {
         if (block.chainid != BASE_CHAIN_ID) revert WrongChain();
-        if (
-            factory == address(0) || router == address(0) || policy == address(0)
-                || factory.code.length == 0 || router.code.length == 0 || policy.code.length == 0
-        ) revert InvalidConfiguration();
-
         DEPLOYER = msg.sender;
-        // Deploying the adapter here binds its immutable executor to this contract,
-        // avoiding a circular executor/adapter deployment dependency.
-        ADAPTER = new UniswapV3SingleHopAdapter(address(this), factory, router, policy);
+    }
+
+    /// @notice One-time binding to an adapter deployed against this executor's address.
+    /// @dev Deploy this executor first, then the adapter with executor=address(this).
+    function setAdapter(address adapter_) external {
+        if (msg.sender != DEPLOYER) revert Unauthorized();
+        if (adapter != address(0)) revert AdapterAlreadySet();
+        if (engine != address(0) || adapter_ == address(0) || adapter_.code.length == 0) {
+            revert InvalidConfiguration();
+        }
+        if (IBoundUniswapV3Adapter(adapter_).EXECUTOR() != address(this)) {
+            revert InvalidConfiguration();
+        }
+        adapter = adapter_;
+        emit AdapterConfigured(adapter_);
     }
 
     /// @notice One-time binding to the Aave engine that owns this executor.
-    /// @dev The deployer must configure this immediately after deploying the engine.
+    /// @dev Configure the adapter before deploying/binding the engine.
     function setEngine(address engine_) external {
         if (msg.sender != DEPLOYER) revert Unauthorized();
         if (engine != address(0)) revert EngineAlreadySet();
-        if (engine_ == address(0) || engine_.code.length == 0) revert InvalidConfiguration();
+        if (
+            adapter == address(0) || engine_ == address(0) || engine_.code.length == 0
+        ) revert InvalidConfiguration();
         engine = engine_;
         emit EngineConfigured(engine_);
     }
@@ -72,7 +94,7 @@ contract BaseUniswapV3RoundTripExecutor {
     /// @dev The Aave engine independently enforces principal + premium + minProfit.
     function execute(address asset, uint256 amount, bytes calldata params) external {
         if (msg.sender != engine) revert Unauthorized();
-        if (engine == address(0)) revert EngineNotSet();
+        if (engine == address(0) || adapter == address(0)) revert EngineNotSet();
         if (asset == address(0) || amount == 0) revert InvalidRoute();
 
         RouteParams memory route = abi.decode(params, (RouteParams));
@@ -89,8 +111,8 @@ contract BaseUniswapV3RoundTripExecutor {
         uint256 intermediateBefore = intermediate.balanceOf(address(this));
 
         borrowed.safeTransferFrom(msg.sender, address(this), amount);
-        borrowed.forceApprove(address(ADAPTER), amount);
-        uint256 intermediateOut = ADAPTER.swapExactInputSingle(
+        borrowed.forceApprove(adapter, amount);
+        uint256 intermediateOut = IBoundUniswapV3Adapter(adapter).swapExactInputSingle(
             asset,
             route.intermediateToken,
             route.firstFee,
@@ -102,8 +124,8 @@ contract BaseUniswapV3RoundTripExecutor {
             revert IntermediateBalanceMismatch();
         }
 
-        intermediate.forceApprove(address(ADAPTER), intermediateOut);
-        uint256 finalOut = ADAPTER.swapExactInputSingle(
+        intermediate.forceApprove(adapter, intermediateOut);
+        uint256 finalOut = IBoundUniswapV3Adapter(adapter).swapExactInputSingle(
             route.intermediateToken,
             asset,
             route.secondFee,
