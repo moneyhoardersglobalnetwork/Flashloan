@@ -22,7 +22,7 @@ run("Uniswap V3 Base fork smoke checks", function () {
       fee: 500,
     });
     expect(quote.chainId).to.equal(8453);
-    expect(quote.amountOut).to.be.greaterThan(0n);
+    expect(quote.amountOut > 0n).to.equal(true);
     expect(quote.blockNumber).to.be.greaterThan(0);
     expect(quote.blockHash).to.match(/^0x[0-9a-fA-F]{64}$/);
     expect(quote.quoter).to.equal(UNISWAP_QUOTER_V2);
@@ -78,9 +78,9 @@ run("Uniswap V3 Base fork smoke checks", function () {
       sqrtPriceLimitX96: 0
     });
     const quotedOut = quote.amountOut as bigint;
-    expect(quotedOut).to.be.greaterThan(0n);
+    expect(quotedOut > 0n).to.equal(true);
     const minimumOut = (quotedOut * 9900n) / 10000n;
-    expect(minimumOut).to.be.greaterThan(0n);
+    expect(minimumOut > 0n).to.equal(true);
 
     const [operator] = await ethers.getSigners();
     const Executor = await ethers.getContractFactory("MockDexExecutor");
@@ -128,7 +128,7 @@ run("Uniswap V3 Base fork smoke checks", function () {
     const executorWethAfter = await weth.balanceOf(await executor.getAddress());
     const executorUsdcAfter = await usdc.balanceOf(await executor.getAddress());
     expect(executorWethBefore - executorWethAfter).to.equal(amountIn);
-    expect(executorUsdcAfter - executorUsdcBefore).to.be.greaterThanOrEqual(minimumOut);
+    expect(executorUsdcAfter - executorUsdcBefore >= minimumOut).to.equal(true);
     expect(await weth.balanceOf(await adapter.getAddress())).to.equal(0n);
     expect(await usdc.balanceOf(await adapter.getAddress())).to.equal(0n);
   });
