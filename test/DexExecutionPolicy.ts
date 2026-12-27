@@ -29,7 +29,7 @@ describe("DexExecutionPolicy", function () {
       overrides.tokenOut ?? await f.tokenOut.getAddress(),
       overrides.amountIn ?? 100n,
       overrides.minAmountOut ?? 95n,
-      overrides.data ?? (f.selector + "00".repeat(32)
+      overrides.data ?? (f.selector + "00".repeat(32))
     );
   }
 
