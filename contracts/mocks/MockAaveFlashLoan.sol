@@ -25,7 +25,13 @@ contract MockPoolAddressesProvider {
 contract MockAavePool {
     using SafeERC20 for IERC20;
     uint256 public immutable premium;
+    bool public skipRepayment;
+
     constructor(uint256 premium_) { premium = premium_; }
+
+    function setSkipRepayment(bool skip) external {
+        skipRepayment = skip;
+    }
 
     function flashLoanSimple(address receiver, address asset, uint256 amount, bytes calldata params, uint16)
         external
@@ -33,7 +39,9 @@ contract MockAavePool {
         IERC20(asset).safeTransfer(receiver, amount);
         bool ok = IMockFlashLoanReceiver(receiver).executeOperation(asset, amount, premium, msg.sender, params);
         require(ok, "CALLBACK_FAILED");
-        IERC20(asset).safeTransferFrom(receiver, address(this), amount + premium);
+        if (!skipRepayment) {
+            IERC20(asset).safeTransferFrom(receiver, address(this), amount + premium);
+        }
     }
 }
 
