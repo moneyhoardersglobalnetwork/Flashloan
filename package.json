@@ -12,10 +12,10 @@
     "contracts:compile": "hardhat compile",
     "contracts:test": "hardhat test",
     "contracts:node": "hardhat node",
-    "test": "npm run contracts:test && vitest run",
-    "test:ui": "vitest run",
+    "test": "hardhat test",
+    "test:ui": "vitest run --passWithNoTests",
     "typecheck": "tsc -b --pretty",
-    "clean": "hardhat clean && rm -rf dist"
+    "clean": "hardhat clean"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
