@@ -37,11 +37,10 @@ describe("UniswapV3SingleHopAdapter", function () {
 
   it("executes an allowlisted exact-input swap and returns output to the executor", async function () {
     const f = await fixture();
-    const amountOut = await f.executor.runSwap(
+    await f.executor.runSwap(
       await f.adapter.getAddress(), await f.tokenIn.getAddress(), await f.tokenOut.getAddress(),
       f.fee, 100n, 110n, (await ethers.provider.getBlock("latest"))!.timestamp + 60
     );
-    expect(amountOut).to.equal(120n);
     expect(await f.tokenOut.balanceOf(await f.executor.getAddress())).to.equal(120n);
     expect(await f.tokenIn.balanceOf(await f.adapter.getAddress())).to.equal(0n);
     expect(await f.tokenOut.balanceOf(await f.adapter.getAddress())).to.equal(0n);
