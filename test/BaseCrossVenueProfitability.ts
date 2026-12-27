@@ -105,4 +105,23 @@ describe("Base cross-venue candidate profitability gate", function () {
       repaymentAmount: base.borrowedAmount - 1n,
     })).to.throw("at least the borrowed principal");
   });
+
+  it("rejects a candidate whose declared intermediate token differs from the quoted route", function () {
+    expect(() => evaluateBaseCrossVenueCandidate({
+      ...base,
+      candidate: { ...base.candidate, intermediateToken: WETH },
+    })).to.throw("continuous Base round trip");
+  });
+
+  it("rejects venue labels that do not match the underlying quote snapshots", function () {
+    expect(() => evaluateBaseCrossVenueCandidate({
+      ...base,
+      candidate: { ...base.candidate, firstVenue: "aerodrome-v2" },
+    })).to.throw("continuous Base round trip");
+
+    expect(() => evaluateBaseCrossVenueCandidate({
+      ...base,
+      candidate: { ...base.candidate, secondVenue: "uniswap-v3" },
+    })).to.throw("continuous Base round trip");
+  });
 });
