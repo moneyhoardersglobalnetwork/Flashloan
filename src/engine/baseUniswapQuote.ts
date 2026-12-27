@@ -78,6 +78,10 @@ export async function quoteBaseUniswapV3ExactInput(
       { tokenIn, tokenOut, amountIn: request.amountIn, fee: request.fee, sqrtPriceLimitX96: 0n },
       { blockTag: blockNumber },
     );
+    const confirmedBlock = await provider.getBlock(blockNumber);
+    if (confirmedBlock?.hash !== block.hash) {
+      throw new Error("Quote block changed during the request; retry against a stable block");
+    }
 
     return {
       chainId: BASE_CHAIN_ID,
