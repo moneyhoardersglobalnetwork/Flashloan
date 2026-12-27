@@ -19,10 +19,17 @@ describe("Base Chainlink USD feed validation", function () {
     expect(normalizeChainlinkUsdAnswer(3_000n, 4)).to.equal(30_000_000n);
   });
 
+  it("rounds normalized prices down for proceeds and up for costs", function () {
+    expect(normalizeChainlinkUsdAnswer(123_456_789n, 10, "down")).to.equal(1_234_567n);
+    expect(normalizeChainlinkUsdAnswer(123_456_789n, 10, "up")).to.equal(1_234_568n);
+    expect(normalizeChainlinkUsdAnswer(123_456_780n, 10, "up")).to.equal(1_234_567n);
+  });
+
   it("rejects zero/negative answers and unsupported decimal precision", function () {
     expect(() => normalizeChainlinkUsdAnswer(0n, 8)).to.throw("positive");
     expect(() => normalizeChainlinkUsdAnswer(-1n, 8)).to.throw("positive");
     expect(() => normalizeChainlinkUsdAnswer(1n, 19)).to.throw("between 0 and 18");
+    expect(() => normalizeChainlinkUsdAnswer(1n, 10, "nearest" as "down")).to.throw("roundingMode");
   });
 
   it("accepts a complete fresh round at the pinned block timestamp", function () {
