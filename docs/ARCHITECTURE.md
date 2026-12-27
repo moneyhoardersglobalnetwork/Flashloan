@@ -17,12 +17,12 @@ A multi-chain EVM system to discover, simulate, approve, and execute atomic DeFi
 - Observability: structured logs, metrics, opportunity lifecycle, simulation outcomes, and revert reasons.
 
 ### On-chain execution plane
-- FlashLoanExecutor: narrow entry point; accepts only configured strategy IDs and lender adapters.
-- Lender adapters: Aave V3 first; Balancer V3 only after per-chain deployment and settlement verification.
-- Strategy modules: arbitrage, liquidation, and future reviewed modules.
-- DEX adapters: small, explicitly supported router/pool set; no arbitrary target calls.
-- Token/protocol registry: explicit allowlists, events, pause controls.
-- Repayment and profit verifier: enforces lender settlement and minimum retained profit.
+- `FlashLoanPolicyRegistry`: explicit operator, lender, token, and strategy allowlists with pause controls.
+- `AaveV3BaseFlashEngine`: first single-asset Aave V3 `flashLoanSimple` receiver kernel on Base. It resolves the current Pool through the addresses provider, authenticates the callback sender and initiator, binds callback parameters to the active operation, enforces premium/deadline bounds, uses temporary exact approvals, and checks minimum retained profit before authorizing repayment.
+- Immutable strategy executor: receives a temporary allowance for the borrowed amount. It is a trust boundary and must be reviewed and constrained before any production strategy is added.
+- Strategy modules and DEX adapters: not yet implemented; only explicit, separately reviewed routers/pools may be added. No arbitrary target calls or delegatecall.
+
+The current engine is a kernel, not a complete trading system. It does not itself calculate quotes, enforce venue-specific slippage, or implement arbitrage/liquidation logic; those checks belong in a future reviewed strategy executor and must be tested independently.
 
 ## Execution lifecycle
 
