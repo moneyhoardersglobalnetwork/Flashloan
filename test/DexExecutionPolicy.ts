@@ -21,7 +21,7 @@ describe("DexExecutionPolicy", function () {
     return { owner, outsider, router, pool, tokenIn, tokenOut, policy, selector };
   }
 
-  async function validate(f: Awaited<ReturnType<typeof fixture>>, overrides: Record<string, unknown> = {}) {
+  async function validate(f: Awaited<ReturnType<typeof fixture>>, overrides: Partial<{ router: string; pool: string; tokenIn: string; tokenOut: string; amountIn: bigint; minAmountOut: bigint; data: string }> = {}) {
     return f.policy.validateSwap(
       overrides.router ?? await f.router.getAddress(),
       overrides.pool ?? await f.pool.getAddress(),
@@ -75,7 +75,7 @@ describe("DexExecutionPolicy", function () {
     const f = await fixture();
     await expect(validate(f, { data: "0x" }))
       .to.be.revertedWithCustomError(f.policy, "InvalidCalldataLength");
-    await expect(validate(f, { data: "0x12345678" + "00".repeat(2049) }))
+    await expect(validate(f, { data: "0x12345678" + "00".repeat(4093) }))
       .to.be.revertedWithCustomError(f.policy, "InvalidCalldataLength");
   });
 
