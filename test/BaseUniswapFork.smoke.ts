@@ -1,6 +1,7 @@
 import { expect } from "chai";
 import { ethers } from "hardhat";
 import { describe, it } from "mocha";
+import { quoteBaseUniswapV3ExactInput } from "../src/engine/baseUniswapQuote";
 
 const forkEnabled = Boolean(process.env.BASE_FORK_RPC_URL);
 const run = forkEnabled ? describe : describe.skip;
@@ -12,6 +13,21 @@ const UNISWAP_SWAP_ROUTER_02 = "0x2626664c2603336E57B271c5C0b26F421741e481";
 const UNISWAP_QUOTER_V2 = "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a";
 
 run("Uniswap V3 Base fork smoke checks", function () {
+  it("retrieves a block-pinned quote through the application read-only quote client", async function () {
+    const quote = await quoteBaseUniswapV3ExactInput({
+      rpcUrl: process.env.BASE_FORK_RPC_URL!,
+      tokenIn: BASE_WETH,
+      tokenOut: BASE_USDC,
+      amountIn: ethers.parseEther("0.0001"),
+      fee: 500,
+    });
+    expect(quote.chainId).to.equal(8453);
+    expect(quote.amountOut).to.be.greaterThan(0n);
+    expect(quote.blockNumber).to.be.greaterThan(0);
+    expect(quote.blockHash).to.match(/^0x[0-9a-fA-F]{64}$/);
+    expect(quote.quoter).to.equal(UNISWAP_QUOTER_V2);
+  });
+
   it("executes a quoted WETH-to-USDC swap through the official Base SwapRouter02 on the local fork", async function () {
     const network = await ethers.provider.getNetwork();
     expect(network.chainId).to.equal(8453n);
