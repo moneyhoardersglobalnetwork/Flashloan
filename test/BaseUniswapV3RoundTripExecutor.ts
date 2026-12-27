@@ -19,11 +19,12 @@ describe("BaseUniswapV3RoundTripExecutor", function () {
     const policy = await Policy.deploy(owner.address);
 
     const Executor = await ethers.getContractFactory("BaseUniswapV3RoundTripExecutor");
-    const executor = await Executor.deploy(
-      await factory.getAddress(), await router.getAddress(), await policy.getAddress()
+    const executor = await Executor.deploy();
+    const Adapter = await ethers.getContractFactory("UniswapV3SingleHopAdapter");
+    const adapter = await Adapter.deploy(
+      await executor.getAddress(), await factory.getAddress(), await router.getAddress(), await policy.getAddress()
     );
-    const adapterAddress = await executor.ADAPTER();
-    const adapter = await ethers.getContractAt("UniswapV3SingleHopAdapter", adapterAddress);
+    await executor.setAdapter(await adapter.getAddress());
 
     const feeFirst = 500;
     const feeSecond = 3000;
