@@ -70,10 +70,10 @@ describe("BaseUniswapV3RoundTripExecutor", function () {
     };
   }
 
-  function encodeRoute(intermediateToken: string, feeFirst: number, feeSecond: number, minFinalOut = 103n) {
+  function encodeRoute(intermediateToken: string, feeFirst: number, feeSecond: number, minFinalOut = 103n, deadline = 4_000_000_000n) {
     return ethers.AbiCoder.defaultAbiCoder().encode(
       ["tuple(address intermediateToken,uint24 firstFee,uint24 secondFee,uint256 minIntermediateOut,uint256 minFinalOut,uint256 deadline)"],
-      [[intermediateToken, feeFirst, feeSecond, 110n, minFinalOut, 4_000_000_000n]]
+      [[intermediateToken, feeFirst, feeSecond, 110n, minFinalOut, deadline]]
     );
   }
 
@@ -139,4 +139,48 @@ describe("BaseUniswapV3RoundTripExecutor", function () {
       await f.asset.getAddress(), 100n, "0x"
     )).to.be.revertedWithCustomError(f.executor, "Unauthorized");
   });
+  it("rejects an expired route before moving either token", async function () {
+    const f = await fixture();
+    const params = encodeRoute(await f.intermediate.getAddress(), f.feeFirst, f.feeSecond, 103n, 0n);
+    await expect((f.engine.connect(f.operator) as any).startFlashLoan(
+      await f.asset.getAddress(), 100n, f.strategyId, params, 1n, 1n, (await time.latest()) + 300
+    )).to.be.revertedWithCustomError(f.executor, "InvalidRoute");
+
+    expect(await f.asset.balanceOf(await f.executor.getAddress())).to.equal(0n);
+    expect(await f.intermediate.balanceOf(await f.executor.getAddress())).to.equal(0n);
+    expect(await f.asset.allowance(await f.engine.getAddress(), await f.executor.getAddress())).to.equal(0n);
+  });
+
+  it("rejects a malformed route payload atomically", async function () {
+    const f = await fixture();
+    await expect((f.engine.connect(f.operator) as any).startFlashLoan(
+      await f.asset.getAddress(), 100n, f.strategyId, "0x1234", 1n, 1n, (await time.latest()) + 300
+    )).to.be.reverted;
+
+    expect(await f.asset.balanceOf(await f.executor.getAddress())).to.equal(0n);
+    expect(await f.intermediate.balanceOf(await f.executor.getAddress())).to.equal(0n);
+    expect(await f.engine.operationActive()).to.equal(false);
+  });
+
+  it("rejects replacing the adapter after the one-time binding", async function () {
+    const f = await fixture();
+    await expect(f.executor.setAdapter(await f.adapter.getAddress()))
+      .to.be.revertedWithCustomError(f.executor, "AdapterAlreadySet");
+  });
+
+  it("rejects an adapter that is bound to a different executor", async function () {
+    const f = await fixture();
+    const Executor = await ethers.getContractFactory("BaseUniswapV3RoundTripExecutor");
+    const otherExecutor = await Executor.deploy();
+    const Adapter = await ethers.getContractFactory("UniswapV3SingleHopAdapter");
+    const wrongAdapter = await Adapter.deploy(
+      await otherExecutor.getAddress(), await f.factory.getAddress(),
+      await f.router.getAddress(), await f.policy.getAddress()
+    );
+
+    const unconfigured = await Executor.deploy();
+    await expect(unconfigured.setAdapter(await wrongAdapter.getAddress()))
+      .to.be.revertedWithCustomError(unconfigured, "InvalidConfiguration");
+  });
+
 });
