@@ -232,7 +232,7 @@ export async function scanBaseCrossVenueRoutes(
   } finally {
     await finalProvider.destroy();
   }
-  if (!confirmedBlock || confirmedBlock.hash.toLowerCase() !== blockHash.toLowerCase()) {
+  if (!confirmedBlock?.hash || confirmedBlock.hash.toLowerCase() !== blockHash.toLowerCase()) {
     throw new Error("Base scan block changed during route discovery; discard the scan and retry");
   }
 
