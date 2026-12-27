@@ -27,17 +27,47 @@ contract MockAavePool {
     uint256 public immutable premium;
     bool public skipRepayment;
 
+    address public callbackAssetOverride;
+    uint256 public callbackAmountOverride;
+    address public callbackInitiatorOverride;
+    bytes public callbackParamsOverride;
+    bool public useCallbackParamsOverride;
+
     constructor(uint256 premium_) { premium = premium_; }
 
     function setSkipRepayment(bool skip) external {
         skipRepayment = skip;
     }
 
+    /// @dev Test-only controls for simulating malformed lender callbacks.
+    function setCallbackOverrides(
+        address asset_,
+        uint256 amount_,
+        address initiator_,
+        bytes calldata params_,
+        bool useParamsOverride_
+    ) external {
+        callbackAssetOverride = asset_;
+        callbackAmountOverride = amount_;
+        callbackInitiatorOverride = initiator_;
+        callbackParamsOverride = params_;
+        useCallbackParamsOverride = useParamsOverride_;
+    }
+
     function flashLoanSimple(address receiver, address asset, uint256 amount, bytes calldata params, uint16)
         external
     {
         IERC20(asset).safeTransfer(receiver, amount);
-        bool ok = IMockFlashLoanReceiver(receiver).executeOperation(asset, amount, premium, msg.sender, params);
+
+        address callbackAsset = callbackAssetOverride == address(0) ? asset : callbackAssetOverride;
+        uint256 callbackAmount = callbackAmountOverride == 0 ? amount : callbackAmountOverride;
+        address callbackInitiator =
+            callbackInitiatorOverride == address(0) ? msg.sender : callbackInitiatorOverride;
+        bytes memory callbackParams = useCallbackParamsOverride ? callbackParamsOverride : params;
+
+        bool ok = IMockFlashLoanReceiver(receiver).executeOperation(
+            callbackAsset, callbackAmount, premium, callbackInitiator, callbackParams
+        );
         require(ok, "CALLBACK_FAILED");
         if (!skipRepayment) {
             IERC20(asset).safeTransferFrom(receiver, address(this), amount + premium);
