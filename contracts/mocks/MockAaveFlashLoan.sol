@@ -12,8 +12,38 @@ interface IMockFlashLoanReceiver {
 }
 
 contract MockFlashToken is ERC20 {
+    address public callbackFrom;
+    address public callbackTo;
+    address public callbackTarget;
+    bytes public callbackData;
+    bool public callbackAttempted;
+    bool public callbackBlocked;
+
     constructor() ERC20("Mock Flash Asset", "MFA") {}
+
     function mint(address to, uint256 amount) external { _mint(to, amount); }
+
+    /// @dev Test-only hook to attempt reentry during the Pool's repayment transfer.
+    function setTransferFromCallback(address from, address to, address target, bytes calldata data) external {
+        callbackFrom = from;
+        callbackTo = to;
+        callbackTarget = target;
+        callbackData = data;
+        callbackAttempted = false;
+        callbackBlocked = false;
+    }
+
+    function transferFrom(address from, address to, uint256 value) public override returns (bool) {
+        if (
+            from == callbackFrom && to == callbackTo && callbackTarget != address(0)
+                && !callbackAttempted
+        ) {
+            callbackAttempted = true;
+            (bool success,) = callbackTarget.call(callbackData);
+            callbackBlocked = !success;
+        }
+        return super.transferFrom(from, to, value);
+    }
 }
 
 contract MockPoolAddressesProvider {
