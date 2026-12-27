@@ -15,7 +15,8 @@
     "test": "hardhat test",
     "test:ui": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit",
-    "clean": "hardhat clean"
+    "clean": "hardhat clean",
+    "test:fork": "hardhat test test/BaseAaveFork.smoke.ts"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
