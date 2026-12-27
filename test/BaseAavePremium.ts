@@ -146,6 +146,20 @@ describe("Base cross-venue protocol-data evaluation", function () {
     );
   });
 
+
+  it("rejects an Aave premium snapshot from a different PoolAddressesProvider", async function () {
+    const bad = { ...snapshot(), addressesProviderAddress: "0x0000000000000000000000000000000000000099" };
+    await expectFailure(
+      evaluateBaseCrossVenueCandidateWithProtocolData(
+        evaluationInput, {
+          aavePremiumReader: async () => bad,
+          priceReader,
+        },
+      ),
+      "does not match the configured PoolAddressesProvider",
+    );
+  });
+
   it("rejects an Aave premium snapshot from another chain", async function () {
     const bad = { ...snapshot(), chainId: 1 as 8453 };
     await expectFailure(
