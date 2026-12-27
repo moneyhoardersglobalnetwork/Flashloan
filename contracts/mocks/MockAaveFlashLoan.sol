@@ -63,7 +63,13 @@ contract MockAavePool {
         uint256 callbackAmount = callbackAmountOverride == 0 ? amount : callbackAmountOverride;
         address callbackInitiator =
             callbackInitiatorOverride == address(0) ? msg.sender : callbackInitiatorOverride;
-        bytes memory callbackParams = useCallbackParamsOverride ? callbackParamsOverride : params;
+
+        bytes memory callbackParams;
+        if (useCallbackParamsOverride) {
+            callbackParams = callbackParamsOverride;
+        } else {
+            callbackParams = params;
+        }
 
         bool ok = IMockFlashLoanReceiver(receiver).executeOperation(
             callbackAsset, callbackAmount, premium, callbackInitiator, callbackParams
