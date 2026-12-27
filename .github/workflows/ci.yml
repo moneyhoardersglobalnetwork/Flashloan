@@ -18,7 +18,7 @@ jobs:
           node --version
           npm --version
       - name: Install dependencies (including platform binaries)
-        run: npm install --include=optional --no-audit --no-fund
+        run: npm ci --include=optional --no-audit --no-fund
       - name: Compile contracts
         run: npm run contracts:compile
       - name: Run Hardhat tests
