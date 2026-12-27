@@ -10,7 +10,7 @@ The project uses **Hardhat + TypeScript + npm** for Solidity development and tes
 
 ## Requirements
 
-- Node.js 20.19+ (or compatible newer LTS)
+- Node.js 22.12+ (the package engine requirement; Node.js 22 LTS or newer is recommended)
 - npm
 
 ## Install and run
