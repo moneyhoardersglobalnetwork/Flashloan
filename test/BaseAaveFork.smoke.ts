@@ -1,6 +1,10 @@
 import { expect } from "chai";
 import { ethers } from "hardhat";
 import { describe, it } from "mocha";
+import {
+  calculateBaseAaveFlashLoanRepayment,
+  readBaseAaveFlashLoanPremium,
+} from "../src/engine/baseAavePremium";
 
 const forkEnabled = Boolean(process.env.BASE_FORK_RPC_URL);
 const run = forkEnabled ? describe : describe.skip;
@@ -35,6 +39,37 @@ run("Aave V3 Base fork smoke checks", function () {
     expect(premium).to.be.greaterThan(0n);
     expect(reserves.map((address) => address.toLowerCase())).to.include(BASE_USDC.toLowerCase());
     expect(reserves.map((address) => address.toLowerCase())).to.include(BASE_WETH.toLowerCase());
+  });
+
+
+  it("reads the Aave premium through the read-only client at the exact fork block", async function () {
+    const block = await ethers.provider.getBlock("latest");
+    expect(block?.hash).to.be.a("string");
+
+    const snapshot = await readBaseAaveFlashLoanPremium({
+      rpcUrl: process.env.BASE_FORK_RPC_URL!,
+      addressesProviderAddress: BASE_POOL_ADDRESSES_PROVIDER,
+      blockNumber: block!.number,
+    });
+
+    const provider = await ethers.getContractAt(
+      ["function getPool() view returns (address)"],
+      BASE_POOL_ADDRESSES_PROVIDER,
+    );
+    const activePool = await provider.getPool();
+    const pool = await ethers.getContractAt(
+      ["function FLASHLOAN_PREMIUM_TOTAL() view returns (uint128)"],
+      activePool,
+    );
+    const onForkPremium = await pool.FLASHLOAN_PREMIUM_TOTAL();
+    expect(snapshot.chainId).to.equal(8453);
+    expect(snapshot.poolAddress).to.equal(activePool);
+    expect(snapshot.premiumBps).to.equal(onForkPremium);
+    expect(snapshot.blockNumber).to.equal(block!.number);
+    expect(snapshot.blockHash).to.equal(block!.hash);
+
+    const repayment = calculateBaseAaveFlashLoanRepayment(ethers.parseEther("1"), snapshot.premiumBps);
+    expect(repayment.repaymentAmount).to.equal(ethers.parseEther("1") + repayment.premiumAmount);
   });
 
   it("executes and repays a real Aave V3 WETH flash loan on the local Base fork", async function () {
