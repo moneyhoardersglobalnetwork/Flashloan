@@ -1,6 +1,8 @@
 import { quoteBaseUniswapV3ExactInput, type BaseUniswapQuote } from "./baseUniswapQuote";
+import { quoteBaseAerodromeExactInput, type BaseAerodromeQuote } from "./baseAerodromeQuote";
 import { evaluateProfitability, type ProfitabilityResult } from "./profitability";
 
+export type BaseRouteQuote = BaseUniswapQuote | BaseAerodromeQuote;
 
 export interface FetchBaseRoundTripQuotesInput {
   rpcUrl: string;
@@ -11,11 +13,6 @@ export interface FetchBaseRoundTripQuotesInput {
   secondFee: 100 | 500 | 3000 | 10000;
 }
 
-/**
- * Fetches both Uniswap V3 legs at one shared Base block. The second leg spends
- * exactly the first leg's quoted output. This is read-only and does not sign
- * or broadcast a transaction.
- */
 export async function fetchBaseRoundTripQuotes(
   input: FetchBaseRoundTripQuotesInput,
 ): Promise<{ firstLeg: BaseUniswapQuote; secondLeg: BaseUniswapQuote }> {
@@ -40,12 +37,49 @@ export async function fetchBaseRoundTripQuotes(
   return { firstLeg, secondLeg };
 }
 
+export interface FetchBaseCrossVenueRoundTripQuotesInput {
+  rpcUrl: string;
+  borrowedToken: string;
+  intermediateToken: string;
+  borrowedAmount: bigint;
+  uniswapFee: 100 | 500 | 3000 | 10000;
+  aerodromeStable: boolean;
+}
+
+/**
+ * Quotes WETH/asset/WETH across independent venues: Uniswap V3 first,
+ * Aerodrome V2 second. Both legs are read-only and pinned to the same block.
+ */
+export async function fetchBaseCrossVenueRoundTripQuotes(
+  input: FetchBaseCrossVenueRoundTripQuotesInput,
+): Promise<{ firstLeg: BaseUniswapQuote; secondLeg: BaseAerodromeQuote }> {
+  const firstLeg = await quoteBaseUniswapV3ExactInput({
+    rpcUrl: input.rpcUrl,
+    tokenIn: input.borrowedToken,
+    tokenOut: input.intermediateToken,
+    amountIn: input.borrowedAmount,
+    fee: input.uniswapFee,
+  });
+  const secondLeg = await quoteBaseAerodromeExactInput({
+    rpcUrl: input.rpcUrl,
+    tokenIn: input.intermediateToken,
+    tokenOut: input.borrowedToken,
+    amountIn: firstLeg.amountOut,
+    stable: input.aerodromeStable,
+    blockNumber: firstLeg.blockNumber,
+  });
+  if (secondLeg.blockHash.toLowerCase() !== firstLeg.blockHash.toLowerCase()) {
+    throw new Error("Base chain reorganized between cross-venue quotes; discard and retry");
+  }
+  return { firstLeg, secondLeg };
+}
+
 export interface BaseRoundTripInput {
   borrowedToken: string;
   borrowedAmount: bigint;
   repaymentAmount: bigint;
-  firstLeg: BaseUniswapQuote;
-  secondLeg: BaseUniswapQuote;
+  firstLeg: BaseRouteQuote;
+  secondLeg: BaseRouteQuote;
   minimumReturnAmount: bigint;
   gasUnits: bigint;
   maxFeePerGasWei: bigint;
@@ -67,9 +101,9 @@ export interface BaseRoundTripResult {
 }
 
 /**
- * Evaluates a two-leg same-token round trip using two block-coherent Base
- * Uniswap V3 quote snapshots. This is a route-screening primitive, not a
- * multi-venue arbitrage detector or transaction simulator. The supplied
+ * Evaluates a two-leg, block-coherent Base round trip. The legs may use
+ * different supported venues. This is still a quote-based screen, not an
+ * execution simulator or guarantee of executable profitability. The supplied
  * repaymentAmount must include Aave principal plus premium.
  */
 export function evaluateBaseRoundTrip(input: BaseRoundTripInput): BaseRoundTripResult {
