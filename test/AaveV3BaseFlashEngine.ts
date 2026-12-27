@@ -87,4 +87,22 @@ describe("AaveV3BaseFlashEngine", function () {
       await f.token.getAddress(), f.amount, f.strategyId, "0x", 1n, 1n, 0
     )).to.be.revertedWithCustomError(f.engine, "InvalidDeadline");
   });
+
+  it("preserves pre-existing engine funds and clears temporary allowances", async function () {
+    const f = await fixture(4n, 1n);
+    const initialFunds = 10n;
+    await f.token.mint(await f.engine.getAddress(), initialFunds);
+    const deadline = (await time.latest()) + 300;
+
+    await (f.engine.connect(f.operator) as any).startFlashLoan(
+      await f.token.getAddress(), f.amount, f.strategyId, "0x1234", 1n, 2n, deadline
+    );
+
+    const engineAddress = await f.engine.getAddress();
+    const poolAddress = await f.pool.getAddress();
+    const executorAddress = await f.executor.getAddress();
+    expect(await f.token.balanceOf(engineAddress)).to.equal(initialFunds + 3n);
+    expect(await f.token.allowance(engineAddress, poolAddress)).to.equal(0n);
+    expect(await f.token.allowance(engineAddress, executorAddress)).to.equal(0n);
+  });
 });
