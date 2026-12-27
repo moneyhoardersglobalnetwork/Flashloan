@@ -41,7 +41,7 @@ describe("AaveV3BaseFlashEngine", function () {
   it("executes a policy-approved loan and preserves the minimum profit after repayment", async function () {
     const f = await fixture(4n, 1n);
     const deadline = (await time.latest()) + 300;
-    await f.engine.connect(f.operator).startFlashLoan(
+    await (f.engine.connect(f.operator) as any).startFlashLoan(
       await f.token.getAddress(), f.amount, f.strategyId, "0x1234", 2n, 1n, deadline
     );
     expect(await f.engine.operationActive()).to.equal(false);
@@ -51,7 +51,7 @@ describe("AaveV3BaseFlashEngine", function () {
   it("rejects callers that are not approved operators", async function () {
     const f = await fixture();
     const deadline = (await time.latest()) + 300;
-    await expect(f.engine.connect(f.outsider).startFlashLoan(
+    await expect((f.engine.connect(f.outsider) as any).startFlashLoan(
       await f.token.getAddress(), f.amount, f.strategyId, "0x", 1n, 1n, deadline
     )).to.be.revertedWithCustomError(f.registry, "OperatorNotApproved");
   });
@@ -59,7 +59,7 @@ describe("AaveV3BaseFlashEngine", function () {
   it("rejects a lender premium above the caller's bound", async function () {
     const f = await fixture(4n, 2n);
     const deadline = (await time.latest()) + 300;
-    await expect(f.engine.connect(f.operator).startFlashLoan(
+    await expect((f.engine.connect(f.operator) as any).startFlashLoan(
       await f.token.getAddress(), f.amount, f.strategyId, "0x", 2n, 1n, deadline
     )).to.be.revertedWithCustomError(f.engine, "PremiumTooHigh");
   });
@@ -67,7 +67,7 @@ describe("AaveV3BaseFlashEngine", function () {
   it("reverts when the strategy does not return the minimum net profit", async function () {
     const f = await fixture(2n, 1n);
     const deadline = (await time.latest()) + 300;
-    await expect(f.engine.connect(f.operator).startFlashLoan(
+    await expect((f.engine.connect(f.operator) as any).startFlashLoan(
       await f.token.getAddress(), f.amount, f.strategyId, "0x", 2n, 1n, deadline
     )).to.be.revertedWithCustomError(f.engine, "InsufficientProfit");
   });
@@ -76,14 +76,14 @@ describe("AaveV3BaseFlashEngine", function () {
     const f = await fixture();
     await f.engine.pause();
     const deadline = (await time.latest()) + 300;
-    await expect(f.engine.connect(f.operator).startFlashLoan(
+    await expect((f.engine.connect(f.operator) as any).startFlashLoan(
       await f.token.getAddress(), f.amount, f.strategyId, "0x", 1n, 1n, deadline
     )).to.be.revertedWithCustomError(f.engine, "EnforcedPause");
   });
 
   it("rejects expired deadlines before calling the lender", async function () {
     const f = await fixture();
-    await expect(f.engine.connect(f.operator).startFlashLoan(
+    await expect((f.engine.connect(f.operator) as any).startFlashLoan(
       await f.token.getAddress(), f.amount, f.strategyId, "0x", 1n, 1n, 0
     )).to.be.revertedWithCustomError(f.engine, "InvalidDeadline");
   });
