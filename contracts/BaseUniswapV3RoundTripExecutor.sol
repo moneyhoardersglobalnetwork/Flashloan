@@ -4,6 +4,10 @@ pragma solidity ^0.8.24;
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
+interface IAaveEngineStrategyBinding {
+    function STRATEGY_EXECUTOR() external view returns (address);
+}
+
 interface IBoundUniswapV3Adapter {
     function EXECUTOR() external view returns (address);
     function swapExactInputSingle(
@@ -86,6 +90,9 @@ contract BaseUniswapV3RoundTripExecutor {
         if (
             adapter == address(0) || engine_ == address(0) || engine_.code.length == 0
         ) revert InvalidConfiguration();
+        if (IAaveEngineStrategyBinding(engine_).STRATEGY_EXECUTOR() != address(this)) {
+            revert InvalidConfiguration();
+        }
         engine = engine_;
         emit EngineConfigured(engine_);
     }
@@ -93,8 +100,8 @@ contract BaseUniswapV3RoundTripExecutor {
     /// @notice Executes asset -> intermediate -> asset in one Aave callback.
     /// @dev The Aave engine independently enforces principal + premium + minProfit.
     function execute(address asset, uint256 amount, bytes calldata params) external {
-        if (msg.sender != engine) revert Unauthorized();
         if (engine == address(0) || adapter == address(0)) revert EngineNotSet();
+        if (msg.sender != engine) revert Unauthorized();
         if (asset == address(0) || amount == 0) revert InvalidRoute();
 
         RouteParams memory route = abi.decode(params, (RouteParams));
