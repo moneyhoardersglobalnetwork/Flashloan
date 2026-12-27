@@ -37,7 +37,7 @@ Uniswap documents Universal Router as its preferred current entrypoint, while Sw
 
 ## Adapter implementation status
 
-- Uniswap V3 SwapRouter02: typed single-hop exact-input adapter implemented on the feature branch; mock-router tests cover success, executor authorization, missing/unapproved pools, expired deadlines, minimum output, and exact input consumption.
+- Uniswap V3 SwapRouter02: typed single-hop exact-input adapter implemented on the feature branch; mock-router tests cover success, executor authorization, missing/unapproved pools, expired deadlines, minimum output, and exact input consumption. `npm run test:fork:uniswap` adds an opt-in local Base-mainnet-fork test that resolves a live WETH/USDC pool, obtains a QuoterV2 quote, and executes only on the local fork.
 - Live Base router/factory addresses remain research references only. They are not hardcoded into the adapter, deployed, or automatically allowlisted. Fork verification against the official live router/factory remains required before considering simulation enablement.
 - Aerodrome: not implemented; it will use a separate typed adapter and route/pool validation.
 
