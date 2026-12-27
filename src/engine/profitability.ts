@@ -25,7 +25,11 @@ export interface ProfitabilityResult {
   eligible: boolean;
 }
 
-const WEI_PER_ETH = 10n ** 18n;\n\nfunction divideRoundUp(numerator: bigint, denominator: bigint): bigint {\n  return numerator === 0n ? 0n : (numerator + denominator - 1n) / denominator;\n}
+const WEI_PER_ETH = 10n ** 18n;
+
+function divideRoundUp(numerator: bigint, denominator: bigint): bigint {
+  return numerator === 0n ? 0n : (numerator + denominator - 1n) / denominator;
+}
 
 function assertNonNegative(name: string, value: bigint): void {
   if (value < 0n) throw new RangeError(`${name} cannot be negative`);
