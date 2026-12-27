@@ -41,6 +41,12 @@ Off-chain scanner output is untrusted. RPC providers, indexers, prices, and memp
 | Admin/upgrade compromise | Prefer immutable core; minimize privileged functions; review multisig/timelock if needed |
 | Gas exhaustion/DoS | Bounded loops, route length, calldata size, and gas ceiling |
 
+## Current Aave V3 Base kernel boundary
+
+The initial `AaveV3BaseFlashEngine` is restricted to chain ID 8453 and one asset per `flashLoanSimple` operation. The addresses provider is injected at construction and the Pool is resolved from `getPool()` for each operation. The callback requires the active Pool, engine initiator, expected asset/amount/parameter hash, unexpired deadline, and premium below the operator-supplied cap. The immutable strategy executor receives an exact temporary allowance; the engine checks its post-execution token balance against starting balance + principal + premium + minimum profit before approving Aave repayment.
+
+Important remaining limitations: this kernel does not provide a DEX router allowlist, quote freshness, venue slippage enforcement, gas profitability, liquidation eligibility checks, operator rate limits, or a production strategy. Those must be implemented and audited in separate strategy modules. Do not deploy or fund this kernel as-is. The immutable executor is a privileged dependency and must be treated as trusted code.
+
 ## Test requirements
 
 - Unit tests for every state transition and validation branch.
