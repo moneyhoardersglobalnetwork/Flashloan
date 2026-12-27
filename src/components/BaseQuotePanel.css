@@ -30,3 +30,17 @@
 .cross-venue-return{display:flex;flex-direction:column;gap:5px;border-top:1px solid #27344a;margin-top:12px;padding-top:12px}
 .cross-venue-return strong{font:600 20px 'Space Grotesk';color:#9bdcba;overflow-wrap:anywhere}
 @media(max-width:520px){.cross-venue-legs{grid-template-columns:1fr}}
+
+.cross-venue-summary{display:flex;flex-wrap:wrap;gap:10px 18px;color:#8795aa;font-size:9px}
+.cross-venue-summary b{color:#dce5f5}
+.cross-venue-candidates{display:grid;gap:8px;margin-top:12px}
+.cross-venue-candidate{padding:10px 11px;border:1px solid #293650;border-radius:6px;background:#101d2e;min-width:0}
+.cross-venue-candidate-title{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#dce5f5;font-size:10px}
+.cross-venue-candidate-title span,.cross-venue-candidate>small,.cross-venue-candidate-return span{color:#8795aa;font-size:8px;overflow-wrap:anywhere}
+.cross-venue-candidate>small{display:block;margin-top:7px}
+.cross-venue-candidate-return{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:7px}
+.cross-venue-candidate-return strong{font:600 15px 'Space Grotesk';color:#9bdcba;overflow-wrap:anywhere}
+.cross-venue-failures{margin-top:12px;color:#b7c2d5;font-size:9px}
+.cross-venue-failures summary{cursor:pointer}
+.cross-venue-failures p{overflow-wrap:anywhere;color:#9aa7bb}
+.cross-venue-block{display:block;margin-top:10px;color:#71809a;font-size:8px;overflow-wrap:anywhere}
