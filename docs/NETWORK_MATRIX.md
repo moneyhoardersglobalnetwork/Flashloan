@@ -35,6 +35,12 @@ Sources: [Uniswap official Base V3 deployments](https://developers.uniswap.org/d
 
 Uniswap documents Universal Router as its preferred current entrypoint, while SwapRouter02 remains listed in its V3 Base deployments. The first typed adapter may target the narrower SwapRouter02 single-hop interface to reduce calldata surface; this is a deliberate integration scope choice, not a claim that SwapRouter02 is the newest interface. Aerodrome's router supports Solidly-style routes with explicit stable/volatile pool metadata, so it requires its own typed adapter and pool-factory checks.
 
+## Adapter implementation status
+
+- Uniswap V3 SwapRouter02: typed single-hop exact-input adapter implemented on the feature branch; mock-router tests cover success, executor authorization, missing/unapproved pools, expired deadlines, minimum output, and exact input consumption.
+- Live Base router/factory addresses remain research references only. They are not hardcoded into the adapter, deployed, or automatically allowlisted. Fork verification against the official live router/factory remains required before considering simulation enablement.
+- Aerodrome: not implemented; it will use a separate typed adapter and route/pool validation.
+
 ## Chain admission checklist
 
 - [ ] Chain ID and identity confirmed from official docs.
