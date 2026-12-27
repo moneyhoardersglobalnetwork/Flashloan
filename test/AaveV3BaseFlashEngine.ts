@@ -105,4 +105,14 @@ describe("AaveV3BaseFlashEngine", function () {
     expect(await f.token.allowance(engineAddress, poolAddress)).to.equal(0n);
     expect(await f.token.allowance(engineAddress, executorAddress)).to.equal(0n);
   });
+
+  it("reverts if the lender does not pull the exact repayment", async function () {
+    const f = await fixture(4n, 1n);
+    await f.pool.setSkipRepayment(true);
+    const deadline = (await time.latest()) + 300;
+
+    await expect((f.engine.connect(f.operator) as any).startFlashLoan(
+      await f.token.getAddress(), f.amount, f.strategyId, "0x", 2n, 1n, deadline
+    )).to.be.revertedWithCustomError(f.engine, "RepaymentMismatch");
+  });
 });
