@@ -36,4 +36,76 @@ run("Aave V3 Base fork smoke checks", function () {
     expect(reserves.map((address) => address.toLowerCase())).to.include(BASE_USDC.toLowerCase());
     expect(reserves.map((address) => address.toLowerCase())).to.include(BASE_WETH.toLowerCase());
   });
+
+  it("executes and repays a real Aave V3 WETH flash loan on the local Base fork", async function () {
+    const [operator] = await ethers.getSigners();
+    const poolAddress = EXPECTED_BASE_POOL;
+    const strategyId = ethers.id("BASE_FORK_REPAYMENT_TEST");
+    const amount = ethers.parseEther("0.01");
+    const simulatedProfit = ethers.parseEther("0.001");
+
+    const weth = await ethers.getContractAt(
+      [
+        "function deposit() payable",
+        "function balanceOf(address) view returns (uint256)",
+        "function transfer(address,uint256) returns (bool)",
+        "function allowance(address,address) view returns (uint256)"
+      ],
+      BASE_WETH
+    );
+
+    const pool = await ethers.getContractAt(
+      [
+        "function FLASHLOAN_PREMIUM_TOTAL() view returns (uint128)",
+        "function flashLoanSimple(address,address,uint256,bytes,uint16)"
+      ],
+      poolAddress
+    );
+    expect(await weth.balanceOf(poolAddress)).to.be.greaterThan(amount);
+
+    const Registry = await ethers.getContractFactory("FlashLoanPolicyRegistry");
+    const registry = await Registry.deploy(operator.address);
+    const Executor = await ethers.getContractFactory("MockStrategyExecutor");
+    const executor = await Executor.deploy(simulatedProfit);
+    const Engine = await ethers.getContractFactory("AaveV3BaseFlashEngine");
+    const engine = await Engine.deploy(
+      operator.address,
+      BASE_POOL_ADDRESSES_PROVIDER,
+      await registry.getAddress(),
+      await executor.getAddress()
+    );
+
+    // The mock executor is pre-funded with the simulated strategy output. This
+    // validates Aave's real callback/repayment path, not a DEX trading strategy.
+    const wrapped = await (await ethers.getContractAt(
+      ["function deposit() payable", "function transfer(address,uint256) returns (bool)"],
+      BASE_WETH
+    )).deposit({ value: simulatedProfit });
+    await wrapped.wait();
+    await (await weth.transfer(await executor.getAddress(), simulatedProfit)).wait();
+
+    await registry.setOperator(operator.address, true);
+    await registry.setLender(poolAddress, true);
+    await registry.setToken(BASE_WETH, true);
+    await registry.setStrategy(strategyId, true);
+
+    const premiumBps = await pool.FLASHLOAN_PREMIUM_TOTAL();
+    const maxPremium = (amount * BigInt(premiumBps)) / 10_000n + 1n;
+    const deadline = (await ethers.provider.getBlock("latest"))!.timestamp + 300;
+
+    await expect(engine.startFlashLoan(
+      BASE_WETH,
+      amount,
+      strategyId,
+      "0x",
+      1n,
+      maxPremium,
+      deadline
+    )).to.emit(engine, "FlashLoanSettled");
+
+    expect(await engine.operationActive()).to.equal(false);
+    expect(await weth.balanceOf(await engine.getAddress())).to.be.greaterThanOrEqual(1n);
+    expect(await weth.allowance(await engine.getAddress(), poolAddress)).to.equal(0n);
+    expect(await weth.allowance(await engine.getAddress(), await executor.getAddress())).to.equal(0n);
+  });
 });
