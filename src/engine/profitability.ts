@@ -25,7 +25,7 @@ export interface ProfitabilityResult {
   eligible: boolean;
 }
 
-const WEI_PER_ETH = 10n ** 18n;
+const WEI_PER_ETH = 10n ** 18n;\n\nfunction divideRoundUp(numerator: bigint, denominator: bigint): bigint {\n  return numerator === 0n ? 0n : (numerator + denominator - 1n) / denominator;\n}
 
 function assertNonNegative(name: string, value: bigint): void {
   if (value < 0n) throw new RangeError(`${name} cannot be negative`);
@@ -63,7 +63,7 @@ export function evaluateProfitability(input: ProfitabilityInput): ProfitabilityR
   const tokenScale = 10n ** BigInt(input.profitTokenDecimals);
   const grossProfitUsdE8 = (grossProfitToken * input.profitTokenUsdE8) / tokenScale;
   const estimatedGasCostWei = input.gasUnits * input.maxFeePerGasWei;
-  const estimatedGasCostUsdE8 = (estimatedGasCostWei * input.nativeTokenUsdE8) / WEI_PER_ETH;
+  const estimatedGasCostUsdE8 = divideRoundUp(estimatedGasCostWei * input.nativeTokenUsdE8, WEI_PER_ETH);
   const netProfitUsdE8 = grossProfitUsdE8 - estimatedGasCostUsdE8;
   const meetsMinimumNetProfit = netProfitUsdE8 >= input.minimumNetProfitUsdE8;
 
