@@ -112,7 +112,7 @@ describe("BaseUniswapV3RoundTripExecutor", function () {
 
   it("rejects calls from an address other than the configured engine", async function () {
     const f = await fixture();
-    await expect(f.executor.connect(f.outsider).execute(
+    await expect((f.executor.connect(f.outsider) as any).execute(
       await f.asset.getAddress(), 100n, "0x"
     )).to.be.revertedWithCustomError(f.executor, "Unauthorized");
   });
