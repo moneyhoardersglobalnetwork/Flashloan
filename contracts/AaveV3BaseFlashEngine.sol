@@ -57,6 +57,7 @@ contract AaveV3BaseFlashEngine is Ownable, Pausable {
         uint256 maxPremium;
         uint256 deadline;
         uint256 startingBalance;
+        uint256 expectedPostRepaymentBalance;
         bytes32 strategyId;
         bytes32 paramsHash;
     }
@@ -77,6 +78,7 @@ contract AaveV3BaseFlashEngine is Ownable, Pausable {
     error Expired();
     error InsufficientProfit();
     error OperationNotCompleted();
+    error RepaymentMismatch();
 
     event FlashLoanStarted(
         address indexed operator,
@@ -148,6 +150,7 @@ contract AaveV3BaseFlashEngine is Ownable, Pausable {
             maxPremium: maxPremium,
             deadline: deadline,
             startingBalance: startingBalance,
+            expectedPostRepaymentBalance: 0,
             strategyId: strategyId,
             paramsHash: keccak256(params)
         });
@@ -156,8 +159,13 @@ contract AaveV3BaseFlashEngine is Ownable, Pausable {
         IAaveV3Pool(pool).flashLoanSimple(address(this), asset, amount, params, REFERRAL_CODE);
 
         if (_operation.active) revert OperationNotCompleted();
-        // Clear any non-standard-token residual allowance after Aave has pulled repayment.
-        IERC20(asset).forceApprove(pool, 0);
+
+        // The callback records the exact balance expected after principal and premium
+        // have been pulled. Exact-balance assets are required by this initial engine.
+        uint256 expectedBalance = _operation.expectedPostRepaymentBalance;
+        IERC20 token = IERC20(asset);
+        token.forceApprove(pool, 0);
+        if (token.balanceOf(address(this)) != expectedBalance) revert RepaymentMismatch();
     }
 
     /// @notice Aave V3 callback. Only the currently resolved Pool can invoke it.
@@ -189,6 +197,7 @@ contract AaveV3BaseFlashEngine is Ownable, Pausable {
         if (finalBalance < requiredBalance) revert InsufficientProfit();
 
         token.forceApprove(op.pool, amountOwed);
+        _operation.expectedPostRepaymentBalance = finalBalance - amountOwed;
         _operation.active = false;
 
         emit FlashLoanSettled(
