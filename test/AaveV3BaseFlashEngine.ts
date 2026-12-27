@@ -139,6 +139,25 @@ describe("AaveV3BaseFlashEngine", function () {
     await expect(start(f)).to.be.revertedWithCustomError(f.engine, "CallbackMismatch");
   });
 
+
+  it("blocks reentry during the lender repayment transfer", async function () {
+    const f = await fixture(4n, 1n);
+    const engineAddress = await f.engine.getAddress();
+    const poolAddress = await f.pool.getAddress();
+    const reentryData = f.engine.interface.encodeFunctionData("startFlashLoan", [
+      await f.token.getAddress(), f.amount, f.strategyId, "0x1234", 1n, 2n,
+      (await time.latest()) + 300
+    ]);
+    await f.token.setTransferFromCallback(engineAddress, poolAddress, engineAddress, reentryData);
+
+    await start(f);
+
+    expect(await f.token.callbackAttempted()).to.equal(true);
+    expect(await f.token.callbackBlocked()).to.equal(true);
+    expect(await f.engine.operationActive()).to.equal(false);
+    expect(await f.token.balanceOf(engineAddress)).to.equal(3n);
+  });
+
   it("rejects a callback with substituted strategy parameters", async function () {
     const f = await fixture();
     await f.pool.setCallbackOverrides(
