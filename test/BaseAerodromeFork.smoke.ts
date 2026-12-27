@@ -1,7 +1,8 @@
 import { expect } from "chai";
 import { ethers } from "hardhat";
 import { describe, it } from "mocha";
-import { quoteBaseAerodromeExactInput } from "../src/engine/baseAerodromeQuote";\nimport { fetchBaseCrossVenueRoundTripQuotes } from "../src/engine/baseRoundTrip";
+import { quoteBaseAerodromeExactInput } from "../src/engine/baseAerodromeQuote";
+import { fetchBaseCrossVenueRoundTripQuotes } from "../src/engine/baseRoundTrip";
 
 const forkEnabled = Boolean(process.env.BASE_FORK_RPC_URL);
 const run = forkEnabled ? describe : describe.skip;
@@ -31,4 +32,22 @@ run("Aerodrome Base fork read-only smoke checks", function () {
     expect(await ethers.provider.getCode(quote.factory)).not.to.equal("0x");
     expect(await ethers.provider.getCode(quote.pool)).not.to.equal("0x");
   });
+
+  it("quotes a Uniswap-to-Aerodrome round trip at one shared block", async function () {
+    const route = await fetchBaseCrossVenueRoundTripQuotes({
+      rpcUrl: process.env.BASE_FORK_RPC_URL!,
+      borrowedToken: BASE_WETH,
+      intermediateToken: BASE_USDC,
+      borrowedAmount: ethers.parseEther("0.0001"),
+      uniswapFee: 500,
+      aerodromeStable: false,
+    });
+    expect(route.secondLeg.venue).to.equal("aerodrome-v2");
+    expect(route.firstLeg.tokenOut.toLowerCase()).to.equal(route.secondLeg.tokenIn.toLowerCase());
+    expect(route.secondLeg.amountIn).to.equal(route.firstLeg.amountOut);
+    expect(route.firstLeg.blockNumber).to.equal(route.secondLeg.blockNumber);
+    expect(route.firstLeg.blockHash).to.equal(route.secondLeg.blockHash);
+    expect(route.secondLeg.amountOut).to.be.greaterThan(0n);
+  });
+
 });

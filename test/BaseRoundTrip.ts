@@ -72,4 +72,26 @@ describe("Base two-leg round-trip evaluator", function () {
     expect(result.profitability.outputMeetsMinimum).to.equal(false);
     expect(result.profitability.eligible).to.equal(false);
   });
+
+  it("accepts an Aerodrome return leg as a distinct second venue", function () {
+    const aerodromeReturn = {
+      chainId: 8453 as const,
+      venue: "aerodrome-v2" as const,
+      tokenIn: USDC,
+      tokenOut: WETH,
+      amountIn: firstLeg.amountOut,
+      amountOut: secondLeg.amountOut,
+      stable: false,
+      pool: "0x0000000000000000000000000000000000000002",
+      factory: "0x0000000000000000000000000000000000000003",
+      router: "0x0000000000000000000000000000000000000004",
+      blockNumber: 100,
+      blockHash: BLOCK_HASH,
+      blockTimestamp: 1_800_000_000,
+    };
+    const result = evaluateBaseRoundTrip({ ...baseInput, secondLeg: aerodromeReturn });
+    expect(result.structurallyValid).to.equal(true);
+    expect(result.finalOutput).to.equal(secondLeg.amountOut);
+  });
+
 });
