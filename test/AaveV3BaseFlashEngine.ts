@@ -165,4 +165,37 @@ describe("AaveV3BaseFlashEngine", function () {
     );
     await expect(start(f)).to.be.revertedWithCustomError(f.engine, "CallbackMismatch");
   });
-});
+
+
+  it("blocks a nested flash-loan attempt from the strategy callback", async function () {
+    const f = await fixture(4n, 1n);
+    const engineAddress = await f.engine.getAddress();
+    const reentryData = f.engine.interface.encodeFunctionData("startFlashLoan", [
+      await f.token.getAddress(), f.amount, f.strategyId, "0x1234", 1n, 2n,
+      (await time.latest()) + 300
+    ]);
+    await f.executor.setExecutionCallback(engineAddress, reentryData);
+
+    await start(f);
+
+    expect(await f.executor.callbackAttempted()).to.equal(true);
+    expect(await f.executor.callbackBlocked()).to.equal(true);
+    expect(await f.engine.operationActive()).to.equal(false);
+    expect(await f.token.balanceOf(engineAddress)).to.equal(3n);
+  });
+
+  it("atomically rolls back when the strategy executor reverts", async function () {
+    const f = await fixture(4n, 1n);
+    const engineAddress = await f.engine.getAddress();
+    const poolAddress = await f.pool.getAddress();
+    const executorAddress = await f.executor.getAddress();
+    await f.executor.setShouldRevert(true);
+
+    await expect(start(f)).to.be.revertedWith("MOCK_EXECUTOR_REVERT");
+
+    expect(await f.engine.operationActive()).to.equal(false);
+    expect(await f.token.balanceOf(engineAddress)).to.equal(0n);
+    expect(await f.token.allowance(engineAddress, executorAddress)).to.equal(0n);
+    expect(await f.token.allowance(engineAddress, poolAddress)).to.equal(0n);
+  });
+\n});\n
