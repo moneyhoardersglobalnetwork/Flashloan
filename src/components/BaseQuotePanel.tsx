@@ -1,0 +1,130 @@
+import { useState } from "react";
+import { formatUnits, parseUnits } from "ethers";
+import {
+  quoteBaseUniswapV3ExactInput,
+  type BaseUniswapQuote,
+} from "../engine/baseUniswapQuote";
+
+const DEFAULT_WETH = "0x4200000000000000000000000000000000000006";
+const DEFAULT_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+
+function decimalCount(value: string, label: string): number {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 0 || parsed > 36) {
+    throw new Error(`${label} decimals must be a whole number from 0 to 36`);
+  }
+  return parsed;
+}
+
+export default function BaseQuotePanel() {
+  const [rpcUrl, setRpcUrl] = useState(import.meta.env.VITE_BASE_READ_RPC_URL ?? "");
+  const [tokenIn, setTokenIn] = useState(DEFAULT_WETH);
+  const [tokenOut, setTokenOut] = useState(DEFAULT_USDC);
+  const [amountIn, setAmountIn] = useState("0.01");
+  const [inputDecimals, setInputDecimals] = useState("18");
+  const [outputDecimals, setOutputDecimals] = useState("6");
+  const [fee, setFee] = useState("500");
+  const [quote, setQuote] = useState<BaseUniswapQuote | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function requestQuote() {
+    setError("");
+    setQuote(null);
+    setLoading(true);
+    try {
+      const inDecimals = decimalCount(inputDecimals, "Input token");
+      const outDecimals = decimalCount(outputDecimals, "Output token");
+      const parsedAmount = parseUnits(amountIn, inDecimals);
+      const result = await quoteBaseUniswapV3ExactInput({
+        rpcUrl,
+        tokenIn,
+        tokenOut,
+        amountIn: parsedAmount,
+        fee: Number(fee) as 100 | 500 | 3000 | 10000,
+      });
+      setQuote(result);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to retrieve the Base quote");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const formattedOutput = quote
+    ? formatUnits(quote.amountOut, decimalCount(outputDecimals, "Output token"))
+    : "";
+
+  return (
+    <section className="panel base-quote-panel">
+      <div className="panel-head">
+        <div>
+          <h2>Base read-only quote</h2>
+          <p>Uniswap V3 QuoterV2 · block-pinned · no wallet required</p>
+        </div>
+        <span className="quote-readonly-tag">READ ONLY</span>
+      </div>
+      <div className="quote-fields">
+        <label className="quote-field quote-field-wide">
+          <span>Base RPC URL</span>
+          <input value={rpcUrl} onChange={(event) => setRpcUrl(event.target.value)} placeholder="Set VITE_BASE_READ_RPC_URL or paste a read-only endpoint" />
+        </label>
+        <label className="quote-field quote-field-wide">
+          <span>Input token address</span>
+          <input value={tokenIn} onChange={(event) => setTokenIn(event.target.value)} spellCheck={false} />
+        </label>
+        <label className="quote-field quote-field-wide">
+          <span>Output token address</span>
+          <input value={tokenOut} onChange={(event) => setTokenOut(event.target.value)} spellCheck={false} />
+        </label>
+        <label className="quote-field">
+          <span>Input amount</span>
+          <input value={amountIn} onChange={(event) => setAmountIn(event.target.value)} inputMode="decimal" />
+        </label>
+        <label className="quote-field">
+          <span>Input decimals</span>
+          <input value={inputDecimals} onChange={(event) => setInputDecimals(event.target.value)} inputMode="numeric" />
+        </label>
+        <label className="quote-field">
+          <span>Output decimals</span>
+          <input value={outputDecimals} onChange={(event) => setOutputDecimals(event.target.value)} inputMode="numeric" />
+        </label>
+        <label className="quote-field">
+          <span>Pool fee tier</span>
+          <select value={fee} onChange={(event) => setFee(event.target.value)}>
+            <option value="100">0.01%</option>
+            <option value="500">0.05%</option>
+            <option value="3000">0.30%</option>
+            <option value="10000">1.00%</option>
+          </select>
+        </label>
+      </div>
+      <div className="quote-actions">
+        <button className="btn btn-primary" onClick={requestQuote} disabled={loading || !rpcUrl.trim()}>
+          {loading ? "Fetching quote…" : "Get Base quote"}
+        </button>
+        <span>Calls the official Base QuoterV2 with eth_call only.</span>
+      </div>
+      {error && <p className="quote-error" role="alert">{error}</p>}
+      {quote && (
+        <div className="quote-result" aria-live="polite">
+          <div className="quote-output">
+            <small>INDICATIVE OUTPUT</small>
+            <strong>{formattedOutput}</strong>
+            <span>Output-token units · not a profit estimate</span>
+          </div>
+          <div className="quote-metadata">
+            <span><b>Block</b> {quote.blockNumber}</span>
+            <span><b>Pool fee</b> {(quote.fee / 10_000).toFixed(2)}%</span>
+            <span><b>Quoter gas estimate</b> {quote.gasEstimate.toString()}</span>
+            <span><b>Block hash</b> {quote.blockHash.slice(0, 18)}…</span>
+          </div>
+        </div>
+      )}
+      <p className="quote-disclaimer">
+        Quotes are indicative and can become stale immediately. Quoter gas is not a complete transaction gas estimate.
+        This panel does not calculate flash-loan profitability, build calldata, connect a wallet, sign, or broadcast.
+      </p>
+    </section>
+  );
+}
