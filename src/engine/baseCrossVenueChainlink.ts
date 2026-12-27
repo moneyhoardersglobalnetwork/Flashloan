@@ -1,0 +1,100 @@
+import {
+  readBaseChainlinkUsdPrice,
+  type BaseChainlinkUsdPrice,
+  type ReadBaseChainlinkUsdPriceRequest,
+} from "./baseChainlinkPrice";
+import {
+  evaluateBaseCrossVenueCandidate,
+  type BaseCrossVenueCandidateEvaluation,
+  type EvaluateBaseCrossVenueCandidateInput,
+} from "./baseCrossVenueProfitability";
+
+export interface EvaluateBaseCrossVenueWithChainlinkInput
+  extends Omit<EvaluateBaseCrossVenueCandidateInput, "nativeTokenUsdE8" | "profitTokenUsdE8"> {
+  /** Explicitly verified Chainlink ETH/USD feed address for Base gas valuation. */
+  nativeUsdFeedAddress: string;
+  /** Explicitly verified Chainlink USD feed address for the borrowed/profit token. */
+  profitTokenUsdFeedAddress: string;
+  /** Feed-specific heartbeat bounds sourced from trusted official documentation. */
+  nativeUsdMaxAgeSeconds: number;
+  profitTokenUsdMaxAgeSeconds: number;
+  /** Optional read-only RPC override; never use a signing-capable provider. */
+  rpcUrl: string;
+}
+
+export type BaseUsdPriceReader = (
+  request: ReadBaseChainlinkUsdPriceRequest,
+) => Promise<BaseChainlinkUsdPrice>;
+
+function assertPriceSnapshot(
+  snapshot: BaseChainlinkUsdPrice,
+  expectedFeedAddress: string,
+  expectedBlockNumber: number,
+  expectedBlockHash: string,
+  label: string,
+): void {
+  if (snapshot.chainId !== 8453) throw new Error(`${label} price snapshot is not from Base`);
+  if (snapshot.feedAddress.toLowerCase() !== expectedFeedAddress.toLowerCase()) {
+    throw new Error(`${label} price snapshot does not match the configured feed`);
+  }
+  if (snapshot.blockNumber !== expectedBlockNumber ||
+      snapshot.blockHash.toLowerCase() !== expectedBlockHash.toLowerCase()) {
+    throw new Error(`${label} price snapshot does not match the candidate quote block`);
+  }
+  if (snapshot.priceUsdE8 <= 0n) throw new Error(`${label} USD price must be positive`);
+}
+
+/**
+ * Applies Chainlink-derived USD prices to a scanner candidate. Both feeds are
+ * read at the candidate's exact quote block, and the returned snapshots are
+ * checked against the candidate's chain/block/hash before profitability is
+ * evaluated. Feed identity and heartbeat configuration remain caller-owned
+ * and must be verified against official Chainlink documentation.
+ *
+ * This is still an off-chain estimate. Aave premium and gas ceilings are
+ * explicit inputs; this function does not sign, broadcast, or execute.
+ */
+export async function evaluateBaseCrossVenueCandidateWithChainlink(
+  input: EvaluateBaseCrossVenueWithChainlinkInput,
+  priceReader: BaseUsdPriceReader = readBaseChainlinkUsdPrice,
+): Promise<BaseCrossVenueCandidateEvaluation> {
+  if (!input.rpcUrl.trim()) throw new Error("A read-only Base RPC URL is required");
+  const blockNumber = input.candidate.blockNumber;
+  const blockHash = input.candidate.blockHash;
+  const [nativePrice, profitTokenPrice] = await Promise.all([
+    priceReader({
+      rpcUrl: input.rpcUrl,
+      feedAddress: input.nativeUsdFeedAddress,
+      maxAgeSeconds: input.nativeUsdMaxAgeSeconds,
+      blockNumber,
+    }),
+    priceReader({
+      rpcUrl: input.rpcUrl,
+      feedAddress: input.profitTokenUsdFeedAddress,
+      maxAgeSeconds: input.profitTokenUsdMaxAgeSeconds,
+      blockNumber,
+    }),
+  ]);
+
+  assertPriceSnapshot(
+    nativePrice, input.nativeUsdFeedAddress, blockNumber, blockHash, "Native gas token",
+  );
+  assertPriceSnapshot(
+    profitTokenPrice, input.profitTokenUsdFeedAddress, blockNumber, blockHash, "Profit token",
+  );
+
+  const {
+    rpcUrl: _rpcUrl,
+    nativeUsdFeedAddress: _nativeUsdFeedAddress,
+    profitTokenUsdFeedAddress: _profitTokenUsdFeedAddress,
+    nativeUsdMaxAgeSeconds: _nativeUsdMaxAgeSeconds,
+    profitTokenUsdMaxAgeSeconds: _profitTokenUsdMaxAgeSeconds,
+    ...evaluationInput
+  } = input;
+
+  return evaluateBaseCrossVenueCandidate({
+    ...evaluationInput,
+    nativeTokenUsdE8: nativePrice.priceUsdE8,
+    profitTokenUsdE8: profitTokenPrice.priceUsdE8,
+  });
+}
