@@ -71,6 +71,16 @@ function price(feedAddress: string, priceUsdE8: bigint) {
   };
 }
 
+async function expectFailure(promise: Promise<unknown>, expectedMessage: string): Promise<void> {
+  try {
+    await promise;
+    throw new Error("Expected promise to reject");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    expect(message).to.include(expectedMessage);
+  }
+}
+
 function readerFor(
   native = price(NATIVE_FEED, 300_000_000_000n),
   token = price(TOKEN_FEED, 300_000_000_000n),
@@ -95,31 +105,35 @@ describe("Base cross-venue Chainlink profitability integration", function () {
 
   it("rejects a price snapshot from a different block hash", async function () {
     const bad = { ...price(TOKEN_FEED, 300_000_000_000n), blockHash: "0x" + "cd".repeat(32) };
-    await expect(
+    await expectFailure(
       evaluateBaseCrossVenueCandidateWithChainlink(input, readerFor(undefined, bad)),
-    ).to.be.rejectedWith("does not match the candidate quote block");
+      "does not match the candidate quote block",
+    );
   });
 
   it("rejects a feed snapshot whose address differs from explicit configuration", async function () {
     const bad = price("0x0000000000000000000000000000000000000033", 300_000_000_000n);
-    await expect(
+    await expectFailure(
       evaluateBaseCrossVenueCandidateWithChainlink(input, readerFor(undefined, bad)),
-    ).to.be.rejectedWith("does not match the configured feed");
+      "does not match the configured feed",
+    );
   });
 
   it("rejects a non-positive feed price", async function () {
-    await expect(
+    await expectFailure(
       evaluateBaseCrossVenueCandidateWithChainlink(
         input,
         readerFor(price(NATIVE_FEED, 0n), price(TOKEN_FEED, 300_000_000_000n)),
       ),
-    ).to.be.rejectedWith("must be positive");
+      "must be positive",
+    );
   });
 
   it("rejects feed snapshots from another chain", async function () {
     const bad = { ...price(NATIVE_FEED, 300_000_000_000n), chainId: 1 as 8453 };
-    await expect(
+    await expectFailure(
       evaluateBaseCrossVenueCandidateWithChainlink(input, readerFor(bad)),
-    ).to.be.rejectedWith("not from Base");
+      "not from Base",
+    );
   });
 });
