@@ -25,13 +25,17 @@ export interface ProfitabilityResult {
   eligible: boolean;
 }
 
-const USD_SCALE = 100_000_000n;
 const WEI_PER_ETH = 10n ** 18n;
 
 function assertNonNegative(name: string, value: bigint): void {
   if (value < 0n) throw new RangeError(`${name} cannot be negative`);
 }
 
+/**
+ * Conservative single-route estimate only. The caller must supply a current,
+ * independently sourced quote and a gas limit/fee ceiling. This function does
+ * not discover routes, predict execution, or submit transactions.
+ */
 export function evaluateProfitability(input: ProfitabilityInput): ProfitabilityResult {
   assertNonNegative("quotedOutput", input.quotedOutput);
   assertNonNegative("minimumOutput", input.minimumOutput);
@@ -75,9 +79,3 @@ export function evaluateProfitability(input: ProfitabilityInput): ProfitabilityR
     eligible: quoteFresh && outputMeetsMinimum && grossProfitToken > 0n && meetsMinimumNetProfit,
   };
 }
-
-/**
- * Conservative single-route estimate only. The caller must supply a current,
- * independently sourced quote and a gas limit/fee ceiling. This function does
- * not discover routes, predict execution, or submit transactions.
- */
