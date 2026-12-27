@@ -1,4 +1,5 @@
 import {
+  BASE_AAVE_POOL_ADDRESSES_PROVIDER,
   readBaseAaveFlashLoanPremium,
   calculateBaseAaveFlashLoanRepayment,
   type BaseAaveFlashLoanPremium,
@@ -45,6 +46,10 @@ export async function evaluateBaseCrossVenueCandidateWithProtocolData(
     addressesProviderAddress: input.aaveAddressesProviderAddress,
     blockNumber: input.candidate.blockNumber,
   });
+  const expectedAddressesProvider = input.aaveAddressesProviderAddress ?? BASE_AAVE_POOL_ADDRESSES_PROVIDER;
+  if (aave.addressesProviderAddress.toLowerCase() !== expectedAddressesProvider.toLowerCase()) {
+    throw new Error("Aave premium snapshot does not match the configured PoolAddressesProvider");
+  }
   if (aave.chainId !== 8453 ||
       aave.blockNumber !== input.candidate.blockNumber ||
       aave.blockHash.toLowerCase() !== input.candidate.blockHash.toLowerCase()) {
