@@ -49,7 +49,7 @@ describe("UniswapV3SingleHopAdapter", function () {
 
   it("rejects callers other than the immutable executor", async function () {
     const f = await fixture();
-    await expect(f.adapter.connect(f.outsider).swapExactInputSingle(
+    await expect((f.adapter.connect(f.outsider) as any).swapExactInputSingle(
       await f.tokenIn.getAddress(), await f.tokenOut.getAddress(), f.fee, 100n, 100n,
       (await ethers.provider.getBlock("latest"))!.timestamp + 60
     )).to.be.revertedWithCustomError(f.adapter, "UnauthorizedExecutor");
