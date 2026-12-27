@@ -55,6 +55,22 @@ describe("AaveV3BaseFlashEngine", function () {
     expect(await f.token.balanceOf(await f.engine.getAddress())).to.equal(3n);
   });
 
+  it("rejects token addresses without deployed contract code", async function () {
+    const f = await fixture();
+    await f.registry.setToken(f.outsider.address, true);
+    const deadline = (await time.latest()) + 300;
+    await expect((f.engine.connect(f.operator) as any).startFlashLoan(
+      f.outsider.address, f.amount, f.strategyId, "0x", 1n, 1n, deadline
+    )).to.be.revertedWithCustomError(f.engine, "InvalidConfiguration");
+  });
+
+  it("rejects direct callbacks when no loan is active", async function () {
+    const f = await fixture();
+    await expect(f.engine.executeOperation(
+      await f.token.getAddress(), f.amount, 1n, await f.engine.getAddress(), "0x"
+    )).to.be.revertedWithCustomError(f.engine, "NoActiveOperation");
+  });
+
   it("rejects callers that are not approved operators", async function () {
     const f = await fixture();
     const deadline = (await time.latest()) + 300;
@@ -182,6 +198,21 @@ describe("AaveV3BaseFlashEngine", function () {
     expect(await f.executor.callbackBlocked()).to.equal(true);
     expect(await f.engine.operationActive()).to.equal(false);
     expect(await f.token.balanceOf(engineAddress)).to.equal(3n);
+  });
+
+  it("rejects executeOperation calls from a non-Pool contract during an active loan", async function () {
+    const f = await fixture(4n, 1n);
+    const forgedCallback = f.engine.interface.encodeFunctionData("executeOperation", [
+      await f.token.getAddress(), f.amount, 1n, await f.engine.getAddress(), "0x1234"
+    ]);
+    await f.executor.setExecutionCallback(await f.engine.getAddress(), forgedCallback);
+
+    await start(f);
+
+    expect(await f.executor.callbackAttempted()).to.equal(true);
+    expect(await f.executor.callbackBlocked()).to.equal(true);
+    expect(await f.engine.operationActive()).to.equal(false);
+    expect(await f.token.balanceOf(await f.engine.getAddress())).to.equal(3n);
   });
 
   it("atomically rolls back when the strategy executor reverts", async function () {
