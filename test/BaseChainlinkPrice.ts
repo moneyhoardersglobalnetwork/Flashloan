@@ -1,0 +1,52 @@
+import { expect } from "chai";
+import {
+  normalizeChainlinkUsdAnswer,
+  validateChainlinkUsdRound,
+  type ChainlinkRoundData,
+} from "../src/engine/baseChainlinkPrice";
+
+const freshRound: ChainlinkRoundData = {
+  roundId: 25n,
+  answer: 3_000_000_000_00n,
+  updatedAt: 1_800_000_000n,
+  answeredInRound: 25n,
+};
+
+describe("Base Chainlink USD feed validation", function () {
+  it("normalizes feed answers above and below eight decimals", function () {
+    expect(normalizeChainlinkUsdAnswer(3_000_000_000_00n, 10)).to.equal(3_000_000_000n);
+    expect(normalizeChainlinkUsdAnswer(3_000_000_000n, 8)).to.equal(3_000_000_000n);
+    expect(normalizeChainlinkUsdAnswer(3_000n, 4)).to.equal(30_000_000n);
+  });
+
+  it("rejects zero/negative answers and unsupported decimal precision", function () {
+    expect(() => normalizeChainlinkUsdAnswer(0n, 8)).to.throw("positive");
+    expect(() => normalizeChainlinkUsdAnswer(-1n, 8)).to.throw("positive");
+    expect(() => normalizeChainlinkUsdAnswer(1n, 19)).to.throw("between 0 and 18");
+  });
+
+  it("accepts a complete fresh round at the pinned block timestamp", function () {
+    expect(validateChainlinkUsdRound(freshRound, 1_800_000_300, 600)).to.deep.equal({
+      updatedAt: 1_800_000_000,
+      ageSeconds: 300,
+    });
+  });
+
+  it("rejects stale and future-dated rounds", function () {
+    expect(() => validateChainlinkUsdRound(freshRound, 1_800_000_601, 600)).to.throw("stale");
+    expect(() => validateChainlinkUsdRound(freshRound, 1_799_999_999, 600)).to.throw("ahead");
+  });
+
+  it("rejects incomplete rounds and invalid update timestamps", function () {
+    expect(() => validateChainlinkUsdRound({
+      ...freshRound, answeredInRound: 24n,
+    }, 1_800_000_300, 600)).to.throw("incomplete");
+    expect(() => validateChainlinkUsdRound({
+      ...freshRound, updatedAt: 0n,
+    }, 1_800_000_300, 600)).to.throw("timestamp");
+  });
+
+  it("rejects invalid freshness configuration", function () {
+    expect(() => validateChainlinkUsdRound(freshRound, 1_800_000_300, 0)).to.throw("positive safe integer");
+  });
+});
