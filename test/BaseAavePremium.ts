@@ -130,7 +130,7 @@ describe("Base cross-venue protocol-data evaluation", function () {
     expect(calls[0].blockNumber).to.equal(candidate.blockNumber);
     expect(result.premiumAmount).to.equal(900_000_000_000n);
     expect(result.repaymentAmount).to.equal(1_000_900_000_000_000n);
-    expect(result.evaluation.profitability.repaymentAmount).to.equal(result.repaymentAmount);
+    expect(result.evaluation.profitability.grossProfitToken).to.equal(candidate.finalAmountOut - result.repaymentAmount);
   });
 
   it("rejects an Aave premium snapshot from a different block", async function () {
