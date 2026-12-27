@@ -6,6 +6,8 @@ import {
   type BaseUniswapQuote,
 } from "../engine/baseUniswapQuote";
 
+declare const __BASE_READ_RPC_URL__: string;
+
 const DEFAULT_WETH = "0x4200000000000000000000000000000000000006";
 const DEFAULT_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 
@@ -18,7 +20,7 @@ function decimalCount(value: string, label: string): number {
 }
 
 export default function BaseQuotePanel() {
-  const [rpcUrl, setRpcUrl] = useState(import.meta.env.VITE_BASE_READ_RPC_URL ?? "");
+  const [rpcUrl, setRpcUrl] = useState(__BASE_READ_RPC_URL__ ?? "");
   const [tokenIn, setTokenIn] = useState(DEFAULT_WETH);
   const [tokenOut, setTokenOut] = useState(DEFAULT_USDC);
   const [amountIn, setAmountIn] = useState("0.01");
