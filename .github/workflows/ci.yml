@@ -1,10 +1,6 @@
 name: FlashLoan CI
 
-on:
-  push:
-    branches: [main, "codex/**"]
-  pull_request:
-    branches: [main, "codex/**"]
+on: [push, pull_request]
 
 permissions:
   contents: read
