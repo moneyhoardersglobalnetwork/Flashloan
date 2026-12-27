@@ -35,19 +35,24 @@ contract MockUniswapV3SwapRouter02 {
         spendInput = value;
     }
 
-    function exactInputSingle(
-        address tokenIn,
-        address tokenOut,
-        uint24,
-        address recipient,
-        uint256 amountIn,
-        uint256 amountOutMinimum,
-        uint160
-    ) external returns (uint256 amountOut) {
-        if (spendInput) IERC20(tokenIn).safeTransferFrom(msg.sender, address(this), amountIn);
+    struct ExactInputSingleParams {
+        address tokenIn;
+        address tokenOut;
+        uint24 fee;
+        address recipient;
+        uint256 amountIn;
+        uint256 amountOutMinimum;
+        uint160 sqrtPriceLimitX96;
+    }
+
+    function exactInputSingle(ExactInputSingleParams calldata params)
+        external
+        returns (uint256 amountOut)
+    {
+        if (spendInput) IERC20(params.tokenIn).safeTransferFrom(msg.sender, address(this), params.amountIn);
         amountOut = configuredAmountOut;
-        require(amountOut >= amountOutMinimum, "TOO_LITTLE_RECEIVED");
-        IERC20(tokenOut).safeTransfer(recipient, amountOut);
+        require(amountOut >= params.amountOutMinimum, "TOO_LITTLE_RECEIVED");
+        IERC20(params.tokenOut).safeTransfer(params.recipient, amountOut);
     }
 }
 
