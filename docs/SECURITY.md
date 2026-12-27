@@ -1,0 +1,70 @@
+# Security Model and Threat Register
+
+## Security posture
+
+Default deny. The engine is research/simulation-only until all release gates are satisfied. No live deployment or live mainnet execution is authorized.
+
+## Trust boundaries
+
+Off-chain scanner output is untrusted. RPC providers, indexers, prices, and mempool observations can be stale, incomplete, manipulated, or inconsistent. Tokens and external protocols are adversarial dependencies. Manual approval does not replace contract checks. Automated execution must remain bounded by explicit policy.
+
+## Required contract invariants
+
+1. Only an authorized executor can initiate a strategy.
+2. Only approved lender adapters, strategy modules, tokens, routers, pools, and targets are callable.
+3. Callback sender must match the active lender; unsolicited callbacks and reentrancy are rejected.
+4. Callback parameters are bound to the initiating operation.
+5. Principal and premium settle in the same transaction.
+6. Successful execution retains at least the configured minimum profit in the specified asset.
+7. Deadlines, slippage, input/output bounds, and route length are capped.
+8. Unknown chains, assets, protocols, strategy IDs, and calldata versions revert.
+9. Pause blocks new operations and strategy execution; emergency controls are tested.
+10. No arbitrary recipient sweep or uncontrolled residual-balance transfer is permitted.
+
+## Threat register
+
+| Threat | Required mitigation and tests |
+|---|---|
+| Fake lender or malicious callback | Verify callback sender and active operation; adversarial callback tests |
+| Reentrancy | Guarded entry points, callback state machine, reentrancy tests |
+| Arbitrary external call | Fixed interfaces, target allowlists, selector restrictions, no generic delegatecall |
+| Stale/manipulated prices | Freshness limits, independent checks, block-pinned simulation, on-chain oracle checks for liquidation |
+| MEV / sandwich / backrun | Conservative buffers, tight slippage/deadlines, later private-submission research; never promise full protection |
+| Token transfer quirks | Token allowlist; reject fee-on-transfer/rebasing tokens unless specifically tested |
+| Decimal or math errors | Full-precision math, explicit decimals, fuzz and boundary tests |
+| Changed lender premium | Read current premium from lender contract; never hardcode assumed fee |
+| Liquidity changes | Re-simulate latest state; enforce min output and max input on-chain |
+| Liquidation state changes | Recheck eligibility in the execution transaction |
+| Chain/address misconfiguration | Chain-ID assertion, verified manifests, checksum and code-hash checks |
+| Key compromise | Disposable test keys only; future signer isolation, policy limits, rotation, revocation |
+| RPC outage/inconsistent state | Multi-provider reads and stale-state circuit breaker |
+| Admin/upgrade compromise | Prefer immutable core; minimize privileged functions; review multisig/timelock if needed |
+| Gas exhaustion/DoS | Bounded loops, route length, calldata size, and gas ceiling |
+
+## Test requirements
+
+- Unit tests for every state transition and validation branch.
+- Fuzz tests for amounts, decimals, premiums, route lengths, and malformed calldata.
+- Invariants: no principal loss, no unauthorized callback, no unpaid lender balance, and no successful completion below the configured profit floor.
+- Fork tests against pinned Base blocks, then Ethereum and Arbitrum after configuration verification.
+- Negative tests for stale quotes, low liquidity, changed premiums, unsupported tokens, fake routers, malicious callbacks, pause state, and reverting venues.
+- Static analysis and dependency review in CI.
+- Independent review of all external-call and authorization paths before any future deployment proposal.
+
+## Operational controls
+
+Mainnet RPCs may be used for read-only research only. Transaction submission must be blocked by configuration and code-level safeguards. Fork RPCs must be explicitly configured and fork state pinned. Test keys must be disposable and hold no real assets.
+
+Automated mode requires per-chain and per-strategy caps, global kill switch, daily transaction cap, gas budget, and minimum net-profit threshold. Manual approval must bind to calldata hash, chain ID, nonce/deadline, simulation block, and displayed risk summary; material changes invalidate approval. Operator actions and configuration changes are audit logged.
+
+## Release gates
+
+1. Architecture and address review complete.
+2. Critical/high threat findings resolved.
+3. Unit, fuzz, invariant, and fork tests pass in CI.
+4. Static analysis and dependency checks pass.
+5. Independent smart-contract security review completed.
+6. Incident, pause, and recovery runbooks tested.
+7. Separate explicit authorization obtained before any live deployment is considered.
+
+Passing tests does not prove safety or profitability.
