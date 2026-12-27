@@ -110,6 +110,29 @@ describe("BaseUniswapV3RoundTripExecutor", function () {
       .to.be.revertedWithCustomError(f.executor, "EngineAlreadySet");
   });
 
+  it("rejects binding an engine that does not point back to this executor", async function () {
+    const f = await fixture();
+    const Executor = await ethers.getContractFactory("BaseUniswapV3RoundTripExecutor");
+    const unboundExecutor = await Executor.deploy();
+    const Adapter = await ethers.getContractFactory("UniswapV3SingleHopAdapter");
+    const adapter = await Adapter.deploy(
+      await unboundExecutor.getAddress(), await f.factory.getAddress(),
+      await f.router.getAddress(), await f.policy.getAddress()
+    );
+    await unboundExecutor.setAdapter(await adapter.getAddress());
+
+    const MockExecutor = await ethers.getContractFactory("MockStrategyExecutor");
+    const wrongStrategyExecutor = await MockExecutor.deploy(1n);
+    const Engine = await ethers.getContractFactory("AaveV3BaseFlashEngine");
+    const wrongEngine = await Engine.deploy(
+      f.owner.address, await f.provider.getAddress(), await f.registry.getAddress(),
+      await wrongStrategyExecutor.getAddress()
+    );
+
+    await expect(unboundExecutor.setEngine(await wrongEngine.getAddress()))
+      .to.be.revertedWithCustomError(unboundExecutor, "InvalidConfiguration");
+  });
+
   it("rejects calls from an address other than the configured engine", async function () {
     const f = await fixture();
     await expect((f.executor.connect(f.outsider) as any).execute(
