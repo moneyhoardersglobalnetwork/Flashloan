@@ -33,6 +33,7 @@ contract MockUniswapV3SwapRouter02 {
     using SafeERC20 for IERC20;
 
     uint256 public configuredAmountOut;
+    mapping(bytes32 => uint256) public configuredPairAmountOut;
     bool public spendInput = true;
 
     function setAmountOut(uint256 amountOut) external {
@@ -41,6 +42,10 @@ contract MockUniswapV3SwapRouter02 {
 
     function setSpendInput(bool value) external {
         spendInput = value;
+    }
+
+    function setAmountOutForPair(address tokenIn, address tokenOut, uint256 amountOut) external {
+        configuredPairAmountOut[keccak256(abi.encode(tokenIn, tokenOut))] = amountOut;
     }
 
     struct ExactInputSingleParams {
@@ -58,7 +63,8 @@ contract MockUniswapV3SwapRouter02 {
         returns (uint256 amountOut)
     {
         if (spendInput) IERC20(params.tokenIn).safeTransferFrom(msg.sender, address(this), params.amountIn);
-        amountOut = configuredAmountOut;
+        uint256 pairAmountOut = configuredPairAmountOut[keccak256(abi.encode(params.tokenIn, params.tokenOut))];
+        amountOut = pairAmountOut == 0 ? configuredAmountOut : pairAmountOut;
         require(amountOut >= params.amountOutMinimum, "TOO_LITTLE_RECEIVED");
         IERC20(params.tokenOut).safeTransfer(params.recipient, amountOut);
     }
