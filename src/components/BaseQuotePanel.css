@@ -1,0 +1,21 @@
+.base-quote-panel{margin:0 0 15px}
+.quote-readonly-tag{border:1px solid #31544a;background:#10251f;color:#73d9b2;border-radius:5px;padding:5px 8px;font-size:8px;font-weight:700;letter-spacing:1px}
+.quote-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:17px}
+.quote-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.quote-field-wide{grid-column:span 2}
+.quote-field>span{font-size:9px;color:#909bb1;font-weight:600}
+.quote-field input,.quote-field select{width:100%;min-width:0;border:1px solid #2a3549;border-radius:6px;background:#0b1422;color:#dce3f2;padding:9px 10px;font:10px 'DM Sans',sans-serif;outline:none}
+.quote-field input:focus,.quote-field select:focus{border-color:#8588ff;box-shadow:0 0 0 2px #8588ff22}
+.quote-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+.quote-actions>span{font-size:9px;color:#7e8aa1}
+.quote-error{color:#ff9b91;background:#301d27;border:1px solid #603342;border-radius:6px;padding:9px 11px;font-size:10px}
+.quote-result{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,1.5fr);gap:15px;margin-top:15px;padding:13px;background:#0c1726;border:1px solid #293650;border-radius:7px}
+.quote-output small,.quote-output span{display:block;color:#8592aa;font-size:8px;letter-spacing:.7px}
+.quote-output strong{display:block;font:600 21px 'Space Grotesk';margin:5px 0;color:#8fe0bd;overflow-wrap:anywhere}
+.quote-output span{letter-spacing:0}
+.quote-metadata{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:center}
+.quote-metadata span{font-size:9px;color:#aeb9cc;overflow-wrap:anywhere}
+.quote-metadata b{color:#71809a;font-weight:600;margin-right:4px}
+.quote-disclaimer{margin:13px 0 0;color:#78869e;font-size:9px;line-height:1.6}
+@media(max-width:760px){.quote-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.quote-field-wide{grid-column:span 2}.quote-result{grid-template-columns:1fr}.quote-metadata{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.quote-actions{align-items:flex-start;flex-direction:column}.quote-metadata{grid-template-columns:1fr}}
