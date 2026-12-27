@@ -36,8 +36,8 @@ Optional local Base fork configuration:
 1. Copy `.env.example` to `.env`.
 2. Set `BASE_FORK_RPC_URL` to a Base RPC endpoint used only for local fork reads.
 3. Optionally set `BASE_FORK_BLOCK` to pin the fork state.
-4. Run `npm run test:fork` for read-only Aave deployment/reserve checks against the local fork. The smoke test is skipped when no fork RPC is configured.
-5. For interactive work, run `npx hardhat node` to start the local fork. Never point transaction scripts at the live Base RPC.
+4. Run `npm run test:fork` for Aave deployment/reserve checks plus a simulated WETH flash loan against the real Aave Pool on the local fork. The integration test deploys the engine, registry, and a mock executor locally; the mock executor is pre-funded with wrapped native ETH to represent strategy output. This validates the real Aave callback and repayment path, not a DEX trade or profitable strategy. The fork tests are skipped when no fork RPC is configured.
+5. All test transactions execute only inside Hardhat's local fork state; they are not broadcast to Base. For interactive work, run `npx hardhat node` to start the local fork. Never point transaction scripts at the live Base RPC.
 
 Do not put private keys in the repository. The current setup does not require a wallet key.
 
