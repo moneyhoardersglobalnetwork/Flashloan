@@ -1,7 +1,7 @@
 import { expect } from "chai";
 import { ethers } from "hardhat";
 import { describe, it } from "mocha";
-import { quoteBaseAerodromeExactInput } from "../src/engine/baseAerodromeQuote";
+import { quoteBaseAerodromeExactInput } from "../src/engine/baseAerodromeQuote";\nimport { fetchBaseCrossVenueRoundTripQuotes } from "../src/engine/baseRoundTrip";
 
 const forkEnabled = Boolean(process.env.BASE_FORK_RPC_URL);
 const run = forkEnabled ? describe : describe.skip;

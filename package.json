@@ -17,7 +17,8 @@
     "typecheck": "tsc --noEmit",
     "clean": "hardhat clean",
     "test:fork": "hardhat test test/BaseAaveFork.smoke.ts",
-    "test:fork:uniswap": "hardhat test test/BaseUniswapFork.smoke.ts"
+    "test:fork:uniswap": "hardhat test test/BaseUniswapFork.smoke.ts",
+    "test:fork:aerodrome": "hardhat test test/BaseAerodromeFork.smoke.ts"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
@@ -39,4 +40,4 @@
     "react-dom": "^18.3.1",
     "dotenv": "^16.4.7"
   }
-}
+}\n
