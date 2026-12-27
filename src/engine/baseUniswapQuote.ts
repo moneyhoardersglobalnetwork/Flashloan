@@ -34,7 +34,7 @@ export interface BaseUniswapQuote {
  * The eth_call is pinned to the block whose number/hash are returned.
  * This is an indicative quote, not a guarantee of execution or profitability.
  */
-export function validateBaseUniswapQuoteRequest(request: BaseUniswapQuoteRequest): void {
+export function validateBaseUniswapQuoteRequest(request: BaseUniswapQuoteRequest): { tokenIn: string; tokenOut: string } {
   if (!request.rpcUrl.trim()) throw new Error("A Base RPC URL is required");
   if (!isAddress(request.tokenIn) || !isAddress(request.tokenOut)) {
     throw new Error("Input and output tokens must be valid addresses");
@@ -46,12 +46,13 @@ export function validateBaseUniswapQuoteRequest(request: BaseUniswapQuoteRequest
   if (![100, 500, 3000, 10000].includes(request.fee)) {
     throw new RangeError("Unsupported Uniswap V3 fee tier");
   }
+  return { tokenIn, tokenOut };
 }
 
 export async function quoteBaseUniswapV3ExactInput(
   request: BaseUniswapQuoteRequest,
 ): Promise<BaseUniswapQuote> {
-  validateBaseUniswapQuoteRequest(request);
+  const { tokenIn, tokenOut } = validateBaseUniswapQuoteRequest(request);
 
   const provider = new JsonRpcProvider(request.rpcUrl);
   try {
