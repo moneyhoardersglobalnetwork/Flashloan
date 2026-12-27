@@ -28,6 +28,7 @@ contract BaseUniswapV3RoundTripExecutor {
     using SafeERC20 for IERC20;
 
     uint256 public constant BASE_CHAIN_ID = 8453;
+    uint256 public constant MAX_DEADLINE_WINDOW = 300;
 
     struct RouteParams {
         address intermediateToken;
@@ -110,6 +111,7 @@ contract BaseUniswapV3RoundTripExecutor {
                 || route.firstFee == 0 || route.secondFee == 0
                 || route.minIntermediateOut == 0 || route.minFinalOut == 0
                 || route.deadline < block.timestamp
+                || route.deadline > block.timestamp + MAX_DEADLINE_WINDOW
         ) revert InvalidRoute();
 
         IERC20 borrowed = IERC20(asset);
