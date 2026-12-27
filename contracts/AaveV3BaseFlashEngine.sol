@@ -134,6 +134,7 @@ contract AaveV3BaseFlashEngine is Ownable, Pausable {
     ) external whenNotPaused {
         if (_flashLoanInProgress || _operation.active) revert OperationAlreadyActive();
         if (asset == address(0) || strategyId == bytes32(0)) revert ZeroAddress();
+        if (asset.code.length == 0) revert InvalidConfiguration();
         if (amount == 0 || minProfit == 0) revert InvalidAmount();
         if (deadline < block.timestamp) revert InvalidDeadline();
 
