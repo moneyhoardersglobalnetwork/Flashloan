@@ -22,7 +22,7 @@ describe("Base Chainlink USD feed validation", function () {
   it("rounds normalized prices down for proceeds and up for costs", function () {
     expect(normalizeChainlinkUsdAnswer(123_456_789n, 10, "down")).to.equal(1_234_567n);
     expect(normalizeChainlinkUsdAnswer(123_456_789n, 10, "up")).to.equal(1_234_568n);
-    expect(normalizeChainlinkUsdAnswer(123_456_780n, 10, "up")).to.equal(1_234_567n);
+    expect(normalizeChainlinkUsdAnswer(123_456_700n, 10, "up")).to.equal(1_234_567n);
   });
 
   it("rejects zero/negative answers and unsupported decimal precision", function () {
