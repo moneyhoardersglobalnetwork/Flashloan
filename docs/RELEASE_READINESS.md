@@ -1,0 +1,59 @@
+# Release Readiness and January 1 Target
+
+## Target
+
+The January 1, 2027 target is a **public research / read-only beta**, provided all applicable release checks pass. It is not authorization to deploy contracts, submit transactions, connect a funded signer, or operate a real-money flash-loan strategy.
+
+A public dashboard can expose read-only Base market data, quote comparison, and clearly labeled estimates. It must not imply that a displayed spread is executable or profitable after gas, Aave premium, slippage, and MEV.
+
+## Release tracks
+
+### Track A — Read-only research beta
+
+Permitted scope:
+- Dashboard build and public hosting.
+- Read-only Base RPC requests only.
+- Uniswap V3 / Aerodrome quote and route-screening tools.
+- Explicit quote block, timestamp, and freshness indicators.
+- Conservative profitability estimates with visible assumptions.
+- No wallet signing, transaction submission, contract deployment, or automated execution.
+
+Required before release:
+- CI compile, tests, dashboard build, and production dependency audit all green.
+- Run the opt-in Base fork checks from a clean clone, including the combined Aave + two-leg Uniswap integration case.
+- Review all displayed estimates and error states for stale data, missing feeds, RPC failure, and unavailable pools.
+- Verify that browser-exposed environment variables contain only public read-only RPC URLs; no API secrets, private keys, or signer credentials.
+- Confirm the hosted build has no transaction-writing path or wallet-signing dependency.
+- Publish a visible research-only / not financial advice / no execution guarantee notice and a support/contact path.
+
+### Track B — Testnet execution
+
+This is a separate future gate. Do not assume Base Sepolia has the required Aave V3 deployment. A testnet target must be selected only after confirming that the lender, tokens, router, factory, and liquidity are actually deployed there. If the required Aave market is unavailable, keep integration testing on a local Base mainnet fork.
+
+### Track C — Base Mainnet execution with real funds
+
+Not approved by this release plan. Requires all of the following as separate, explicit gates:
+- Independent smart-contract audit and remediation of all critical/high findings.
+- Static analysis, fuzzing, invariant tests, and adversarial fork testing.
+- Successful full-route fork tests against pinned and current Base blocks, including real Aave repayment and both venue legs.
+- Verified deployment manifest with chain IDs, contract addresses, bytecode hashes, owners, policy settings, token allowlists, and pause authority.
+- Production-grade signer isolation, key custody, operator access control, rate limits, transaction caps, gas caps, profit thresholds, monitoring, alerting, and incident response.
+- Reviewed transaction simulation and calldata approval flow.
+- Tested pause, recovery, RPC failure, stale-price, premium-change, low-liquidity, and reorg handling.
+- Written operational runbooks and a rollback/disable plan.
+- Separate explicit authorization from the project owner after reviewing the final audit and deployment plan.
+
+Passing CI or fork tests is not a security audit and does not prove profitability.
+
+## Current known blockers
+
+- The current executor is a same-venue Uniswap V3 round-trip primitive, not a cross-venue arbitrage strategy.
+- The cross-venue scanner and profitability evaluation are off-chain research components; they are not yet connected to an atomic cross-venue execution contract.
+- The Aave + Uniswap Base fork integration test is opt-in and requires `BASE_FORK_RPC_URL`; it must be run and reviewed from a clean local clone.
+- No independent audit, production deployment manifest, production signer controls, or live execution runbook has been completed.
+- Standard exact-balance ERC-20s only; fee-on-transfer and rebasing tokens are unsupported.
+- Gas estimation and oracle assumptions still require transaction-level validation; quotes and off-chain eligibility are not execution guarantees.
+
+## January 1 decision
+
+On January 1, release only the scope whose gates are complete. If Track A is not fully validated, defer public release. Do not downgrade Track C requirements to meet the date.
