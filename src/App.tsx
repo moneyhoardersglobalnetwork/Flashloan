@@ -74,7 +74,7 @@ function App() {
     <main className="main">
       <header className="topbar">
         <div className="top-left"><button className="mobile-menu" onClick={() => setMobileNav(true)}><Menu size={20}/></button><div className="crumb">Workspace <span>/</span> <b>Overview</b></div></div>
-        <div className="top-actions"><div className="env-pill"><span/> LOCAL FORK / SIMULATION</div><button className="icon-btn" aria-label="Search"><Search size={17}/></button><button className="icon-btn" aria-label="Notifications"><Bell size={17}/><i/></button><div className="top-avatar">MH</div></div>
+        <div className="top-actions"><div className="env-pill"><span/> LOCAL SIMULATION PREVIEW</div><button className="icon-btn" aria-label="Search"><Search size={17}/></button><button className="icon-btn" aria-label="Notifications"><Bell size={17}/><i/></button><div className="top-avatar">MH</div></div>
       </header>
 
       <div className="content">
@@ -109,16 +109,16 @@ function App() {
             <div className="chart-x"><span>Nov 27</span><span>Dec 03</span><span>Dec 09</span><span>Dec 15</span><span>Dec 21</span><span>Dec 26</span></div>
           </div>
           <div className="panel network-panel">
-            <div className="panel-head"><div><h2>Network status</h2><p>Configured execution environments</p></div><button className="more-btn"><MoreHorizontal size={18}/></button></div>
+            <div className="panel-head"><div><h2>Network status</h2><p>Networks in the demo configuration</p></div><button className="more-btn"><MoreHorizontal size={18}/></button></div>
             <div className="network-list">
-              {chains.map((c,i)=><div className="network-row" key={c}><div className={`chain-icon chain-${i}`}>{["B","Ξ","A","P"][i]}</div><div className="network-name"><b>{c}</b><small>{["8453","1","42161","137"][i]}</small></div><div className="network-state"><span className="status-dot"/><b>Fork ready</b></div></div>)}
+              {chains.map((c,i)=><div className="network-row" key={c}><div className={`chain-icon chain-${i}`}>{["B","Ξ","A","P"][i]}</div><div className="network-name"><b>{c}</b><small>{["8453","1","42161","137"][i]}</small></div><div className="network-state"><span className="status-dot"/><b>Listed</b></div></div>)}
             </div>
             <div className="network-footer"><span><i/> 4 networks configured</span><button onClick={() => setNotice("Network configuration is read-only in this dashboard preview.")}>Manage <ArrowUpRight size={13}/></button></div>
           </div>
         </section>
 
         <section className="panel opportunities-panel">
-          <div className="panel-head opportunities-head"><div><h2>Live opportunities <span className="live-count">04</span></h2><p>Discovered routes awaiting simulation or review</p></div><div className="table-actions"><button className="select-chip" onClick={() => {setStrategy("All strategies");setChain("All networks")}}><SlidersHorizontal size={14}/> Filters <ChevronDown size={13}/></button><button className="text-action" onClick={() => setNotice("Showing all currently loaded demo opportunities.")}>View all <ArrowUpRight size={14}/></button></div></div>
+          <div className="panel-head opportunities-head"><div><h2>Opportunity feed <span className="live-count">04</span></h2><p>Demo routes awaiting simulation or review</p></div><div className="table-actions"><button className="select-chip" onClick={() => {setStrategy("All strategies");setChain("All networks")}}><SlidersHorizontal size={14}/> Filters <ChevronDown size={13}/></button><button className="text-action" onClick={() => setNotice("Showing all currently loaded demo opportunities.")}>View all <ArrowUpRight size={14}/></button></div></div>
           <div className="filters"><div className="filter-tabs">{strategies.map(s=><button key={s} onClick={() => setStrategy(s)} className={strategy===s?"chosen":""}>{s}</button>)}</div><select value={chain} onChange={e=>setChain(e.target.value)}><option>All networks</option>{chains.map(c=><option key={c}>{c}</option>)}</select></div>
           <div className="table-scroll"><table><thead><tr><th>OPPORTUNITY</th><th>NETWORK</th><th>LOAN SIZE</th><th>GROSS PROFIT</th><th>EST. COSTS</th><th>NET PROFIT</th><th>CONFIDENCE</th><th>STATUS</th><th/></tr></thead><tbody>
             {visible.map(o=><tr key={o.id}><td><div className="opp-title"><b>{o.strategy}</b><small>{o.id} · {o.route}</small></div></td><td><span className="chain-label">{o.chain}</span></td><td className="numeric">{o.size} <small>{o.asset}</small></td><td className="numeric">{o.gross}</td><td className="numeric muted">{o.costs}</td><td className="numeric positive">{o.net}</td><td><div className="confidence"><span><i style={{width:`${o.score}%`}}/></span><b>{o.score}%</b></div></td><td><span className={`status-tag ${o.status==="Simulation passed"?"passed":o.status==="Needs review"?"review":""}`}>{o.status}</span></td><td><button className="row-action" onClick={()=>setSelected(o)}><MoreHorizontal size={17}/></button></td></tr>)}
@@ -144,7 +144,7 @@ function App() {
             </div>
           </div>
         </section>
-        <footer className="footer"><span>FLASHLOAN <b>v0.1.0</b></span><span><i/> Simulation engine online</span><a href="https://github.com/moneyhoardersglobalnetwork/Flashloan" target="_blank" rel="noreferrer">GitHub repository <ExternalLink size={12}/></a></footer>
+        <footer className="footer"><span>FLASHLOAN <b>v0.1.0</b></span><span><i/> Dashboard preview active</span><a href="https://github.com/moneyhoardersglobalnetwork/Flashloan" target="_blank" rel="noreferrer">GitHub repository <ExternalLink size={12}/></a></footer>
       </div>
     </main>
 
