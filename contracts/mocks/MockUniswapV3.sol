@@ -16,7 +16,15 @@ contract MockUniswapV3Factory {
     }
 
     function _key(address a, address b, uint24 fee) private pure returns (bytes32) {
-        (address token0, address token1) = a < b ? (a, b) : (b, a);
+        address token0;
+        address token1;
+        if (a < b) {
+            token0 = a;
+            token1 = b;
+        } else {
+            token0 = b;
+            token1 = a;
+        }
         return keccak256(abi.encode(token0, token1, fee));
     }
 }
