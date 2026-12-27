@@ -53,7 +53,7 @@ describe("FlashLoanPolicyRegistry", function () {
 
   it("does not allow non-owners to change policy", async function () {
     const { registry, outsider } = await deployFixture();
-    await expect(registry.connect(outsider).setOperator(outsider.address, true))
+    await expect((registry.connect(outsider) as any).setOperator(outsider.address, true))
       .to.be.revertedWithCustomError(registry, "OwnableUnauthorizedAccount");
   });
 
