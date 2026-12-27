@@ -3,6 +3,7 @@ import { ethers } from "hardhat";
 import { describe, it } from "mocha";
 import { quoteBaseAerodromeExactInput } from "../src/engine/baseAerodromeQuote";
 import { fetchBaseCrossVenueRoundTripQuotes } from "../src/engine/baseRoundTrip";
+import { scanBaseCrossVenueRoutes } from "../src/engine/baseCrossVenueScanner";
 
 const forkEnabled = Boolean(process.env.BASE_FORK_RPC_URL);
 const run = forkEnabled ? describe : describe.skip;
@@ -48,6 +49,28 @@ run("Aerodrome Base fork read-only smoke checks", function () {
     expect(route.firstLeg.blockNumber).to.equal(route.secondLeg.blockNumber);
     expect(route.firstLeg.blockHash).to.equal(route.secondLeg.blockHash);
     expect(route.secondLeg.amountOut).to.be.greaterThan(0n);
+  });
+
+
+  it("scans both venue directions with a shared pinned block and isolated pool failures", async function () {
+    const result = await scanBaseCrossVenueRoutes({
+      rpcUrl: process.env.BASE_FORK_RPC_URL!,
+      borrowedToken: BASE_WETH,
+      borrowedAmount: ethers.parseEther("0.0001"),
+      intermediateTokens: [BASE_USDC],
+      uniswapFeeTiers: [500],
+      aerodromePoolTypes: [false],
+      concurrency: 1,
+    });
+    expect(result.chainId).to.equal(8453);
+    expect(result.attemptedRoutes).to.equal(2);
+    expect(result.candidates.length + result.failures.length).to.equal(2);
+    for (const candidate of result.candidates) {
+      expect(candidate.blockNumber).to.equal(result.blockNumber);
+      expect(candidate.blockHash).to.equal(result.blockHash);
+      expect(candidate.firstLeg.blockNumber).to.equal(candidate.secondLeg.blockNumber);
+      expect(candidate.firstLeg.blockHash).to.equal(candidate.secondLeg.blockHash);
+    }
   });
 
 });

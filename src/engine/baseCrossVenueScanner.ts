@@ -225,7 +225,13 @@ export async function scanBaseCrossVenueRoutes(
   };
 
   await Promise.all(Array.from({ length: Math.min(validated.concurrency, tasks.length) }, () => worker()));
-  const confirmedBlock = await new JsonRpcProvider(request.rpcUrl).getBlock(blockNumber).catch(() => null);
+  const finalProvider = new JsonRpcProvider(request.rpcUrl);
+  let confirmedBlock;
+  try {
+    confirmedBlock = await finalProvider.getBlock(blockNumber);
+  } finally {
+    await finalProvider.destroy();
+  }
   if (!confirmedBlock || confirmedBlock.hash.toLowerCase() !== blockHash.toLowerCase()) {
     throw new Error("Base scan block changed during route discovery; discard the scan and retry");
   }
