@@ -44,9 +44,16 @@ export function evaluateBaseCrossVenueCandidate(
   const borrowed = normalize(input.borrowedToken);
   const first = candidate.firstLeg;
   const second = candidate.secondLeg;
+  const firstVenue: "uniswap-v3" | "aerodrome-v2" =
+    "venue" in first ? first.venue : "uniswap-v3";
+  const secondVenue: "uniswap-v3" | "aerodrome-v2" =
+    "venue" in second ? second.venue : "uniswap-v3";
   const coherent =
     first.chainId === 8453 &&
     second.chainId === 8453 &&
+    candidate.firstVenue === firstVenue &&
+    candidate.secondVenue === secondVenue &&
+    normalize(candidate.intermediateToken) === normalize(first.tokenOut) &&
     normalize(first.tokenIn) === borrowed &&
     first.amountIn === input.borrowedAmount &&
     normalize(first.tokenOut) === normalize(second.tokenIn) &&
