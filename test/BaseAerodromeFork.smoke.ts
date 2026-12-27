@@ -27,7 +27,7 @@ run("Aerodrome Base fork read-only smoke checks", function () {
     });
     expect(quote.chainId).to.equal(8453);
     expect(quote.venue).to.equal("aerodrome-v2");
-    expect(quote.amountOut).to.be.greaterThan(0n);
+    expect(quote.amountOut > 0n).to.equal(true);
     expect(quote.blockNumber).to.be.greaterThan(0);
     expect(quote.blockHash).to.match(/^0x[0-9a-fA-F]{64}$/);
     expect(await ethers.provider.getCode(quote.factory)).not.to.equal("0x");
@@ -48,7 +48,7 @@ run("Aerodrome Base fork read-only smoke checks", function () {
     expect(route.secondLeg.amountIn).to.equal(route.firstLeg.amountOut);
     expect(route.firstLeg.blockNumber).to.equal(route.secondLeg.blockNumber);
     expect(route.firstLeg.blockHash).to.equal(route.secondLeg.blockHash);
-    expect(route.secondLeg.amountOut).to.be.greaterThan(0n);
+    expect(route.secondLeg.amountOut > 0n).to.equal(true);
   });
 
 
