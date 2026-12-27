@@ -29,13 +29,15 @@ npm run contracts:compile
 npm run contracts:test
 npm run build
 npm test
+npm run test:fork
 ```
 
 Optional local Base fork configuration:
 1. Copy `.env.example` to `.env`.
 2. Set `BASE_FORK_RPC_URL` to a Base RPC endpoint used only for local fork reads.
 3. Optionally set `BASE_FORK_BLOCK` to pin the fork state.
-4. Run `npx hardhat node` to start the local Hardhat chain. Hardhat forks locally; scripts must target the local node, never the live Base RPC.
+4. Run `npm run test:fork` for read-only Aave deployment/reserve checks against the local fork. The smoke test is skipped when no fork RPC is configured.
+5. For interactive work, run `npx hardhat node` to start the local fork. Never point transaction scripts at the live Base RPC.
 
 Do not put private keys in the repository. The current setup does not require a wallet key.
 
@@ -54,7 +56,7 @@ All dashboard numbers and interactions are demo-only until connected to tested r
 
 ## Security foundation
 
-`FlashLoanPolicyRegistry.sol` is an initial allowlist and pause-control component. It is not a flash-loan executor and does not call Aave, Balancer, or DEXs. A lender adapter, callback state machine, repayment verifier, profit guard, and strategy modules require separate implementation and security testing.
+`FlashLoanPolicyRegistry.sol` provides allowlists and pause controls. `AaveV3BaseFlashEngine.sol` now contains a first single-asset Aave V3 receiver kernel for Base: it resolves the Pool from the Aave addresses provider, checks operator/lender/token/strategy policy, binds the callback to the active operation, caps premium and deadline, grants temporary exact approvals, and enforces a minimum retained asset balance after repayment. The strategy executor is immutable and must be separately reviewed; no arbitrage/liquidation strategy or DEX adapter is included yet. The included mock tests are deterministic unit tests; the opt-in fork smoke test checks the current Base deployment and reserve list without broadcasting transactions.
 
 ## Development principles
 
