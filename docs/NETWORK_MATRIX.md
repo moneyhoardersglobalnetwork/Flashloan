@@ -1,13 +1,23 @@
 # Network and Protocol Matrix
 
-This is a planning matrix, not a claim that integrations are implemented or enabled. Every entry remains research pending until deployments, reserve state, pool depth, and fork tests are verified.
+This matrix distinguishes verified deployment references from enabled execution. The Base Aave V3 addresses below are cross-checked against Aave's maintained address book; the local fork smoke test re-resolves the Pool through the provider and checks USDC/WETH reserves. This does not establish usable liquidity or strategy profitability.
 
 | Network | Chain ID | Stage | Lending / flash liquidity candidates | DEX research candidates |
 |---|---:|---|---|---|
-| Base | 8453 | 1 | Aave V3; Balancer V3 pending verification | Aerodrome, Uniswap V3/V4, PancakeSwap |
+| Base | 8453 | 1 | Aave V3 provider verified; `getPool()` resolves to `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5`; Balancer V3 pending | Aerodrome, Uniswap V3/V4, PancakeSwap |
 | Ethereum | 1 | 2 | Aave V3; Balancer V3 pending verification | Uniswap, Curve, Balancer |
 | Arbitrum One | 42161 | 2 | Aave V3; Balancer V3 pending verification | Uniswap, Camelot, Ramses |
 | Polygon PoS | 137 | 3 | Aave V3 per-reserve verification; Balancer V3 pending | Venue selection pending research |
+
+## Verified Base Aave V3 reference
+
+- PoolAddressesProvider: `0xe20fCBdBfFC4Dd138cE8b2E6FBb6CB49777ad64D`
+- Pool proxy reference: `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5` (resolve dynamically with `getPool()` at runtime; do not treat this literal as the authoritative runtime pointer)
+- Canonical Base USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`
+- Base WETH: `0x4200000000000000000000000000000000000006`
+- Fork verification: `npm run test:fork` with `BASE_FORK_RPC_URL` configured.
+
+These references are not an allowlist by themselves. Confirm chain ID, code, reserve status, flash-loan availability, current premium, and liquidity at the pinned fork block before enabling a strategy.
 
 ## Chain admission checklist
 
