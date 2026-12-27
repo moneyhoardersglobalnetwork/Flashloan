@@ -29,7 +29,7 @@ describe("Base Chainlink USD feed validation", function () {
     expect(() => normalizeChainlinkUsdAnswer(0n, 8)).to.throw("positive");
     expect(() => normalizeChainlinkUsdAnswer(-1n, 8)).to.throw("positive");
     expect(() => normalizeChainlinkUsdAnswer(1n, 19)).to.throw("between 0 and 18");
-    expect(() => normalizeChainlinkUsdAnswer(1n, 10, "nearest" as "down")).to.throw("roundingMode");
+    expect(() => normalizeChainlinkUsdAnswer(1n, 10, "nearest" as never)).to.throw("roundingMode");
   });
 
   it("accepts a complete fresh round at the pinned block timestamp", function () {
