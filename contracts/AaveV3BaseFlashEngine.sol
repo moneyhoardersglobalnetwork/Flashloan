@@ -63,6 +63,10 @@ contract AaveV3BaseFlashEngine is Ownable, Pausable {
     }
 
     ActiveOperation private _operation;
+    // Remains true until the Pool has pulled repayment and post-repayment checks finish.
+    // The callback clears _operation.active before returning to Aave, so that flag alone
+    // cannot prevent token-hook reentry during the lender's repayment transfer.
+    bool private _flashLoanInProgress;
 
     error WrongChain();
     error ZeroAddress();
@@ -128,7 +132,7 @@ contract AaveV3BaseFlashEngine is Ownable, Pausable {
         uint256 maxPremium,
         uint256 deadline
     ) external whenNotPaused {
-        if (_operation.active) revert OperationAlreadyActive();
+        if (_flashLoanInProgress || _operation.active) revert OperationAlreadyActive();
         if (asset == address(0) || strategyId == bytes32(0)) revert ZeroAddress();
         if (amount == 0 || minProfit == 0) revert InvalidAmount();
         if (deadline < block.timestamp) revert InvalidDeadline();
@@ -156,6 +160,7 @@ contract AaveV3BaseFlashEngine is Ownable, Pausable {
         });
 
         emit FlashLoanStarted(msg.sender, asset, amount, strategyId, deadline);
+        _flashLoanInProgress = true;
         IAaveV3Pool(pool).flashLoanSimple(address(this), asset, amount, params, REFERRAL_CODE);
 
         if (_operation.active) revert OperationNotCompleted();
@@ -166,6 +171,7 @@ contract AaveV3BaseFlashEngine is Ownable, Pausable {
         IERC20 token = IERC20(asset);
         token.forceApprove(pool, 0);
         if (token.balanceOf(address(this)) != expectedBalance) revert RepaymentMismatch();
+        _flashLoanInProgress = false;
     }
 
     /// @notice Aave V3 callback. Only the currently resolved Pool can invoke it.
