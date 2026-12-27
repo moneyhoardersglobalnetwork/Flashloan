@@ -16,6 +16,16 @@ const config: HardhatUserConfig = {
   networks: {
     hardhat: {
       chainId: 8453,
+      // Base is an OP Stack chain that Hardhat does not currently recognize
+      // in its built-in fork hardfork history. The forked Base head is
+      // post-Cancun, so explicitly select Cancun for historical fork calls.
+      chains: {
+        8453: {
+          hardforkHistory: {
+            cancun: 0
+          }
+        }
+      },
       ...(baseForkUrl
         ? {
             forking: {
