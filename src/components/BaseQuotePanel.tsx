@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./BaseQuotePanel.css";
 import { formatUnits, parseUnits } from "ethers";
 import {
   quoteBaseUniswapV3ExactInput,
@@ -51,9 +52,14 @@ export default function BaseQuotePanel() {
     }
   }
 
-  const formattedOutput = quote
-    ? formatUnits(quote.amountOut, decimalCount(outputDecimals, "Output token"))
-    : "";
+  let formattedOutput = "";
+  if (quote) {
+    try {
+      formattedOutput = formatUnits(quote.amountOut, decimalCount(outputDecimals, "Output token"));
+    } catch {
+      formattedOutput = "Invalid output decimals";
+    }
+  }
 
   return (
     <section className="panel base-quote-panel">
