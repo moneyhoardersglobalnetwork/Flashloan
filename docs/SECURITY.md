@@ -47,6 +47,12 @@ The initial `AaveV3BaseFlashEngine` is restricted to chain ID 8453 and one asset
 
 Important remaining limitations: this kernel does not provide quote freshness, venue slippage enforcement, gas profitability, liquidation eligibility checks, operator rate limits, or a production strategy. The separate `DexExecutionPolicy` currently provides only an outer-envelope allowlist for router, pool, tokens, and selector plus calldata-size and nonzero-bound checks. It does not parse router calldata, prove that its encoded values match the supplied envelope, execute a swap, or guarantee a quote. A typed adapter must independently decode and validate all venue-specific arguments before any external call. Those must be implemented and audited in separate strategy modules. Do not deploy or fund this kernel as-is. The immutable executor is a privileged dependency and must be treated as trusted code.
 
+## Atomic Uniswap V3 round-trip prototype boundary
+
+`BaseUniswapV3RoundTripExecutor` is a narrowly scoped Base-only prototype that executes two typed Uniswap V3 single-hop swaps in one Aave callback and returns the borrowed asset to the engine. It is not an arbitrage strategy and cannot establish profitability. The executor is deployed first; its adapter is deployed separately with the executor address and bound once through a deployer-only `setAdapter`; the Aave engine is then deployed and bound once through `setEngine`. Both setup bindings reject repeat changes. The adapter independently verifies its immutable executor, router/pool/token/selector policy, exact input spend, output delta, deadline, and minimum output. The engine independently enforces the Aave callback, premium ceiling, repayment, and minimum retained profit.
+
+The current prototype supports only a same-venue Uniswap V3 round trip and standard exact-balance ERC-20s. It does not implement cross-venue execution, route discovery, full transaction gas accounting, a production profitability oracle, or live transaction submission. The deterministic integration test uses mock Aave and mock router contracts; it proves atomic composition and rollback in the local EVM, not execution against live Base liquidity. Keep this executor out of deployment/funding workflows until separate fork execution tests, fuzz/invariant coverage, static analysis, and independent audit are complete.
+
 ## Test requirements
 
 - Unit tests for every state transition and validation branch.
