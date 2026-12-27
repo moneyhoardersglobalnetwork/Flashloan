@@ -4,7 +4,7 @@ export const BASE_CHAIN_ID = 8453;
 export const BASE_UNISWAP_V3_QUOTER_V2 = "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a";
 
 const QUOTER_ABI = [
-  "function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee)) returns (uint256 amountOut,uint160 sqrtPriceX96After,uint32 initializedTicksCrossed,uint256 gasEstimate)",
+  "function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96)) returns (uint256 amountOut,uint160 sqrtPriceX96After,uint32 initializedTicksCrossed,uint256 gasEstimate)",
 ];
 
 export interface BaseUniswapQuoteRequest {
@@ -75,7 +75,7 @@ export async function quoteBaseUniswapV3ExactInput(
 
     const quoter = new Contract(BASE_UNISWAP_V3_QUOTER_V2, QUOTER_ABI, provider);
     const result = await quoter.quoteExactInputSingle.staticCall(
-      { tokenIn, tokenOut, amountIn: request.amountIn, fee: request.fee },
+      { tokenIn, tokenOut, amountIn: request.amountIn, fee: request.fee, sqrtPriceLimitX96: 0n },
       { blockTag: blockNumber },
     );
 
