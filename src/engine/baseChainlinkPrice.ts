@@ -6,6 +6,8 @@ const AGGREGATOR_V3_ABI = [
   "function latestRoundData() view returns (uint80 roundId,int256 answer,uint256 startedAt,uint256 updatedAt,uint80 answeredInRound)",
 ];
 
+export type PriceRoundingMode = "down" | "up";
+
 export interface ReadBaseChainlinkUsdPriceRequest {
   rpcUrl: string;
   /** Must be the official Chainlink USD feed address for the asset being valued. */
@@ -13,13 +15,19 @@ export interface ReadBaseChainlinkUsdPriceRequest {
   /** Feed-specific heartbeat/staleness bound, supplied from trusted feed documentation. */
   maxAgeSeconds: number;
   blockNumber?: number;
+  /**
+   * "up" is conservative for costs (e.g. native-token gas valuation);
+   * "down" is conservative for proceeds. Defaults to "down".
+   */
+  roundingMode?: PriceRoundingMode;
 }
 
 export interface BaseChainlinkUsdPrice {
   chainId: 8453;
   feedAddress: string;
-  /** Price normalized to 8 decimal places. */
+  /** Price normalized to 8 decimal places using the declared rounding mode. */
   priceUsdE8: bigint;
+  roundingMode: PriceRoundingMode;
   feedDecimals: number;
   roundId: bigint;
   updatedAt: number;
@@ -37,14 +45,25 @@ export interface ChainlinkRoundData {
 }
 
 /** Normalize a positive Chainlink answer to USD with exactly 8 decimals. */
-export function normalizeChainlinkUsdAnswer(answer: bigint, feedDecimals: number): bigint {
+export function normalizeChainlinkUsdAnswer(
+  answer: bigint,
+  feedDecimals: number,
+  roundingMode: PriceRoundingMode = "down",
+): bigint {
   if (answer <= 0n) throw new RangeError("Chainlink answer must be positive");
   if (!Number.isInteger(feedDecimals) || feedDecimals < 0 || feedDecimals > 18) {
     throw new RangeError("Chainlink feed decimals must be an integer between 0 and 18");
   }
-  return feedDecimals > 8
-    ? answer / (10n ** BigInt(feedDecimals - 8))
-    : answer * (10n ** BigInt(8 - feedDecimals));
+  if (roundingMode !== "down" && roundingMode !== "up") {
+    throw new RangeError("roundingMode must be down or up");
+  }
+  if (feedDecimals <= 8) {
+    return answer * (10n ** BigInt(8 - feedDecimals));
+  }
+  const divisor = 10n ** BigInt(feedDecimals - 8);
+  return roundingMode === "up"
+    ? (answer + divisor - 1n) / divisor
+    : answer / divisor;
 }
 
 /** Validate round completeness and freshness against the pinned Base block time. */
@@ -56,7 +75,7 @@ export function validateChainlinkUsdRound(
   if (round.roundId <= 0n || round.answeredInRound < round.roundId) {
     throw new Error("Chainlink round is incomplete");
   }
-  if (round.answer <= 0n) throw new Error("Chainlink USD answer is not positive");
+  if (round.answer <= 0n) throw new Error("Chainlink answer is not positive");
   if (!Number.isSafeInteger(blockTimestamp) || blockTimestamp < 1) {
     throw new RangeError("blockTimestamp must be a positive safe integer");
   }
@@ -91,6 +110,10 @@ export async function readBaseChainlinkUsdPrice(
     throw new RangeError("blockNumber must be a positive safe integer");
   }
 
+  const roundingMode = request.roundingMode ?? "down";
+  if (roundingMode !== "down" && roundingMode !== "up") {
+    throw new RangeError("roundingMode must be down or up");
+  }
   const feedAddress = getAddress(request.feedAddress);
   const provider = new JsonRpcProvider(request.rpcUrl);
   try {
@@ -118,7 +141,7 @@ export async function readBaseChainlinkUsdPrice(
       answeredInRound: BigInt(roundValue.answeredInRound),
     };
     const freshness = validateChainlinkUsdRound(round, block.timestamp, request.maxAgeSeconds);
-    const priceUsdE8 = normalizeChainlinkUsdAnswer(round.answer, feedDecimals);
+    const priceUsdE8 = normalizeChainlinkUsdAnswer(round.answer, feedDecimals, roundingMode);
 
     const confirmedBlock = await provider.getBlock(blockNumber);
     if (confirmedBlock?.hash !== block.hash) {
@@ -129,6 +152,7 @@ export async function readBaseChainlinkUsdPrice(
       chainId: BASE_CHAIN_ID,
       feedAddress,
       priceUsdE8,
+      roundingMode,
       feedDecimals,
       roundId: round.roundId,
       updatedAt: freshness.updatedAt,
