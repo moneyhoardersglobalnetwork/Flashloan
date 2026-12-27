@@ -89,10 +89,12 @@ describe("UniswapV3SingleHopAdapter", function () {
     )).to.be.revertedWith("TOO_LITTLE_RECEIVED");
   });
 
-  it("rejects fee-on-transfer input because the received amount is not exact", async function () {
-    // The initial engine only supports standard exact-balance ERC-20 assets.
-    // A dedicated fee-on-transfer mock is intentionally deferred to the token-admission suite.
+  it("rejects a router that does not spend the complete input amount", async function () {
     const f = await fixture();
-    expect(await f.adapter.EXECUTOR()).to.equal(await f.executor.getAddress());
+    await f.router.setSpendInput(false);
+    await expect(f.executor.runSwap(
+      await f.adapter.getAddress(), await f.tokenIn.getAddress(), await f.tokenOut.getAddress(),
+      f.fee, 100n, 100n, (await ethers.provider.getBlock("latest"))!.timestamp + 60
+    )).to.be.revertedWithCustomError(f.adapter, "InputNotFullySpent");
   });
 });
