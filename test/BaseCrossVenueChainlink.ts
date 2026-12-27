@@ -56,11 +56,12 @@ const input = {
   profitTokenUsdMaxAgeSeconds: 3_600,
 };
 
-function price(feedAddress: string, priceUsdE8: bigint) {
+function price(feedAddress: string, priceUsdE8: bigint, roundingMode: "down" | "up" = "down") {
   return {
     chainId: 8453 as const,
     feedAddress,
     priceUsdE8,
+    roundingMode,
     feedDecimals: 8,
     roundId: 1n,
     updatedAt: 1_800_000_000,
@@ -85,14 +86,21 @@ function readerFor(
   native = price(NATIVE_FEED, 300_000_000_000n),
   token = price(TOKEN_FEED, 300_000_000_000n),
 ): BaseUsdPriceReader {
-  return async (request) => request.feedAddress === NATIVE_FEED ? native : token;
+  return async (request) => {
+    const snapshot = request.feedAddress === NATIVE_FEED ? native : token;
+    return { ...snapshot, roundingMode: request.roundingMode ?? "down" };
+  };
 }
 
 describe("Base cross-venue Chainlink profitability integration", function () {
   it("reads both USD feeds at the route block and applies their normalized prices", async function () {
-    const requests: Array<{ feedAddress: string; blockNumber?: number }> = [];
+    const requests: Array<{ feedAddress: string; blockNumber?: number; roundingMode?: "down" | "up" }> = [];
     const reader: BaseUsdPriceReader = async (request) => {
-      requests.push({ feedAddress: request.feedAddress, blockNumber: request.blockNumber });
+      requests.push({
+        feedAddress: request.feedAddress,
+        blockNumber: request.blockNumber,
+        roundingMode: request.roundingMode,
+      });
       return request.feedAddress === NATIVE_FEED
         ? price(NATIVE_FEED, 300_000_000_000n)
         : price(TOKEN_FEED, 300_000_000_000n);
@@ -101,6 +109,8 @@ describe("Base cross-venue Chainlink profitability integration", function () {
     expect(result.eligible).to.equal(true);
     expect(requests).to.have.length(2);
     expect(requests.every((request) => request.blockNumber === candidate.blockNumber)).to.equal(true);
+    expect(requests.find((request) => request.feedAddress === NATIVE_FEED)?.roundingMode).to.equal("up");
+    expect(requests.find((request) => request.feedAddress === TOKEN_FEED)?.roundingMode).to.equal("down");
   });
 
   it("rejects a price snapshot from a different block hash", async function () {
