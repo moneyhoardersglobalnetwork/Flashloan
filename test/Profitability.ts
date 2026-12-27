@@ -53,7 +53,7 @@ describe("route profitability calculator", function () {
 
   it("rejects a route whose gas cost erases its gross profit", function () {
     const result = evaluateProfitability({ ...baseInput, maxFeePerGasWei: 1_000_000_000_000n });
-    expect(result.netProfitUsdE8).to.be.lessThan(0n);
+    expect(result.netProfitUsdE8 < 0n).to.equal(true);
     expect(result.eligible).to.equal(false);
   });
 
