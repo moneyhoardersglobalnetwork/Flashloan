@@ -55,6 +55,18 @@ describe("AaveV3BaseFlashEngine", function () {
     expect(await f.token.balanceOf(await f.engine.getAddress())).to.equal(3n);
   });
 
+  it("rechecks the token allowlist immediately before requesting a loan", async function () {
+    const f = await fixture();
+    await f.registry.setToken(await f.token.getAddress(), false);
+    await expect(start(f)).to.be.revertedWithCustomError(f.registry, "TokenNotApproved");
+  });
+
+  it("honors a paused policy registry even when the engine itself is not paused", async function () {
+    const f = await fixture();
+    await f.registry.pause();
+    await expect(start(f)).to.be.revertedWithCustomError(f.registry, "EnforcedPause");
+  });
+
   it("rejects token addresses without deployed contract code", async function () {
     const f = await fixture();
     await f.registry.setToken(f.outsider.address, true);
