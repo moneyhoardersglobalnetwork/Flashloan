@@ -105,18 +105,35 @@ const evaluationInput = {
   profitTokenUsdMaxAgeSeconds: 3_600,
 };
 
-function price(feedAddress: string) {
+function price(feedAddress: string, roundingMode: "down" | "up" = "down") {
   return {
     chainId: 8453 as const, feedAddress, priceUsdE8: 300_000_000_000n,
+    roundingMode,
     feedDecimals: 8, roundId: 1n, updatedAt: 1_800_000_000, ageSeconds: 0,
     blockNumber: 100, blockHash: HASH, blockTimestamp: 1_800_000_000,
   };
 }
 
 const priceReader: BaseUsdPriceReader = async (request) =>
-  price(request.feedAddress);
+  price(request.feedAddress, request.roundingMode);
 
 describe("Base cross-venue protocol-data evaluation", function () {
+  it("uses upward gas-price and downward proceeds-price rounding", async function () {
+    const modes: Array<{ feedAddress: string; roundingMode?: "down" | "up" }> = [];
+    const trackingReader: BaseUsdPriceReader = async (request) => {
+      modes.push({ feedAddress: request.feedAddress, roundingMode: request.roundingMode });
+      return price(request.feedAddress, request.roundingMode);
+    };
+    await evaluateBaseCrossVenueCandidateWithProtocolData(
+      evaluationInput,
+      { aavePremiumReader: async () => snapshot(), priceReader: trackingReader },
+    );
+    expect(modes).to.deep.equal([
+      { feedAddress: NATIVE_FEED, roundingMode: "up" },
+      { feedAddress: TOKEN_FEED, roundingMode: "down" },
+    ]);
+  });
+
   it("uses the same-block Aave premium to derive full repayment before evaluation", async function () {
     const calls: ReadBaseAaveFlashLoanPremiumRequest[] = [];
     const aaveReader: BaseAavePremiumReader = async (request) => {
