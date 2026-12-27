@@ -2,18 +2,6 @@ import { expect } from "chai";
 import { ethers } from "hardhat";
 import { describe, it } from "mocha";
 import { time } from "@nomicfoundation/hardhat-network-helpers";
-import { ERC20 } from "@openzeppelin/contracts/token/ERC20/ERC20";
-
-import { FlashLoanPolicyRegistry } from "../typechain-types";
-
-const ENGINE_ABI = [
-  "function executeOperation(address asset,uint256 amount,uint256 premium,address initiator,bytes params) returns (bool)"
-];
-
-class MockContracts {
-  // Marker type only; test contracts are deployed through Hardhat factories below.
-}
-
 describe("AaveV3BaseFlashEngine", function () {
   async function fixture(extraReturn = 4n, premium = 1n) {
     const [owner, operator, outsider] = await ethers.getSigners();
