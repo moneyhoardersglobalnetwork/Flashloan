@@ -1,5 +1,44 @@
-import type { BaseUniswapQuote } from "./baseUniswapQuote";
+import { quoteBaseUniswapV3ExactInput, type BaseUniswapQuote } from "./baseUniswapQuote";
 import { evaluateProfitability, type ProfitabilityResult } from "./profitability";
+
+
+export interface FetchBaseRoundTripQuotesInput {
+  rpcUrl: string;
+  borrowedToken: string;
+  intermediateToken: string;
+  borrowedAmount: bigint;
+  firstFee: 100 | 500 | 3000 | 10000;
+  secondFee: 100 | 500 | 3000 | 10000;
+}
+
+/**
+ * Fetches both Uniswap V3 legs at one shared Base block. The second leg spends
+ * exactly the first leg's quoted output. This is read-only and does not sign
+ * or broadcast a transaction.
+ */
+export async function fetchBaseRoundTripQuotes(
+  input: FetchBaseRoundTripQuotesInput,
+): Promise<{ firstLeg: BaseUniswapQuote; secondLeg: BaseUniswapQuote }> {
+  const firstLeg = await quoteBaseUniswapV3ExactInput({
+    rpcUrl: input.rpcUrl,
+    tokenIn: input.borrowedToken,
+    tokenOut: input.intermediateToken,
+    amountIn: input.borrowedAmount,
+    fee: input.firstFee,
+  });
+  const secondLeg = await quoteBaseUniswapV3ExactInput({
+    rpcUrl: input.rpcUrl,
+    tokenIn: input.intermediateToken,
+    tokenOut: input.borrowedToken,
+    amountIn: firstLeg.amountOut,
+    fee: input.secondFee,
+    blockNumber: firstLeg.blockNumber,
+  });
+  if (secondLeg.blockHash.toLowerCase() !== firstLeg.blockHash.toLowerCase()) {
+    throw new Error("Base chain reorganized between route quotes; discard and retry");
+  }
+  return { firstLeg, secondLeg };
+}
 
 export interface BaseRoundTripInput {
   borrowedToken: string;
