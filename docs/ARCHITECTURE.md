@@ -58,8 +58,9 @@ Use a shared EVM core and per-chain configuration. Each chain config explicitly 
 
 ## Technology direction
 
-- Solidity contracts; Foundry for unit, fuzz, invariant, and fork testing.
-- TypeScript and viem for reads, simulation orchestration, and transaction construction.
+- Solidity contracts; Hardhat with TypeScript and npm for compilation, unit tests, fork tests, and local development.
+- React + Vite + TypeScript for the operator dashboard; ethers/viem adapters for read-only chain data and local-fork simulation.
+- The dashboard remains demo-only until it is connected to validated data services; it does not broadcast transactions.
 - PostgreSQL-compatible storage for chain configs, opportunities, approvals, simulations, and audit events. Never store secrets in the database.
 - Pin compiler, dependency, and toolchain versions; use lockfiles and reproducible CI.
 
