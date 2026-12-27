@@ -38,6 +38,13 @@ describe("AaveV3BaseFlashEngine", function () {
     return { owner, operator, outsider, token, pool, provider, executor, registry, engine, strategyId, amount };
   }
 
+  async function start(f: Awaited<ReturnType<typeof fixture>>, params = "0x1234") {
+    const deadline = (await time.latest()) + 300;
+    return (f.engine.connect(f.operator) as any).startFlashLoan(
+      await f.token.getAddress(), f.amount, f.strategyId, params, 1n, 2n, deadline
+    );
+  }
+
   it("executes a policy-approved loan and preserves the minimum profit after repayment", async function () {
     const f = await fixture(4n, 1n);
     const deadline = (await time.latest()) + 300;
@@ -109,10 +116,34 @@ describe("AaveV3BaseFlashEngine", function () {
   it("reverts if the lender does not pull the exact repayment", async function () {
     const f = await fixture(4n, 1n);
     await f.pool.setSkipRepayment(true);
-    const deadline = (await time.latest()) + 300;
+    await expect(start(f)).to.be.revertedWithCustomError(f.engine, "RepaymentMismatch");
+  });
 
-    await expect((f.engine.connect(f.operator) as any).startFlashLoan(
-      await f.token.getAddress(), f.amount, f.strategyId, "0x", 2n, 1n, deadline
-    )).to.be.revertedWithCustomError(f.engine, "RepaymentMismatch");
+  it("rejects a callback with a substituted initiator", async function () {
+    const f = await fixture();
+    await f.pool.setCallbackOverrides(ethers.ZeroAddress, 0, f.outsider.address, "0x", false);
+    await expect(start(f)).to.be.revertedWithCustomError(f.engine, "InvalidInitiator");
+  });
+
+  it("rejects a callback with a substituted asset", async function () {
+    const f = await fixture();
+    const OtherToken = await ethers.getContractFactory("MockFlashToken");
+    const otherToken = await OtherToken.deploy();
+    await f.pool.setCallbackOverrides(await otherToken.getAddress(), 0, ethers.ZeroAddress, "0x", false);
+    await expect(start(f)).to.be.revertedWithCustomError(f.engine, "CallbackMismatch");
+  });
+
+  it("rejects a callback with a substituted amount", async function () {
+    const f = await fixture();
+    await f.pool.setCallbackOverrides(ethers.ZeroAddress, f.amount + 1n, ethers.ZeroAddress, "0x", false);
+    await expect(start(f)).to.be.revertedWithCustomError(f.engine, "CallbackMismatch");
+  });
+
+  it("rejects a callback with substituted strategy parameters", async function () {
+    const f = await fixture();
+    await f.pool.setCallbackOverrides(
+      ethers.ZeroAddress, 0, ethers.ZeroAddress, "0xabcd", true
+    );
+    await expect(start(f)).to.be.revertedWithCustomError(f.engine, "CallbackMismatch");
   });
 });
