@@ -102,8 +102,8 @@ describe("Base cross-venue Chainlink profitability integration", function () {
         roundingMode: request.roundingMode,
       });
       return request.feedAddress === NATIVE_FEED
-        ? price(NATIVE_FEED, 300_000_000_000n)
-        : price(TOKEN_FEED, 300_000_000_000n);
+        ? price(NATIVE_FEED, 300_000_000_000n, request.roundingMode)
+        : price(TOKEN_FEED, 300_000_000_000n, request.roundingMode);
     };
     const result = await evaluateBaseCrossVenueCandidateWithChainlink(input, reader);
     expect(result.eligible).to.equal(true);
