@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import BaseQuotePanel from "./components/BaseQuotePanel";
 import {
   Activity, ArrowDownUp, ArrowLeftRight, ArrowUpRight, Bell, Bot, ChevronDown,
   CircleHelp, Clock3, Command, Cpu, ExternalLink, Eye, Gauge, Layers3, LockKeyhole,
@@ -84,6 +85,8 @@ function App() {
         </section>
 
         <section className="notice-bar"><div className="notice-icon"><Shield size={16}/></div><div><b>Simulation environment</b><span>All activity is simulated locally. No wallet is connected and no live transactions can be sent.</span></div><span className="notice-tag">SAFE MODE</span></section>
+
+        <BaseQuotePanel />
 
         <section className="metric-grid">
           <Metric label="Net simulated profit" value="$12,840.65" change="+8.4%" icon={<Activity size={17}/>} note="Across 30 days" />
