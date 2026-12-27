@@ -13,6 +13,7 @@ export interface BaseUniswapQuoteRequest {
   tokenOut: string;
   amountIn: bigint;
   fee: 100 | 500 | 3000 | 10000;
+  blockNumber?: number;
 }
 
 export interface BaseUniswapQuote {
@@ -43,6 +44,9 @@ export function validateBaseUniswapQuoteRequest(request: BaseUniswapQuoteRequest
   const tokenOut = getAddress(request.tokenOut);
   if (tokenIn === tokenOut) throw new Error("Input and output tokens must differ");
   if (request.amountIn <= 0n) throw new RangeError("amountIn must be greater than zero");
+  if (request.blockNumber !== undefined && (!Number.isSafeInteger(request.blockNumber) || request.blockNumber < 1)) {
+    throw new RangeError("blockNumber must be a positive safe integer");
+  }
   if (![100, 500, 3000, 10000].includes(request.fee)) {
     throw new RangeError("Unsupported Uniswap V3 fee tier");
   }
@@ -61,7 +65,7 @@ export async function quoteBaseUniswapV3ExactInput(
       throw new Error(`Expected Base chain ID ${BASE_CHAIN_ID}, received ${network.chainId}`);
     }
 
-    const blockNumber = await provider.getBlockNumber();
+    const blockNumber = request.blockNumber ?? await provider.getBlockNumber();
     const block = await provider.getBlock(blockNumber);
     if (!block?.hash) throw new Error("Unable to resolve the quote block hash");
 
