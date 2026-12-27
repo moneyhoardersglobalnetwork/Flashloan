@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import {
   Activity, ArrowDownUp, ArrowLeftRight, ArrowUpRight, Bell, Bot, ChevronDown,
   CircleHelp, Clock3, Command, Cpu, ExternalLink, Eye, Gauge, Layers3, LockKeyhole,
@@ -152,10 +153,10 @@ function App() {
   </div>;
 }
 
-function Metric({label,value,change,icon,note}:{label:string;value:string;change:string;icon:React.ReactNode;note:string}) {
+function Metric({label,value,change,icon,note}:{label:string;value:string;change:string;icon:ReactNode;note:string}) {
   return <div className="metric-card"><div className="metric-top"><span>{label}</span><i>{icon}</i></div><div className="metric-value">{value}</div><div className="metric-bottom"><b>{change}</b><span>{note}</span></div></div>;
 }
-function ActivityItem({icon,tone,title,detail,time}:{icon:React.ReactNode;tone:string;title:string;detail:string;time:string}) {
+function ActivityItem({icon,tone,title,detail,time}:{icon:ReactNode;tone:string;title:string;detail:string;time:string}) {
   return <div className="activity-item"><div className={`activity-icon ${tone}`}>{icon}</div><div className="activity-copy"><b>{title}</b><small>{detail}</small></div><time>{time}</time></div>;
 }
 function NetworkIcon(){return <ArrowDownUp size={17}/>}
