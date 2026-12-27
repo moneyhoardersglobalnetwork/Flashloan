@@ -19,6 +19,22 @@ This matrix distinguishes verified deployment references from enabled execution.
 
 These references are not an allowlist by themselves. Confirm chain ID, code, reserve status, flash-loan availability, current premium, and liquidity at the pinned fork block before enabling a strategy.
 
+## Base DEX deployment references (research only)
+
+The following Base Mainnet addresses are documented by the protocol maintainers. They are **not enabled in the engine or automatically allowlisted**. Before any adapter uses them, verify chain ID, runtime bytecode/code hash, ABI/version, pool identity, token pair, liquidity, and fork behavior at a pinned block.
+
+| Protocol | Contract | Base Mainnet address | Intended use |
+|---|---|---|---|
+| Uniswap V3 | Factory | `0x33128a8fC17869897dcE68Ed026d694621f6FDfD` | Resolve the canonical V3 pool for a token pair and fee tier |
+| Uniswap V3 | SwapRouter02 | `0x2626664c2603336E57B271c5C0b26F421741e481` | Typed single-hop V3 swap adapter research |
+| Uniswap | Universal Router | `0x6fF5693b99212Da76ad316178A184AB56D299b43` | Future route research; command-based calldata needs separate strict validation |
+| Aerodrome | Router | `0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43` | Typed Solidly-style route adapter research |
+| Aerodrome | PoolFactory | `0x420DD381b31aEf6683db6B902084cB0FFECe40Da` | Validate route pool identity |
+
+Sources: [Uniswap official Base V3 deployments](https://developers.uniswap.org/docs/protocols/v3/deployments/v3-base-deployments), [Aerodrome official contracts repository and deployment table](https://github.com/aerodrome-finance/contracts).
+
+Uniswap documents Universal Router as its preferred current entrypoint, while SwapRouter02 remains listed in its V3 Base deployments. The first typed adapter may target the narrower SwapRouter02 single-hop interface to reduce calldata surface; this is a deliberate integration scope choice, not a claim that SwapRouter02 is the newest interface. Aerodrome's router supports Solidly-style routes with explicit stable/volatile pool metadata, so it requires its own typed adapter and pool-factory checks.
+
 ## Chain admission checklist
 
 - [ ] Chain ID and identity confirmed from official docs.
