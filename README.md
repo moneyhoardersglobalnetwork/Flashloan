@@ -57,6 +57,7 @@ All dashboard numbers and interactions are demo-only until connected to tested r
 - [Security model and threat register](docs/SECURITY.md)
 - [Research and validation plan](docs/RESEARCH_PLAN.md)
 - [Network and protocol matrix](docs/NETWORK_MATRIX.md)
+- [Release readiness and January 1 target](docs/RELEASE_READINESS.md)
 
 ## Security foundation
 
