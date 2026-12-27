@@ -64,8 +64,8 @@ describe("Base cross-venue candidate profitability gate", function () {
       candidate: makeCandidate(1_000_500_000_000_000n),
       repaymentAmount: 1_001_000_000_000_000n,
     });
-    expect(result.rawReturnDelta).to.be.greaterThan(0n);
-    expect(result.profitability.grossProfitToken).to.be.lessThan(0n);
+    expect(result.rawReturnDelta > 0n).to.equal(true);
+    expect(result.profitability.grossProfitToken < 0n).to.equal(true);
     expect(result.eligible).to.equal(false);
     expect(result.reasons).to.include("Final output does not cover full Aave repayment");
   });
@@ -75,7 +75,7 @@ describe("Base cross-venue candidate profitability gate", function () {
       ...base,
       maxFeePerGasWei: 1_000_000_000_000n,
     });
-    expect(result.profitability.netProfitUsdE8).to.be.lessThan(0n);
+    expect(result.profitability.netProfitUsdE8 < 0n).to.equal(true);
     expect(result.eligible).to.equal(false);
   });
 
