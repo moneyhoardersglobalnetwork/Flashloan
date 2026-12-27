@@ -114,9 +114,35 @@ contract MockAavePool {
 contract MockStrategyExecutor {
     using SafeERC20 for IERC20;
     uint256 public immutable extraReturn;
+    bool public shouldRevert;
+    address public callbackTarget;
+    bytes public callbackData;
+    bool public callbackAttempted;
+    bool public callbackBlocked;
+
     constructor(uint256 extraReturn_) { extraReturn = extraReturn_; }
 
+    function setShouldRevert(bool value) external {
+        shouldRevert = value;
+    }
+
+    /// @dev Test-only callback used to simulate a nested flash-loan attempt.
+    function setExecutionCallback(address target, bytes calldata data) external {
+        callbackTarget = target;
+        callbackData = data;
+        callbackAttempted = false;
+        callbackBlocked = false;
+    }
+
     function execute(address asset, uint256 amount, bytes calldata) external {
+        if (shouldRevert) revert("MOCK_EXECUTOR_REVERT");
+
+        if (callbackTarget != address(0) && !callbackAttempted) {
+            callbackAttempted = true;
+            (bool success,) = callbackTarget.call(callbackData);
+            callbackBlocked = !success;
+        }
+
         IERC20 token = IERC20(asset);
         token.safeTransferFrom(msg.sender, address(this), amount);
         token.safeTransfer(msg.sender, amount + extraReturn);
