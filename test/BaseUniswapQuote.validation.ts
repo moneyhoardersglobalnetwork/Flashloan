@@ -38,6 +38,13 @@ describe("Base Uniswap quote request validation", function () {
     expect(() => validateBaseUniswapQuoteRequest({ ...validRequest, amountIn: 0n })).to.throw(RangeError);
   });
 
+  it("rejects an invalid pinned block number", function () {
+    expect(() => validateBaseUniswapQuoteRequest({
+      ...validRequest,
+      blockNumber: -1,
+    })).to.throw("blockNumber");
+  });
+
   it("rejects unsupported fee tiers", function () {
     expect(() => validateBaseUniswapQuoteRequest({
       ...validRequest,
