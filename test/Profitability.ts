@@ -57,6 +57,16 @@ describe("route profitability calculator", function () {
     expect(result.eligible).to.equal(false);
   });
 
+  it("rounds fractional gas-cost USD units up instead of understating cost", function () {
+    const result = evaluateProfitability({
+      ...baseInput,
+      gasUnits: 1n,
+      maxFeePerGasWei: 1n,
+      nativeTokenUsdE8: 1n,
+    });
+    expect(result.estimatedGasCostUsdE8).to.equal(1n);
+  });
+
   it("rejects unsupported token decimal precision", function () {
     expect(() => evaluateProfitability({ ...baseInput, profitTokenDecimals: 37 })).to.throw(RangeError);
   });
