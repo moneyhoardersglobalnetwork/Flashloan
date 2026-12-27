@@ -41,7 +41,6 @@ run("Aave V3 Base fork smoke checks", function () {
     const [operator] = await ethers.getSigners();
     const poolAddress = EXPECTED_BASE_POOL;
     const strategyId = ethers.id("BASE_FORK_REPAYMENT_TEST");
-    const amount = ethers.parseEther("0.01");
     const simulatedProfit = ethers.parseEther("0.001");
 
     const weth = await ethers.getContractAt(
@@ -61,7 +60,12 @@ run("Aave V3 Base fork smoke checks", function () {
       ],
       poolAddress
     );
-    expect(await weth.balanceOf(poolAddress)).to.be.greaterThan(amount);
+    // Size the smoke-test loan from current fork liquidity instead of
+    // assuming the Base WETH reserve always holds a fixed amount.
+    const availableWeth = await weth.balanceOf(poolAddress);
+    expect(availableWeth).to.be.greaterThan(0n);
+    const amount = availableWeth / 2n;
+    expect(amount).to.be.greaterThan(0n);
 
     const Registry = await ethers.getContractFactory("FlashLoanPolicyRegistry");
     const registry = await Registry.deploy(operator.address);
