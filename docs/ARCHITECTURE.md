@@ -18,9 +18,10 @@ A multi-chain EVM system to discover, simulate, approve, and execute atomic DeFi
 
 ### On-chain execution plane
 - `FlashLoanPolicyRegistry`: explicit operator, lender, token, and strategy allowlists with pause controls.
+- `DexExecutionPolicy`: fail-closed router, pool, token, and per-router selector allowlists; rejects zero swap bounds, identical tokens, malformed/oversized calldata, and paused validation. It validates only the outer call envelope and is not a swap executor.
 - `AaveV3BaseFlashEngine`: first single-asset Aave V3 `flashLoanSimple` receiver kernel on Base. It resolves the current Pool through the addresses provider, authenticates the callback sender and initiator, binds callback parameters to the active operation, enforces premium/deadline bounds, uses temporary exact approvals, and checks minimum retained profit before authorizing repayment.
 - Immutable strategy executor: receives a temporary allowance for the borrowed amount. It is a trust boundary and must be reviewed and constrained before any production strategy is added.
-- Strategy modules and DEX adapters: not yet implemented; only explicit, separately reviewed routers/pools may be added. No arbitrary target calls or delegatecall.
+- Typed strategy modules and DEX adapters: still not implemented. `DexExecutionPolicy` is a policy primitive only; it does not decode router-specific calldata, quote routes, enforce price impact, or make external calls. A typed adapter must validate every encoded argument and only then call an explicitly approved venue. No arbitrary target calls or delegatecall.
 
 The current engine is a kernel, not a complete trading system. It does not itself calculate quotes, enforce venue-specific slippage, or implement arbitrage/liquidation logic; those checks belong in a future reviewed strategy executor and must be tested independently.
 
