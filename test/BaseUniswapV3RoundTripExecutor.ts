@@ -183,4 +183,18 @@ describe("BaseUniswapV3RoundTripExecutor", function () {
       .to.be.revertedWithCustomError(unconfigured, "InvalidConfiguration");
   });
 
+  it("rejects route deadlines more than five minutes ahead", async function () {
+    const f = await fixture();
+    const latest = await time.latest();
+    const params = encodeRoute(
+      await f.intermediate.getAddress(), f.feeFirst, f.feeSecond, 103n, BigInt(latest + 301)
+    );
+    await expect((f.engine.connect(f.operator) as any).startFlashLoan(
+      await f.asset.getAddress(), 100n, f.strategyId, params, 1n, 1n, latest + 600
+    )).to.be.revertedWithCustomError(f.executor, "InvalidRoute");
+
+    expect(await f.engine.operationActive()).to.equal(false);
+    expect(await f.asset.balanceOf(await f.executor.getAddress())).to.equal(0n);
+  });
+
 });
