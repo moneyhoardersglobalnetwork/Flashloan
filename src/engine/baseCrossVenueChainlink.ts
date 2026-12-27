@@ -1,6 +1,7 @@
 import {
   readBaseChainlinkUsdPrice,
   type BaseChainlinkUsdPrice,
+  type PriceRoundingMode,
   type ReadBaseChainlinkUsdPriceRequest,
 } from "./baseChainlinkPrice";
 import {
@@ -29,6 +30,7 @@ export type BaseUsdPriceReader = (
 function assertPriceSnapshot(
   snapshot: BaseChainlinkUsdPrice,
   expectedFeedAddress: string,
+  expectedRoundingMode: PriceRoundingMode,
   expectedBlockNumber: number,
   expectedBlockHash: string,
   label: string,
@@ -36,6 +38,9 @@ function assertPriceSnapshot(
   if (snapshot.chainId !== 8453) throw new Error(`${label} price snapshot is not from Base`);
   if (snapshot.feedAddress.toLowerCase() !== expectedFeedAddress.toLowerCase()) {
     throw new Error(`${label} price snapshot does not match the configured feed`);
+  }
+  if (snapshot.roundingMode !== expectedRoundingMode) {
+    throw new Error(`${label} price snapshot does not use conservative ${expectedRoundingMode} rounding`);
   }
   if (snapshot.blockNumber !== expectedBlockNumber ||
       snapshot.blockHash.toLowerCase() !== expectedBlockHash.toLowerCase()) {
@@ -46,10 +51,10 @@ function assertPriceSnapshot(
 
 /**
  * Applies Chainlink-derived USD prices to a scanner candidate. Both feeds are
- * read at the candidate's exact quote block, and the returned snapshots are
- * checked against the candidate's chain/block/hash before profitability is
- * evaluated. Feed identity and heartbeat configuration remain caller-owned
- * and must be verified against official Chainlink documentation.
+ * read at the candidate's exact quote block. Native gas-token valuation rounds
+ * up (cost-conservative); profit-token valuation rounds down (proceeds-conservative).
+ * Feed identity and heartbeat configuration remain caller-owned and must be
+ * verified against official Chainlink documentation.
  *
  * This is still an off-chain estimate. Aave premium and gas ceilings are
  * explicit inputs; this function does not sign, broadcast, or execute.
@@ -67,20 +72,22 @@ export async function evaluateBaseCrossVenueCandidateWithChainlink(
       feedAddress: input.nativeUsdFeedAddress,
       maxAgeSeconds: input.nativeUsdMaxAgeSeconds,
       blockNumber,
+      roundingMode: "up",
     }),
     priceReader({
       rpcUrl: input.rpcUrl,
       feedAddress: input.profitTokenUsdFeedAddress,
       maxAgeSeconds: input.profitTokenUsdMaxAgeSeconds,
       blockNumber,
+      roundingMode: "down",
     }),
   ]);
 
   assertPriceSnapshot(
-    nativePrice, input.nativeUsdFeedAddress, blockNumber, blockHash, "Native gas token",
+    nativePrice, input.nativeUsdFeedAddress, "up", blockNumber, blockHash, "Native gas token",
   );
   assertPriceSnapshot(
-    profitTokenPrice, input.profitTokenUsdFeedAddress, blockNumber, blockHash, "Profit token",
+    profitTokenPrice, input.profitTokenUsdFeedAddress, "down", blockNumber, blockHash, "Profit token",
   );
 
   const {
