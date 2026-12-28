@@ -6,7 +6,7 @@ import {
   type BaseCrossVenueScanResult,
 } from "../engine/baseCrossVenueScanner";
 import { assessBaseCrossVenueSnapshotQuality } from "../engine/baseSnapshotQuality";
-import { formatBaseTokenAmount, readBaseTokenMetadata, type BaseTokenMetadata } from "../engine/baseTokenMetadata";
+import { readBaseTokenMetadata, type BaseTokenMetadata } from "../engine/baseTokenMetadata";
 import { describeBaseRouteLeg, formatBaseRouteTokenAmount } from "../engine/baseRoutePresentation";
 
 declare const __BASE_READ_RPC_URL__: string;
