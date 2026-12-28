@@ -284,7 +284,7 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
                 <b>#{index + 1} {item.candidate.firstVenue === "uniswap-v3" ? "Uniswap → Aerodrome" : "Aerodrome → Uniswap"}</b>
                 <small>
                   Intermediate {item.candidate.intermediateToken.slice(0, 6)}…{item.candidate.intermediateToken.slice(-4)} ·
-                  Uniswap fee {"fee" in item.candidate.firstLeg ? item.candidate.firstLeg.fee : item.candidate.secondLeg.fee} ·
+                  Uniswap fee {"fee" in item.candidate.firstLeg ? item.candidate.firstLeg.fee : ("fee" in item.candidate.secondLeg ? item.candidate.secondLeg.fee : "n/a")} ·
                   Aerodrome {"stable" in item.candidate.firstLeg ? (item.candidate.firstLeg.stable ? "stable" : "volatile") : ("stable" in item.candidate.secondLeg ? (item.candidate.secondLeg.stable ? "stable" : "volatile") : "pool")}
                 </small>
               </div>
