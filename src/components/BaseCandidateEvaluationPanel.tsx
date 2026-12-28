@@ -222,19 +222,19 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
       </div>
       <div className="quote-fields">
         <label className="quote-field quote-field-wide">
-          <span>Verified Base Chainlink ETH/USD feed address (gas)</span>
-          <input value={nativeFeed} disabled={loading} onChange={event => { setNativeFeed(event.target.value); setResult(null); setBatchResult(null); setError(""); }} placeholder="Enter verified official feed address" spellCheck={false}/>
+          <span>Base ETH/USD feed address (native gas valuation)</span>
+          <input value={nativeFeed} disabled={loading} onChange={event => { setNativeFeed(event.target.value); setResult(null); setBatchResult(null); setError(""); }} placeholder="Enter feed address and verify its asset pair" spellCheck={false}/>
         </label>
         <label className="quote-field quote-field-wide">
-          <span>Verified Base Chainlink WETH/USD feed address (proceeds)</span>
+          <span>Profit-token USD feed address (must price WETH)</span>
           <input value={profitFeed} disabled={loading} onChange={event => { setProfitFeed(event.target.value); setResult(null); setBatchResult(null); setError(""); }} placeholder="Enter verified official feed address" spellCheck={false}/>
         </label>
         <label className="quote-field">
-          <span>ETH/USD heartbeat (seconds)</span>
+          <span>Native gas-token feed max age (seconds)</span>
           <input value={nativeHeartbeat} disabled={loading} onChange={event => { setNativeHeartbeat(event.target.value); setResult(null); setBatchResult(null); setError(""); }} inputMode="numeric" placeholder="Required"/>
         </label>
         <label className="quote-field">
-          <span>WETH/USD heartbeat (seconds)</span>
+          <span>Profit-token feed max age (seconds)</span>
           <input value={profitHeartbeat} disabled={loading} onChange={event => { setProfitHeartbeat(event.target.value); setResult(null); setBatchResult(null); setError(""); }} inputMode="numeric" placeholder="Required"/>
         </label>
         <label className="quote-field">
@@ -258,6 +258,9 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
           <input value={maxQuoteAge} disabled={loading} onChange={event => { setMaxQuoteAge(event.target.value); setResult(null); setBatchResult(null); setError(""); }} inputMode="numeric"/>
         </label>
       </div>
+      <p className="quote-disclaimer">
+        The profit-token feed must price the asset being valued (WETH for this evaluator). If ETH/USD is entered as a proxy for WETH/USD, the estimate assumes WETH maintains 1:1 parity with ETH; it does not independently value WETH or account for a WETH depeg. Feed addresses and heartbeat limits are operator-supplied assumptions and must be checked against the official Base feed directory.
+      </p>
       <div className="quote-actions">
         <button className="btn btn-primary" onClick={evaluate} disabled={loading || !rpcUrl.trim()}>
           {loading ? "Evaluating pinned snapshots…" : "Evaluate route costs and net return"}
@@ -343,7 +346,7 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
       )}
       <p className="quote-disclaimer">
         Estimate only—not transaction simulation, execution authorization, or a profit guarantee. The gas-unit input is a shared conservative ceiling for each route;
-        verify feed identity and heartbeat against official Chainlink documentation. The gas estimate excludes Base L1 data fees and route-specific execution costs. This screen does not sign or broadcast.
+        verify that the profit-token feed matches WETH (or explicitly accept the ETH/USD parity proxy) and verify both feed heartbeats against official Chainlink documentation. The gas estimate excludes Base L1 data fees and route-specific execution costs. This screen does not sign or broadcast.
       </p>
     </div>
   );
