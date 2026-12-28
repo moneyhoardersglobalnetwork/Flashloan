@@ -97,6 +97,7 @@ On January 1, release only the scope whose gates are complete. If Track A is not
 ### Categorized scanner diagnostics gate
 
 - [ ] The scan summary shows quoted, unavailable, attempted, and accounted-for route totals; quoted plus unavailable must equal attempted.
+- [ ] The UI explicitly labels route accounting complete only when quoted plus unavailable equals attempted, displays a visible fail-closed warning on mismatch, and does not enable route evaluation for an inconsistent snapshot.
 - [ ] Unavailable attempts are grouped into provider, venue, snapshot, and other categories, with a per-route category and sanitized reason.
 - [ ] Category labels are documented as best-effort text heuristics, not authoritative root-cause analysis or proof of pool liquidity.
 - [ ] Automated tests cover provider, venue, snapshot, unknown, and aggregate category counts.
