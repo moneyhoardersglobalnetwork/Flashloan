@@ -14,3 +14,12 @@
 .batch-ranking-row{flex-direction:column;align-items:stretch}.batch-ranking-row span{text-align:left}.batch-ranking-detail,.batch-ranking-reasons{display:block;color:#9ca9c3;font-size:10px;line-height:1.5;overflow-wrap:anywhere}.batch-ranking-reasons{color:#d7b58a}
 
 .batch-ranking-route{display:flex;flex-direction:column;gap:3px}.batch-ranking-route b{min-width:0}.batch-ranking-route small{color:#8f9bb2;font-size:9px;line-height:1.4;overflow-wrap:anywhere}
+
+
+/* Snapshot data-quality states and direct stale-scan recovery. */
+.snapshot-warning{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:12px 0;padding:11px 12px;border:1px solid #39445a;border-radius:7px;background:#121d2d;color:#c7d0e0;font-size:10px;line-height:1.5}
+.snapshot-warning b{display:block;color:#e6c18c;margin-bottom:4px}
+.snapshot-warning ul{margin:5px 0 0;padding-left:17px;color:#d1a7a7}
+.snapshot-stale{align-items:center;border-color:#66512f;background:#241f16;color:#e2c28d}
+.snapshot-stale .btn{flex:none}
+@media(max-width:560px){.snapshot-warning{flex-direction:column;align-items:stretch}.snapshot-stale .btn{align-self:flex-start}}
