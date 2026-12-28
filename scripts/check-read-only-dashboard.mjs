@@ -1,7 +1,8 @@
 import { readdir, readFile } from "node:fs/promises";
 import { extname, relative, resolve } from "node:path";
 
-const root = resolve("src");
+const roots = [resolve("src")];
+const additionalFiles = ["package.json", "index.html", "vite.config.ts"].map(path => resolve(path));
 const extensions = new Set([".ts", ".tsx", ".js", ".jsx"]);
 const blocked = [
   ["injected wallet provider", /\b(?:window|globalThis)\s*\.\s*ethereum\b/],
@@ -26,7 +27,8 @@ async function collect(directory) {
 }
 
 const violations = [];
-for (const file of await collect(root)) {
+const files = [...(await Promise.all(roots.map(collect))).flat(), ...additionalFiles];
+for (const file of files) {
   const source = await readFile(file, "utf8");
   const lines = source.split(/\r?\n/);
   for (let index = 0; index < lines.length; index += 1) {
@@ -43,5 +45,5 @@ if (violations.length > 0) {
   for (const violation of violations) console.error(` - ${violation}`);
   process.exitCode = 1;
 } else {
-  console.log("Read-only dashboard guard passed: no known wallet, signing, deployment, or transaction-submission APIs found in src/.");
+  console.log("Read-only dashboard guard passed: no known wallet, signing, deployment, or transaction-submission APIs found in client source, package manifest, HTML entrypoint, or Vite configuration.");
 }
