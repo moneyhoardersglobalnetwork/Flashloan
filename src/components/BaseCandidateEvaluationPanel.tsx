@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatUnits, parseEther, parseUnits, JsonRpcProvider } from "ethers";
 import {
   evaluateBaseCrossVenueCandidateWithProtocolData,
@@ -43,8 +43,16 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
   const [result, setResult] = useState<BaseProtocolDataEvaluation | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const evaluationVersion = useRef(0);
+
+  useEffect(() => {
+    evaluationVersion.current += 1;
+    setResult(null);
+    setError("");
+  }, [candidate.id, candidate.blockHash]);
 
   async function evaluate() {
+    const version = evaluationVersion.current;
     setError("");
     setResult(null);
     setLoading(true);
@@ -112,9 +120,9 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
           },
         };
       }
-      setResult(evaluated);
+      if (version === evaluationVersion.current) setResult(evaluated);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to evaluate this Base route");
+      if (version === evaluationVersion.current) setError(cause instanceof Error ? cause.message : "Unable to evaluate this Base route");
     } finally {
       if (provider) {
         try {
