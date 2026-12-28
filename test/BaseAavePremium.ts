@@ -10,6 +10,7 @@ import {
   type BaseAavePremiumReader,
 } from "../src/engine/baseCrossVenueMarketData";
 import type { BaseUsdPriceReader } from "../src/engine/baseCrossVenueChainlink";
+import { BASE_SEQUENCER_UPTIME_FEED, type BaseSequencerUptimeReader } from "../src/engine/baseSequencerUptime";
 
 const WETH = "0x4200000000000000000000000000000000000006";
 const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
@@ -117,6 +118,19 @@ function price(feedAddress: string, roundingMode: "down" | "up" = "down") {
 const priceReader: BaseUsdPriceReader = async (request) =>
   price(request.feedAddress, request.roundingMode);
 
+const sequencerReader: BaseSequencerUptimeReader = async () => ({
+  chainId: 8453,
+  feedAddress: BASE_SEQUENCER_UPTIME_FEED,
+  blockNumber: 100,
+  blockHash: HASH,
+  blockTimestamp: 1_800_000_000,
+  roundId: 2n,
+  answer: 0n,
+  startedAt: 1_799_996_000,
+  answeredInRound: 2n,
+});
+
+
 describe("Base cross-venue protocol-data evaluation", function () {
   it("uses upward gas-price and downward proceeds-price rounding", async function () {
     const modes: Array<{ feedAddress: string; roundingMode?: "down" | "up" }> = [];
@@ -126,7 +140,7 @@ describe("Base cross-venue protocol-data evaluation", function () {
     };
     await evaluateBaseCrossVenueCandidateWithProtocolData(
       evaluationInput,
-      { aavePremiumReader: async () => snapshot(), priceReader: trackingReader },
+      { aavePremiumReader: async () => snapshot(), priceReader: trackingReader, sequencerReader },
     );
     expect(modes).to.deep.equal([
       { feedAddress: NATIVE_FEED, roundingMode: "up" },
@@ -141,7 +155,7 @@ describe("Base cross-venue protocol-data evaluation", function () {
       return snapshot(9n);
     };
     const result = await evaluateBaseCrossVenueCandidateWithProtocolData(
-      evaluationInput, { aavePremiumReader: aaveReader, priceReader },
+      evaluationInput, { aavePremiumReader: aaveReader, priceReader, sequencerReader },
     );
     expect(calls).to.have.length(1);
     expect(calls[0].blockNumber).to.equal(candidate.blockNumber);
