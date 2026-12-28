@@ -22,6 +22,8 @@ Required before release:
 - CI compile, tests, dashboard build, and production dependency audit all green.
 - Run the opt-in Base fork checks from a clean clone, including the combined Aave + two-leg Uniswap integration case.
 - Review all displayed estimates and error states for stale data, missing feeds, RPC failure, and unavailable pools.
+- Exercise the candidate evaluator with independently verified Base Chainlink ETH/USD and WETH/USD feed addresses and their heartbeat limits; confirm invalid/missing feeds fail closed and that conservative gas, max-fee, minimum-output, and minimum-net-profit assumptions are visible and operator-controlled.
+- Confirm the evaluator is presented only for the top **raw-return** route candidate; it does not scan all candidates for best net profit and its eligibility result is an estimate, not transaction simulation or execution authorization.
 - Verify that browser-exposed environment variables contain only public read-only RPC URLs; no API secrets, private keys, or signer credentials.
 - Confirm the hosted build has no transaction-writing path or wallet-signing dependency.
 - Publish a visible research-only / not financial advice / no execution guarantee notice and a support/contact path.
@@ -53,6 +55,7 @@ Passing CI or fork tests is not a security audit and does not prove profitabilit
 - No independent audit, production deployment manifest, production signer controls, or live execution runbook has been completed.
 - Standard exact-balance ERC-20s only; fee-on-transfer and rebasing tokens are unsupported.
 - Gas estimation and oracle assumptions still require transaction-level validation; quotes and off-chain eligibility are not execution guarantees.
+- The new dashboard candidate evaluator joins the top raw-return cross-venue candidate with Aave premium, caller-configured Chainlink ETH/USD and WETH/USD feeds, and explicit gas / profit thresholds. It is read-only, requires manual verification of feed addresses and heartbeat settings, and does not rank every route by net profit or simulate an executable transaction.
 
 ## Latest reported local validation (December 27, 2026)
 
