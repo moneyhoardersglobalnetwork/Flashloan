@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./BaseQuotePanel.css";
 import { formatUnits, parseUnits } from "ethers";
 import {
@@ -30,6 +30,15 @@ export default function BaseQuotePanel() {
   const [quote, setQuote] = useState<BaseUniswapQuote | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const quoteAgeSeconds = quote ? Math.max(0, Math.floor(now / 1000 - quote.blockTimestamp)) : null;
+  const quoteIsStale = quoteAgeSeconds !== null && quoteAgeSeconds > 30;
 
   async function requestQuote() {
     setError("");
@@ -122,6 +131,7 @@ export default function BaseQuotePanel() {
             <span>Output-token units · not a profit estimate</span>
           </div>
           <div className="quote-metadata">
+            <span><b>Quote age</b> {quoteAgeSeconds}s {quoteIsStale ? "· STALE — refresh quote" : "· recent snapshot"}</span>
             <span><b>Block</b> {quote.blockNumber}</span>
             <span><b>Block time</b> {new Date(quote.blockTimestamp * 1000).toLocaleString()}</span>
             <span><b>Pool fee</b> {(quote.fee / 10_000).toFixed(2)}%</span>
