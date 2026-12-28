@@ -7,3 +7,6 @@
 
 /* Route selection for independent per-candidate cost evaluation. */
 .cross-venue-candidate.selected{border-color:#7779f1;box-shadow:0 0 0 1px #7779f133}.cross-venue-select{margin-top:10px;border:1px solid #394564;border-radius:5px;background:#18233a;color:#bfc4ff;padding:6px 9px;font-size:9px;font-weight:600}.cross-venue-select[aria-pressed=true]{border-color:#7779f1;background:#25294b;color:#d6d7ff}
+
+/* Batch profitability ranking for all routes from one pinned scan. */
+.batch-ranking{margin-top:14px}.batch-ranking h4{margin:14px 0 8px;color:#dfe4f3;font-size:12px}.batch-ranking-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:9px 10px;border-top:1px solid #29334a;font-size:11px}.batch-ranking-row b{color:#dce2f2;min-width:155px}.batch-ranking-row span{color:#aeb8ce;text-align:right;overflow-wrap:anywhere}.batch-ranking-row .quote-error{color:#e6a5a5}
