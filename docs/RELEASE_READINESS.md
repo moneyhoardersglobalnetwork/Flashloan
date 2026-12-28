@@ -24,7 +24,7 @@ Required before release:
 - Review all displayed estimates and error states for stale data, missing feeds, RPC failure, and unavailable pools.
 - Verify the candidate evaluator rechecks the pinned quote-block hash and current block height after all Aave / Chainlink reads; a quote that ages beyond the configured block limit during evaluation must be marked ineligible.
 - Exercise the candidate evaluator with independently verified Base Chainlink ETH/USD and WETH/USD feed addresses and their heartbeat limits; confirm invalid/missing feeds fail closed and that conservative gas, max-fee, minimum-output, and minimum-net-profit assumptions are visible and operator-controlled.
-- Confirm the evaluator is presented only for the top **raw-return** route candidate; it does not scan all candidates for best net profit and its eligibility result is an estimate, not transaction simulation or execution authorization.
+- Confirm users can select each quoted route and evaluate it independently with the same visible Aave premium, Chainlink, gas, minimum-output, and net-profit assumptions. The scanner's initial ordering remains raw-return only; the UI does not automatically calculate or rank every candidate by net profit. Each eligibility result is an estimate, not transaction simulation or execution authorization.
 - Verify that browser-exposed environment variables contain only public read-only RPC URLs; no API secrets, private keys, or signer credentials.
 - Confirm the hosted build has no transaction-writing path or wallet-signing dependency.
 - Publish a visible research-only / not financial advice / no execution guarantee notice and a support/contact path.
@@ -56,7 +56,7 @@ Passing CI or fork tests is not a security audit and does not prove profitabilit
 - No independent audit, production deployment manifest, production signer controls, or live execution runbook has been completed.
 - Standard exact-balance ERC-20s only; fee-on-transfer and rebasing tokens are unsupported.
 - Gas estimation and oracle assumptions still require transaction-level validation; quotes and off-chain eligibility are not execution guarantees.
-- The new dashboard candidate evaluator joins the top raw-return cross-venue candidate with Aave premium, caller-configured Chainlink ETH/USD and WETH/USD feeds, and explicit gas / profit thresholds. It is read-only, requires manual verification of feed addresses and heartbeat settings, and does not rank every route by net profit or simulate an executable transaction.
+- The dashboard allows each raw-return cross-venue candidate to be selected and evaluated individually with Aave premium, caller-configured Chainlink ETH/USD and WETH/USD feeds, and explicit gas / profit thresholds. It is read-only, requires manual verification of feed addresses and heartbeat settings, does not automatically rank every route by net profit, and does not simulate an executable transaction.
 
 ## Latest reported local validation (December 27, 2026)
 
