@@ -136,7 +136,7 @@ export async function scanBaseCrossVenueRoutes(
     blockHash = block.hash;
     blockTimestamp = block.timestamp;
   } finally {
-    await anchorProvider.destroy();
+    try { await anchorProvider.destroy(); } catch { /* Cleanup must not mask the scan result or original error. */ }
   }
 
   const tasks: Array<{ id: string; intermediateToken: string; firstVenue: BaseVenue; fee: 100 | 500 | 3000 | 10000; stable: boolean }> = [];
@@ -221,7 +221,7 @@ export async function scanBaseCrossVenueRoutes(
         failures.push({
           id: task.id,
           intermediateToken: task.intermediateToken,
-          reason: cause instanceof Error ? cause.message : "Quote attempt failed",
+          reason: summarizeBaseScanError(cause),
         });
       }
     }
@@ -233,7 +233,7 @@ export async function scanBaseCrossVenueRoutes(
   try {
     confirmedBlock = await finalProvider.getBlock(blockNumber);
   } finally {
-    await finalProvider.destroy();
+    try { await finalProvider.destroy(); } catch { /* Cleanup must not mask the pinned-block result. */ }
   }
   if (!confirmedBlock?.hash || confirmedBlock.hash.toLowerCase() !== blockHash.toLowerCase()) {
     throw new Error("Base scan block changed during route discovery; discard the scan and retry");
