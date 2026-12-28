@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import BaseQuotePanel from "./components/BaseQuotePanel";
+import BaseAavePremiumPanel from "./components/BaseAavePremiumPanel";
 import BaseCrossVenuePanel from "./components/BaseCrossVenuePanel";
 import {
   Activity, ArrowDownUp, ArrowLeftRight, ArrowUpRight, Bell, Bot, ChevronDown,
@@ -88,6 +89,7 @@ function App() {
         <section className="notice-bar"><div className="notice-icon"><Shield size={16}/></div><div><b>Public research beta · read-only</b><span>Base quote tools read public chain data. Sample opportunities and dashboard metrics are illustrative only. No wallet signing, deployment, or transaction broadcasting is enabled.</span></div><span className="notice-tag">READ ONLY</span></section>
 
         <BaseQuotePanel />
+        <BaseAavePremiumPanel />
         <BaseCrossVenuePanel />
 
         <section className="metric-grid">
