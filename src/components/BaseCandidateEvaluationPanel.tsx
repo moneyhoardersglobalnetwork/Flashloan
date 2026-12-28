@@ -294,7 +294,7 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
                     Aave premium: {item.result.aave.premiumBps.toString()} bps
                     ({formatUnits(item.result.premiumAmount, 18)} WETH) ·
                     Repayment: {formatUnits(item.result.repaymentAmount, 18)} WETH ·
-                    Estimated gas: ${formatUnits(item.result.evaluation.profitability.estimatedGasCostUsdE8, 8)}
+                    Estimated L2 gas: ${formatUnits(item.result.evaluation.profitability.estimatedGasCostUsdE8, 8)}
                   </small>
                   {item.result.evaluation.reasons.length > 0 && (
                     <small className="batch-ranking-reasons">
@@ -305,7 +305,7 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
               )}
             </div>
           ))}
-          <p className="quote-disclaimer">Eligible estimates rank first, then by estimated net USD. Failed route reads are isolated and shown last. This remains an off-chain estimate.</p>
+          <p className="quote-disclaimer">Eligible estimates rank first, then by estimated net USD. Failed route reads are isolated and shown last. The gas figure covers the supplied L2 gas-unit and max-fee ceiling only; Base L1 data fees and route-specific execution costs are excluded. This remains an off-chain estimate.</p>
         </div>
       )}
       {result && (
@@ -320,7 +320,7 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
             <span><b>Premium amount</b> {formatUnits(result.premiumAmount, 18)} WETH</span>
             <span><b>Full repayment</b> {formatUnits(result.repaymentAmount, 18)} WETH</span>
             <span><b>Gross profit</b> {formatUnits(result.evaluation.profitability.grossProfitToken, 18)} WETH</span>
-            <span><b>Estimated gas cost</b> ${formatUnits(result.evaluation.profitability.estimatedGasCostUsdE8, 8)}</span>
+            <span><b>Estimated L2 gas cost</b> ${formatUnits(result.evaluation.profitability.estimatedGasCostUsdE8, 8)}</span>
             <span><b>Quote block</b> {candidate.blockNumber} · {candidate.blockHash.slice(0, 18)}…</span>
             <span><b>Current block</b> rechecked after all protocol reads</span>
           </div>
@@ -334,7 +334,7 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
       )}
       <p className="quote-disclaimer">
         Estimate only—not transaction simulation, execution authorization, or a profit guarantee. The gas-unit input is a shared conservative ceiling for each route;
-        verify feed identity and heartbeat against official Chainlink documentation. This screen does not sign or broadcast.
+        verify feed identity and heartbeat against official Chainlink documentation. The gas estimate excludes Base L1 data fees and route-specific execution costs. This screen does not sign or broadcast.
       </p>
     </div>
   );
