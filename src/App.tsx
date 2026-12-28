@@ -44,15 +44,15 @@ function App() {
       <div className="nav-label">WORKSPACE</div>
       <nav>
         <a className="nav-item active"><Gauge size={17}/> Overview <span className="nav-dot"/></a>
-        <a className="nav-item"><Activity size={17}/> Opportunities <span className="nav-count">4</span></a>
-        <a className="nav-item"><ArrowLeftRight size={17}/> Strategies</a>
-        <a className="nav-item"><Clock3 size={17}/> Sample activity</a>
+        <div className="nav-item nav-disabled" aria-disabled="true" title="Not included in the public beta"><Activity size={17}/> Opportunities <span className="nav-count">4</span></div>
+        <div className="nav-item nav-disabled" aria-disabled="true" title="Not included in the public beta"><ArrowLeftRight size={17}/> Strategies</div>
+        <div className="nav-item nav-disabled" aria-disabled="true" title="Illustrative content only"><Clock3 size={17}/> Sample activity</div>
       </nav>
       <div className="nav-label nav-spaced">CONFIGURATION</div>
       <nav>
-        <a className="nav-item"><NetworkIcon/> Networks</a>
-        <a className="nav-item"><ShieldCheck size={17}/> Risk controls</a>
-        <a className="nav-item"><Settings2 size={17}/> Settings</a>
+        <div className="nav-item nav-disabled" aria-disabled="true" title="Network configuration is not editable"><NetworkIcon/> Networks</div>
+        <div className="nav-item nav-disabled" aria-disabled="true" title="Risk controls are not editable in the public beta"><ShieldCheck size={17}/> Risk controls</div>
+        <div className="nav-item nav-disabled" aria-disabled="true" title="Settings are not available in the public beta"><Settings2 size={17}/> Settings</div>
       </nav>
       <div className="sidebar-bottom">
         <div className="security-card"><div className="security-icon"><ShieldCheck size={16}/></div><b>Protected environment</b><p>Research only. Transaction execution is disabled.</p><div className="security-line"><span/></div><small>SECURITY STATUS <strong>ACTIVE</strong></small></div>
@@ -63,7 +63,7 @@ function App() {
     <main className="main">
       <header className="topbar">
         <div className="top-left"><button className="mobile-menu" onClick={() => setMobileNav(true)}><Menu size={20}/></button><div className="crumb">Workspace <span>/</span> <b>Overview</b></div></div>
-        <div className="top-actions"><div className="env-pill"><span/> PUBLIC READ-ONLY PREVIEW</div><button className="icon-btn" aria-label="Search"><Search size={17}/></button><button className="icon-btn" aria-label="Notifications"><Bell size={17}/><i/></button><div className="top-avatar">MH</div></div>
+        <div className="top-actions"><div className="env-pill"><span/> PUBLIC READ-ONLY PREVIEW</div><button className="icon-btn" aria-label="Search unavailable in public beta" disabled><Search size={17}/></button><button className="icon-btn" aria-label="Notifications unavailable in public beta" disabled><Bell size={17}/><i/></button><div className="top-avatar">MH</div></div>
       </header>
 
       <div className="content">
@@ -97,7 +97,7 @@ function App() {
             </div>
           </div>
           <div className="panel network-panel">
-            <div className="panel-head"><div><h2>Network status</h2><p>Networks in the demo configuration</p></div><button className="more-btn"><MoreHorizontal size={18}/></button></div>
+            <div className="panel-head"><div><h2>Network status</h2><p>Networks in the demo configuration</p></div><button className="more-btn" aria-label="More network options unavailable" disabled><MoreHorizontal size={18}/></button></div>
             <div className="network-list">
               {chains.map((c,i)=><div className="network-row" key={c}><div className={`chain-icon chain-${i}`}>{["B","Ξ","A","P"][i]}</div><div className="network-name"><b>{c}</b><small>{["8453","1","42161","137"][i]}</small></div><div className="network-state"><span className="status-dot"/><b>{i === 0 ? "Read-only" : "Research only"}</b></div></div>)}
             </div>
@@ -124,7 +124,7 @@ function App() {
             <div className="policy-foot"><LockKeyhole size={14}/> Wallet signing, contract deployment, and transaction broadcasting are not part of this public beta.</div>
           </div>
           <div className="panel activity-panel">
-            <div className="panel-head"><div><h2>Illustrative sample events</h2><p>Static demo content · not live telemetry</p></div><button className="more-btn"><MoreHorizontal size={18}/></button></div>
+            <div className="panel-head"><div><h2>Illustrative sample events</h2><p>Static demo content · not live telemetry</p></div><button className="more-btn" aria-label="More sample activity options unavailable" disabled><MoreHorizontal size={18}/></button></div>
             <div className="activity-list">
               <ActivityItem icon={<ShieldCheck size={15}/>} tone="green" title="Example: fork simulation passed" detail="USDC / USDT · illustrative Ethereum fork fixture" time="Example entry"/>
               <ActivityItem icon={<Radio size={15}/>} tone="blue" title="Example: route quote reviewed" detail="WETH / USDC · illustrative Base fixture" time="Example entry"/>
