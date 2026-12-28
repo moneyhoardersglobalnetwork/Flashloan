@@ -1,5 +1,9 @@
 import { expect } from "chai";
 import {
+  BASE_SEQUENCER_UPTIME_FEED,
+  type BaseSequencerUptimeReader,
+} from "../src/engine/baseSequencerUptime";
+import {
   evaluateBaseCrossVenueCandidateWithChainlink,
   type BaseUsdPriceReader,
 } from "../src/engine/baseCrossVenueChainlink";
@@ -92,6 +96,22 @@ function readerFor(
   };
 }
 
+
+function sequencerReader(overrides: Partial<Awaited<ReturnType<BaseSequencerUptimeReader>>> = {}): BaseSequencerUptimeReader {
+  return async () => ({
+    chainId: 8453,
+    feedAddress: BASE_SEQUENCER_UPTIME_FEED,
+    blockNumber: 100,
+    blockHash: HASH,
+    blockTimestamp: 1_800_000_000,
+    roundId: 2n,
+    answer: 0n,
+    startedAt: 1_799_996_000,
+    answeredInRound: 2n,
+    ...overrides,
+  });
+}
+
 describe("Base cross-venue Chainlink profitability integration", function () {
   it("reads both USD feeds at the route block and applies their normalized prices", async function () {
     const requests: Array<{ feedAddress: string; blockNumber?: number; roundingMode?: "down" | "up" }> = [];
@@ -105,7 +125,7 @@ describe("Base cross-venue Chainlink profitability integration", function () {
         ? price(NATIVE_FEED, 300_000_000_000n, request.roundingMode)
         : price(TOKEN_FEED, 300_000_000_000n, request.roundingMode);
     };
-    const result = await evaluateBaseCrossVenueCandidateWithChainlink(input, reader);
+    const result = await evaluateBaseCrossVenueCandidateWithChainlink(input, reader, sequencerReader());
     expect(result.eligible).to.equal(true);
     expect(requests).to.have.length(2);
     expect(requests.every((request) => request.blockNumber === candidate.blockNumber)).to.equal(true);
@@ -116,7 +136,7 @@ describe("Base cross-venue Chainlink profitability integration", function () {
   it("rejects a price snapshot from a different block hash", async function () {
     const bad = { ...price(TOKEN_FEED, 300_000_000_000n), blockHash: "0x" + "cd".repeat(32) };
     await expectFailure(
-      evaluateBaseCrossVenueCandidateWithChainlink(input, readerFor(undefined, bad)),
+      evaluateBaseCrossVenueCandidateWithChainlink(input, readerFor(undefined, bad), sequencerReader()),
       "does not match the candidate quote block",
     );
   });
@@ -124,7 +144,7 @@ describe("Base cross-venue Chainlink profitability integration", function () {
   it("rejects a feed snapshot whose address differs from explicit configuration", async function () {
     const bad = price("0x0000000000000000000000000000000000000033", 300_000_000_000n);
     await expectFailure(
-      evaluateBaseCrossVenueCandidateWithChainlink(input, readerFor(undefined, bad)),
+      evaluateBaseCrossVenueCandidateWithChainlink(input, readerFor(undefined, bad), sequencerReader()),
       "does not match the configured feed",
     );
   });
@@ -134,6 +154,7 @@ describe("Base cross-venue Chainlink profitability integration", function () {
       evaluateBaseCrossVenueCandidateWithChainlink(
         input,
         readerFor(price(NATIVE_FEED, 0n), price(TOKEN_FEED, 300_000_000_000n)),
+        sequencerReader(),
       ),
       "must be positive",
     );
@@ -142,8 +163,42 @@ describe("Base cross-venue Chainlink profitability integration", function () {
   it("rejects feed snapshots from another chain", async function () {
     const bad = { ...price(NATIVE_FEED, 300_000_000_000n), chainId: 1 as 8453 };
     await expectFailure(
-      evaluateBaseCrossVenueCandidateWithChainlink(input, readerFor(bad)),
+      evaluateBaseCrossVenueCandidateWithChainlink(input, readerFor(bad), sequencerReader()),
       "not from Base",
     );
   });
+  it("rejects evaluation while the Base sequencer is down", async function () {
+    await expectFailure(
+      evaluateBaseCrossVenueCandidateWithChainlink(input, readerFor(), sequencerReader({ answer: 1n })),
+      "Base sequencer is down",
+    );
+  });
+
+  it("rejects evaluation during the one-hour sequencer recovery grace period", async function () {
+    await expectFailure(
+      evaluateBaseCrossVenueCandidateWithChainlink(
+        input, readerFor(), sequencerReader({ startedAt: 1_799_996_401 }),
+      ),
+      "grace period has not elapsed",
+    );
+  });
+
+  it("rejects sequencer data from a different block snapshot", async function () {
+    await expectFailure(
+      evaluateBaseCrossVenueCandidateWithChainlink(
+        input, readerFor(), sequencerReader({ blockHash: "0x" + "cd".repeat(32) }),
+      ),
+      "does not match the candidate quote block",
+    );
+  });
+
+  it("rejects an incomplete sequencer round", async function () {
+    await expectFailure(
+      evaluateBaseCrossVenueCandidateWithChainlink(
+        input, readerFor(), sequencerReader({ answeredInRound: 1n }),
+      ),
+      "round is incomplete",
+    );
+  });
+
 });
