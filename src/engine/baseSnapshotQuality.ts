@@ -80,10 +80,13 @@ export function assessBaseCrossVenueSnapshotQuality(
         candidate.intermediateToken.toLowerCase() !== second.tokenIn.toLowerCase()) {
       reasons.push(`Candidate ${candidate.id} intermediate token does not match its quote path`);
     }
+    const expectedSecondVenue =
+      candidate.firstVenue === "uniswap-v3" ? "aerodrome-v2" : "uniswap-v3";
     const venueMetadataMatches =
-      candidate.firstVenue === "uniswap-v3"
+      candidate.secondVenue === expectedSecondVenue &&
+      (candidate.firstVenue === "uniswap-v3"
         ? "fee" in first && "venue" in second && second.venue === "aerodrome-v2"
-        : "venue" in first && first.venue === "aerodrome-v2" && "fee" in second;
+        : "venue" in first && first.venue === "aerodrome-v2" && "fee" in second);
     if (!venueMetadataMatches) {
       reasons.push(`Candidate ${candidate.id} venue labels do not match the quote metadata`);
     }
