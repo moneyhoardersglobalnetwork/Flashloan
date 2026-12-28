@@ -11,6 +11,7 @@ import {
   type EvaluateBaseCrossVenueWithChainlinkInput,
 } from "./baseCrossVenueChainlink";
 import type { BaseCrossVenueCandidateEvaluation } from "./baseCrossVenueProfitability";
+import type { BaseSequencerUptimeReader } from "./baseSequencerUptime";
 
 export type BaseAavePremiumReader = (
   request: ReadBaseAaveFlashLoanPremiumRequest,
@@ -38,6 +39,7 @@ export async function evaluateBaseCrossVenueCandidateWithProtocolData(
   readers: {
     aavePremiumReader?: BaseAavePremiumReader;
     priceReader?: BaseUsdPriceReader;
+    sequencerReader?: BaseSequencerUptimeReader;
   } = {},
 ): Promise<BaseProtocolDataEvaluation> {
   const aavePremiumReader = readers.aavePremiumReader ?? readBaseAaveFlashLoanPremium;
@@ -68,6 +70,7 @@ export async function evaluateBaseCrossVenueCandidateWithProtocolData(
   const evaluation = await evaluateBaseCrossVenueCandidateWithChainlink(
     { ...chainlinkInput, repaymentAmount },
     readers.priceReader,
+    readers.sequencerReader,
   );
 
   return { evaluation, aave, premiumAmount, repaymentAmount };
