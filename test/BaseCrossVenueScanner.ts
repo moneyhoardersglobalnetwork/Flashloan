@@ -1,6 +1,7 @@
 import { expect } from "chai";
 import {
   rankBaseCrossVenueCandidates,
+  summarizeBaseScanError,
   validateBaseCrossVenueScanRequest,
   type BaseCrossVenueCandidate,
 } from "../src/engine/baseCrossVenueScanner";
@@ -69,6 +70,16 @@ describe("Base cross-venue scanner validation and ranking", function () {
     expect(() => validateBaseCrossVenueScanRequest({ ...base, uniswapFeeTiers: [100, 500, 3000] })).to.throw("one or two");
     expect(() => validateBaseCrossVenueScanRequest({ ...base, aerodromePoolTypes: [false, true, false] })).to.throw("one or two");
     expect(() => validateBaseCrossVenueScanRequest({ ...base, concurrency: 4 })).to.throw("between one and three");
+  });
+
+  it("redacts RPC endpoint credentials and bounds displayed failure text", function () {
+    const error = new Error("request failed at https://base.example/rpc?api-key=super-secret-token&project_id=private");
+    const summary = summarizeBaseScanError(error);
+    expect(summary).to.include("[RPC endpoint]");
+    expect(summary).not.to.include("super-secret-token");
+    expect(summary).not.to.include("private");
+    expect(summarizeBaseScanError(new Error("x".repeat(400)))).to.have.length(240);
+    expect(summarizeBaseScanError("")).to.equal("Quote attempt failed");
   });
 
   it("ranks candidates by gross return delta without mutating the input", function () {
