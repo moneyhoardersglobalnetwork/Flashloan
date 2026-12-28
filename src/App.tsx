@@ -6,8 +6,8 @@ import BaseCrossVenuePanel from "./components/BaseCrossVenuePanel";
 import {
   Activity, ArrowDownUp, ArrowLeftRight, ArrowUpRight, Bell, ChevronDown,
   Clock3, ExternalLink, Eye, Gauge, Layers3, LockKeyhole,
-  Menu, MoreHorizontal, Pause, Radio, RefreshCw, Search, Settings2, Shield,
-  ShieldCheck, SlidersHorizontal, Sparkles, X, Zap
+  Menu, MoreHorizontal, Pause, Radio, Search, Settings2, Shield,
+  ShieldCheck, SlidersHorizontal, X, Zap
 } from "lucide-react";
 
 type Strategy = "All strategies" | "DEX arbitrage" | "Liquidations" | "Collateral swap";
@@ -68,8 +68,8 @@ function App() {
 
       <div className="content">
         <section className="page-heading">
-          <div><div className="eyebrow"><span className="eyebrow-line"/> FLASHLOAN OPERATIONS</div><h1>Execution overview</h1><p>Review Base market data, compare read-only quotes, and inspect illustrative research samples.</p></div>
-          <div className="heading-actions"><button className="btn btn-quiet" onClick={() => setNotice("Market data refreshed from demo fixtures.")}><RefreshCw size={15}/> Refresh data</button><button className="btn btn-primary" onClick={() => setNotice("New strategy builder is in planning. This dashboard currently uses demo opportunities.")}><Sparkles size={15}/> New strategy</button></div>
+          <div><div className="eyebrow"><span className="eyebrow-line"/> FLASHLOAN OPERATIONS</div><h1>Base research overview</h1><p>Inspect block-pinned Base market data, compare read-only venue quotes, and review clearly labeled illustrative samples.</p></div>
+          <div className="heading-actions"><span className="mode-status"><span/> READ-ONLY RESEARCH</span></div>
         </section>
 
         <section className="notice-bar"><div className="notice-icon"><Shield size={16}/></div><div><b>Public research beta · read-only</b><span>Base quote tools read public chain data. Sample opportunities and dashboard metrics are illustrative only. Not financial advice; no execution or profit is guaranteed. No wallet signing, deployment, or transaction broadcasting is enabled.</span></div><span className="notice-tag">READ ONLY</span></section>
@@ -97,11 +97,11 @@ function App() {
             </div>
           </div>
           <div className="panel network-panel">
-            <div className="panel-head"><div><h2>Network status</h2><p>Networks in the demo configuration</p></div><button className="more-btn" aria-label="More network options unavailable" disabled><MoreHorizontal size={18}/></button></div>
+            <div className="panel-head"><div><h2>Network research targets</h2><p>Static chain references · not a live health check</p></div><button className="more-btn" aria-label="More network options unavailable" disabled><MoreHorizontal size={18}/></button></div>
             <div className="network-list">
-              {chains.map((c,i)=><div className="network-row" key={c}><div className={`chain-icon chain-${i}`}>{["B","Ξ","A","P"][i]}</div><div className="network-name"><b>{c}</b><small>{["8453","1","42161","137"][i]}</small></div><div className="network-state"><span className="status-dot"/><b>{i === 0 ? "Read-only" : "Research only"}</b></div></div>)}
+              {chains.map((c,i)=><div className="network-row" key={c}><div className={`chain-icon chain-${i}`}>{["B","Ξ","A","P"][i]}</div><div className="network-name"><b>{c}</b><small>{["8453","1","42161","137"][i]}</small></div><div className="network-state"><span className="status-dot"/><b>{i === 0 ? "Configured" : "Research target"}</b></div></div>)}
             </div>
-            <div className="network-footer"><span><i/> 1 read-only network · 3 research targets</span><button onClick={() => setNotice("Network configuration is read-only in this dashboard preview.")}>Manage <ArrowUpRight size={13}/></button></div>
+            <div className="network-footer"><span><i/> 1 configured read-only target · 3 research references</span><button onClick={() => setNotice("Network configuration is read-only in this dashboard preview.")}>Manage <ArrowUpRight size={13}/></button></div>
           </div>
         </section>
 
