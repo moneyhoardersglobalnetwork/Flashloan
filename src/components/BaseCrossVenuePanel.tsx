@@ -6,6 +6,7 @@ import {
   type BaseCrossVenueScanResult,
 } from "../engine/baseCrossVenueScanner";
 import { assessBaseCrossVenueSnapshotQuality } from "../engine/baseSnapshotQuality";
+import { formatBaseTokenAmount, readBaseTokenMetadata, type BaseTokenMetadata } from "../engine/baseTokenMetadata";
 
 declare const __BASE_READ_RPC_URL__: string;
 
@@ -19,6 +20,7 @@ export default function BaseCrossVenuePanel() {
   const [result, setResult] = useState<BaseCrossVenueScanResult | null>(null);
   const [scannedBorrowedAmount, setScannedBorrowedAmount] = useState<bigint | null>(null);
   const [selectedCandidateId, setSelectedCandidateId] = useState<string>("");
+  const [metadataByAddress, setMetadataByAddress] = useState<Record<string, BaseTokenMetadata>>({});
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [now, setNow] = useState(Date.now());
@@ -38,6 +40,7 @@ export default function BaseCrossVenuePanel() {
   async function scanRoutes() {
     setError("");
     setResult(null);
+    setMetadataByAddress({});
     setLoading(true);
     try {
       const intermediateTokens = tokens.split(",").map(token => token.trim()).filter(Boolean);
@@ -52,6 +55,15 @@ export default function BaseCrossVenuePanel() {
         concurrency: 2,
       });
       setResult(scan);
+      const tokenAddresses = [...new Set(scan.candidates.map(candidate => candidate.intermediateToken.toLowerCase()))];
+      const metadataResults = await Promise.allSettled(tokenAddresses.map(address =>
+        readBaseTokenMetadata(rpcUrl, address, scan.blockNumber, scan.blockHash)
+      ));
+      const metadata: Record<string, BaseTokenMetadata> = {};
+      metadataResults.forEach((item) => {
+        if (item.status === "fulfilled") metadata[item.value.address.toLowerCase()] = item.value;
+      });
+      setMetadataByAddress(metadata);
       setScannedBorrowedAmount(borrowedAmount);
       setSelectedCandidateId(scan.candidates[0]?.id ?? "");
     } catch (cause) {
@@ -120,12 +132,12 @@ export default function BaseCrossVenuePanel() {
                     <b>#{index + 1} {candidate.firstVenue === "uniswap-v3" ? "Uniswap → Aerodrome" : "Aerodrome → Uniswap"}</b>
                     <span>{candidate.id.includes("stable") ? "Aerodrome stable" : "Aerodrome volatile"}</span>
                   </div>
-                  <small>Intermediate: {candidate.intermediateToken}</small>
+                  <small>Intermediate: {metadataByAddress[candidate.intermediateToken.toLowerCase()]?.symbol ?? "Token metadata unavailable"} · {candidate.intermediateToken}</small>
                   <div className="cross-venue-candidate-return">
                     <strong>{formatEther(candidate.finalAmountOut)} WETH</strong>
                     <span>{candidate.grossReturnDelta >= 0n ? "+" : ""}{formatEther(candidate.grossReturnDelta)} WETH raw return delta</span>
                   </div>
-                  <small>First leg output: {candidate.firstLeg.amountOut.toString()} intermediate-token base units</small>
+                  <small>First leg output: {metadataByAddress[candidate.intermediateToken.toLowerCase()] ? formatBaseTokenAmount(candidate.firstLeg.amountOut, metadataByAddress[candidate.intermediateToken.toLowerCase()]) : `${candidate.firstLeg.amountOut.toString()} raw base units (metadata unavailable)`}</small>
                   <button type="button" className="cross-venue-select" aria-pressed={selectedCandidateId === candidate.id} disabled={!scanIsUsable} onClick={() => setSelectedCandidateId(candidate.id)}>{!scanIsUsable ? "Rescan to enable evaluation" : selectedCandidateId === candidate.id ? "Selected for evaluation" : "Evaluate this route"}</button>
                 </div>
               ))}
@@ -152,7 +164,7 @@ export default function BaseCrossVenuePanel() {
       )}
       <p className="quote-disclaimer">
         Candidates are initially ordered by raw WETH return delta only—not net profit. Select each route to run its own Aave premium, Chainlink price, and gas-ceiling estimate. Results still exclude route-specific execution impact,
-        and atomic transaction simulation. Intermediate-token outputs are shown in raw base units because token decimals are not assumed.
+        and atomic transaction simulation. Intermediate-token symbols and decimals are read at the same pinned block; unavailable metadata falls back to raw base units.
         No wallet is connected and no transaction is signed or broadcast.
       </p>
     </section>
