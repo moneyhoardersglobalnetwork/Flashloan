@@ -57,6 +57,7 @@ On the exact production build:
 - Confirm route switching does not leave evaluation controls stuck in a loading state.
 - Confirm scan snapshots are rejected when chain/block provenance, quote continuity, route identity, result counts, or raw-return metadata are inconsistent.
 - Confirm snapshots become stale after the 30-second window, route evaluation is disabled, and the stale-state Rescan now action starts a new read-only scan.
+- Confirm every attempted route is accounted for as quoted or unavailable, and that the failure category totals match the unavailable-attempt count. Treat provider / venue / snapshot / other labels as diagnostic hints only.
 - Confirm batch evaluation shows each route's identity, Aave premium, repayment, L2 gas estimate, net estimate, and ineligibility reasons.
 - Confirm both route legs show the correct input/output token amounts using verified symbol/decimal metadata from the scan block, and metadata failures visibly fall back to raw units.
 - Confirm Uniswap fee tiers, Aerodrome pool type/address, and Quoter gas estimates are labeled accurately; do not present a Quoter estimate as an execution gas measurement.
