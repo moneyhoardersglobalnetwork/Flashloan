@@ -54,11 +54,18 @@ Passing CI or fork tests is not a security audit and does not prove profitabilit
 - Standard exact-balance ERC-20s only; fee-on-transfer and rebasing tokens are unsupported.
 - Gas estimation and oracle assumptions still require transaction-level validation; quotes and off-chain eligibility are not execution guarantees.
 
-## Latest reported local fork result (December 27, 2026)
+## Latest reported local validation (December 27, 2026)
 
-The project owner reported that `npm run test:fork` completed with **4 passing tests** in 26 seconds. This included the combined Aave V3 callback + two real Uniswap V3 swap legs + deliberately failing profit-floor rollback test on a local Base fork. This is meaningful integration evidence, but it does not replace a clean-clone full fork run, the separate Uniswap/Aerodrome fork smoke suites, an independent audit, or mainnet validation.
+The project owner reported the following local results:
 
-For the full opt-in fork suite, run `npm run test:fork:all` with `BASE_FORK_RPC_URL` configured. Review each suite's results and any RPC/provider-specific failures individually.
+- `npm test`: **131 passing tests**.
+- `npm run build`: passed with no errors.
+- `npm run test:fork`: **4 passing tests** in 26 seconds.
+- `npm run test:fork:all`: **9 passing tests** in 36 seconds, covering Aave V3 flash-loan repayment and the combined Aave + two-leg Uniswap rollback case, Uniswap V3 quote/swap, and Aerodrome read-only quote/scanner checks.
+
+These results are meaningful integration evidence on a local Base fork, not mainnet execution. They do not replace independent audit, mainnet validation, or proof of profitability. The Aerodrome path is currently read-only; the on-chain round-trip executor remains Uniswap V3 only.
+
+Repeat these commands from a clean clone before release, with `BASE_FORK_RPC_URL` configured for the opt-in fork suites, and review RPC/provider-specific failures individually.
 
 ## January 1 decision
 
