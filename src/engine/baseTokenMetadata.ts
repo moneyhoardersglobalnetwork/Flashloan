@@ -55,7 +55,11 @@ export async function readBaseTokenMetadata(
     }
     return { address, symbol: rawSymbol.trim(), decimals, blockNumber, blockHash: expectedBlockHash };
   } finally {
-    await provider.destroy();
+    try {
+      await provider.destroy();
+    } catch {
+      // Provider cleanup must not hide valid metadata or the original read error.
+    }
   }
 }
 
