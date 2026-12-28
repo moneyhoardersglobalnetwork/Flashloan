@@ -125,6 +125,24 @@ describe("Base cross-venue batch profitability evaluation", function () {
     expect((error as Error).message).to.contain("share one pinned block");
   });
 
+  it("never exceeds the configured concurrent route-evaluation limit", async function () {
+    let active = 0;
+    let maximumActive = 0;
+    const evaluator: BaseCandidateEvaluator = async () => {
+      active += 1;
+      maximumActive = Math.max(maximumActive, active);
+      await new Promise(resolve => setTimeout(resolve, 2));
+      active -= 1;
+      return evaluation(10n, true);
+    };
+    const candidates = Array.from({ length: 7 }, (_, index) => candidate("route-" + index, 1_020n));
+    const result = await evaluateBaseCrossVenueCandidateBatch(
+      { ...sharedInput, candidates, concurrency: 2 }, { evaluator },
+    );
+    expect(result.evaluatedCount).to.equal(7);
+    expect(maximumActive).to.equal(2);
+  });
+
   it("rejects more than 32 candidates and invalid concurrency", async function () {
     const evaluator: BaseCandidateEvaluator = async () => evaluation(1n, true);
     const tooMany = Array.from({ length: 33 }, (_, index) => candidate(String(index), 1_020n));
