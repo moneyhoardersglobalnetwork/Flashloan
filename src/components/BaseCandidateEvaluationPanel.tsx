@@ -280,7 +280,14 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
           <h4>Estimated net-profit ranking</h4>
           {batchResult.ranked.map((item, index) => (
             <div className="batch-ranking-row" key={item.candidate.id}>
-              <b>#{index + 1} {item.candidate.firstVenue === "uniswap-v3" ? "Uniswap → Aerodrome" : "Aerodrome → Uniswap"}</b>
+              <div className="batch-ranking-route">
+                <b>#{index + 1} {item.candidate.firstVenue === "uniswap-v3" ? "Uniswap → Aerodrome" : "Aerodrome → Uniswap"}</b>
+                <small>
+                  Intermediate {item.candidate.intermediateToken.slice(0, 6)}…{item.candidate.intermediateToken.slice(-4)} ·
+                  Uniswap fee {"fee" in item.candidate.firstLeg ? item.candidate.firstLeg.fee : item.candidate.secondLeg.fee} ·
+                  Aerodrome {"stable" in item.candidate.firstLeg ? (item.candidate.firstLeg.stable ? "stable" : "volatile") : ("stable" in item.candidate.secondLeg ? (item.candidate.secondLeg.stable ? "stable" : "volatile") : "pool")}
+                </small>
+              </div>
               {item.status === "failed" ? (
                 <span className="quote-error">Read failed: {item.reason}</span>
               ) : (
