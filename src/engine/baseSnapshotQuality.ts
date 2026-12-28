@@ -76,8 +76,22 @@ export function assessBaseCrossVenueSnapshotQuality(
         first.tokenIn.toLowerCase() !== second.tokenOut.toLowerCase()) {
       reasons.push(`Candidate ${candidate.id} does not form a continuous round trip`);
     }
+    if (candidate.intermediateToken.toLowerCase() !== first.tokenOut.toLowerCase() ||
+        candidate.intermediateToken.toLowerCase() !== second.tokenIn.toLowerCase()) {
+      reasons.push(`Candidate ${candidate.id} intermediate token does not match its quote path`);
+    }
+    const venueMetadataMatches =
+      candidate.firstVenue === "uniswap-v3"
+        ? "fee" in first && "venue" in second && second.venue === "aerodrome-v2"
+        : "venue" in first && first.venue === "aerodrome-v2" && "fee" in second;
+    if (!venueMetadataMatches) {
+      reasons.push(`Candidate ${candidate.id} venue labels do not match the quote metadata`);
+    }
     if (candidate.finalAmountOut !== second.amountOut) {
       reasons.push(`Candidate ${candidate.id} final output does not match its second-leg quote`);
+    }
+    if (candidate.grossReturnDelta !== candidate.finalAmountOut - first.amountIn) {
+      reasons.push(`Candidate ${candidate.id} raw return delta does not match its input and final output`);
     }
   }
 
