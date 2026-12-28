@@ -139,39 +139,39 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
       <div className="quote-fields">
         <label className="quote-field quote-field-wide">
           <span>Verified Base Chainlink ETH/USD feed address (gas)</span>
-          <input value={nativeFeed} onChange={event => setNativeFeed(event.target.value)} placeholder="Enter verified official feed address" spellCheck={false}/>
+          <input value={nativeFeed} disabled={loading} onChange={event => { setNativeFeed(event.target.value); setResult(null); setError(""); }} placeholder="Enter verified official feed address" spellCheck={false}/>
         </label>
         <label className="quote-field quote-field-wide">
           <span>Verified Base Chainlink WETH/USD feed address (proceeds)</span>
-          <input value={profitFeed} onChange={event => setProfitFeed(event.target.value)} placeholder="Enter verified official feed address" spellCheck={false}/>
+          <input value={profitFeed} disabled={loading} onChange={event => { setProfitFeed(event.target.value); setResult(null); setError(""); }} placeholder="Enter verified official feed address" spellCheck={false}/>
         </label>
         <label className="quote-field">
           <span>ETH/USD heartbeat (seconds)</span>
-          <input value={nativeHeartbeat} onChange={event => setNativeHeartbeat(event.target.value)} inputMode="numeric" placeholder="Required"/>
+          <input value={nativeHeartbeat} disabled={loading} onChange={event => { setNativeHeartbeat(event.target.value); setResult(null); setError(""); }} inputMode="numeric" placeholder="Required"/>
         </label>
         <label className="quote-field">
           <span>WETH/USD heartbeat (seconds)</span>
-          <input value={profitHeartbeat} onChange={event => setProfitHeartbeat(event.target.value)} inputMode="numeric" placeholder="Required"/>
+          <input value={profitHeartbeat} disabled={loading} onChange={event => { setProfitHeartbeat(event.target.value); setResult(null); setError(""); }} inputMode="numeric" placeholder="Required"/>
         </label>
         <label className="quote-field">
           <span>Conservative transaction gas units</span>
-          <input value={gasUnits} onChange={event => setGasUnits(event.target.value)} inputMode="numeric" placeholder="Required"/>
+          <input value={gasUnits} disabled={loading} onChange={event => { setGasUnits(event.target.value); setResult(null); setError(""); }} inputMode="numeric" placeholder="Required"/>
         </label>
         <label className="quote-field">
           <span>Maximum fee (gwei)</span>
-          <input value={maxFeeGwei} onChange={event => setMaxFeeGwei(event.target.value)} inputMode="decimal" placeholder="Required"/>
+          <input value={maxFeeGwei} disabled={loading} onChange={event => { setMaxFeeGwei(event.target.value); setResult(null); setError(""); }} inputMode="decimal" placeholder="Required"/>
         </label>
         <label className="quote-field">
           <span>Minimum final return (WETH)</span>
-          <input value={minimumOutput} onChange={event => setMinimumOutput(event.target.value)} inputMode="decimal" placeholder="Required"/>
+          <input value={minimumOutput} disabled={loading} onChange={event => { setMinimumOutput(event.target.value); setResult(null); setError(""); }} inputMode="decimal" placeholder="Required"/>
         </label>
         <label className="quote-field">
           <span>Minimum estimated net profit (USD)</span>
-          <input value={minimumNetUsd} onChange={event => setMinimumNetUsd(event.target.value)} inputMode="decimal"/>
+          <input value={minimumNetUsd} disabled={loading} onChange={event => { setMinimumNetUsd(event.target.value); setResult(null); setError(""); }} inputMode="decimal"/>
         </label>
         <label className="quote-field">
           <span>Maximum quote age (blocks)</span>
-          <input value={maxQuoteAge} onChange={event => setMaxQuoteAge(event.target.value)} inputMode="numeric"/>
+          <input value={maxQuoteAge} disabled={loading} onChange={event => { setMaxQuoteAge(event.target.value); setResult(null); setError(""); }} inputMode="numeric"/>
         </label>
       </div>
       <div className="quote-actions">
