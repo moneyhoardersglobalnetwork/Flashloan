@@ -4,10 +4,10 @@ import BaseQuotePanel from "./components/BaseQuotePanel";
 import BaseAavePremiumPanel from "./components/BaseAavePremiumPanel";
 import BaseCrossVenuePanel from "./components/BaseCrossVenuePanel";
 import {
-  Activity, ArrowDownUp, ArrowLeftRight, ArrowUpRight, Bell, Bot, ChevronDown,
-  CircleHelp, Clock3, Command, Cpu, ExternalLink, Eye, Gauge, Layers3, LockKeyhole,
-  Menu, MoreHorizontal, Pause, Play, Radio, RefreshCw, Search, Settings2, Shield,
-  ShieldCheck, SlidersHorizontal, Sparkles, Wallet, X, Zap
+  Activity, ArrowDownUp, ArrowLeftRight, ArrowUpRight, Bell, ChevronDown,
+  Clock3, ExternalLink, Eye, Gauge, Layers3, LockKeyhole,
+  Menu, MoreHorizontal, Pause, Radio, RefreshCw, Search, Settings2, Shield,
+  ShieldCheck, SlidersHorizontal, Sparkles, X, Zap
 } from "lucide-react";
 
 type Strategy = "All strategies" | "DEX arbitrage" | "Liquidations" | "Collateral swap";
@@ -39,7 +39,7 @@ function App() {
 
   return <div className="app-shell">
     <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
-      <div className="brand"><div className="brand-mark"><Zap size={19} fill="currentColor" /></div><div><b>flash<span>loan</span></b><small>EXECUTION CONSOLE</small></div><button className="mobile-close" onClick={() => setMobileNav(false)}><X size={18}/></button></div>
+      <div className="brand"><div className="brand-mark"><Zap size={19} fill="currentColor" /></div><div><b>flash<span>loan</span></b><small>RESEARCH CONSOLE</small></div><button className="mobile-close" onClick={() => setMobileNav(false)}><X size={18}/></button></div>
       <div className="workspace"><div className="workspace-icon"><Layers3 size={16}/></div><div><b>MHGN Treasury</b><small>Research workspace</small></div><ChevronDown size={15}/></div>
       <div className="nav-label">WORKSPACE</div>
       <nav>
@@ -137,7 +137,7 @@ function App() {
     </main>
 
     <div className="toast"><span className="toast-pulse"/>{notice}</div>
-    {selected&&<div className="modal-backdrop" onClick={()=>setSelected(null)}><div className="review-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><div className="eyebrow">OPPORTUNITY REVIEW · {selected.id}</div><h2>{selected.strategy}</h2></div><button className="icon-btn" onClick={()=>setSelected(null)}><X size={18}/></button></div><p className="modal-route">{selected.route} <span>·</span> {selected.chain}</p><div className="review-stats"><div><small>LOAN SIZE</small><b>{selected.size} {selected.asset}</b></div><div><small>EST. GROSS</small><b>{selected.gross}</b></div><div><small>EST. COSTS</small><b>{selected.costs}</b></div><div><small>EST. NET</small><b className="positive">{selected.net}</b></div></div><div className="simulation-warning"><ShieldCheck size={17}/><span><b>Local simulation only</b><small>Numbers are illustrative demo data. No calldata is generated or sent to a network.</small></span></div><div className="modal-actions"><button className="btn btn-primary" onClick={()=>setSelected(null)}>Close sample</button></div></div></div>}
+    {selected&&<div className="modal-backdrop" onClick={()=>setSelected(null)}><div className="review-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><div className="eyebrow">OPPORTUNITY REVIEW · {selected.id}</div><h2>{selected.strategy}</h2></div><button className="icon-btn" onClick={()=>setSelected(null)}><X size={18}/></button></div><p className="modal-route">{selected.route} <span>·</span> {selected.chain}</p><div className="review-stats"><div><small>LOAN SIZE</small><b>{selected.size} {selected.asset}</b></div><div><small>EST. GROSS</small><b>{selected.gross}</b></div><div><small>EST. COSTS</small><b>{selected.costs}</b></div><div><small>EST. NET</small><b className="positive">{selected.net}</b></div></div><div className="simulation-warning"><ShieldCheck size={17}/><span><b>Illustrative sample only</b><small>Numbers are illustrative demo data. No calldata is generated or sent to a network.</small></span></div><div className="modal-actions"><button className="btn btn-primary" onClick={()=>setSelected(null)}>Close sample</button></div></div></div>}
   </div>;
 }
 
