@@ -85,3 +85,10 @@ On January 1, release only the scope whose gates are complete. If Track A is not
 - [ ] Uniswap fee tier and Quoter gas estimate are labeled as quote metadata, not actual execution gas.
 - [ ] Aerodrome stable/volatile pool type and resolved pool address are visible.
 - [ ] Missing token metadata falls back to raw units without hiding the route or fabricating a symbol.
+
+
+### Scanner failure handling gate
+
+- [ ] Scanner route failures remain isolated and are displayed as unavailable attempts, not zero-cost or zero-risk results.
+- [ ] Displayed scanner errors redact RPC endpoint URLs and common credential values, and long messages are bounded.
+- [ ] RPC provider cleanup failures do not mask scan results or the original read error.
