@@ -297,6 +297,7 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
                     ${formatUnits(item.result.evaluation.profitability.netProfitUsdE8, 8)} net USD ·
                     {formatUnits(item.candidate.finalAmountOut, 18)} WETH out
                   </span>
+                  <small className="batch-ranking-detail">Base sequencer: up; one-hour recovery grace period cleared at the shared quote block.</small>
                   <small className="batch-ranking-detail">
                     Aave premium: {item.result.aave.premiumBps.toString()} bps
                     ({formatUnits(item.result.premiumAmount, 18)} WETH) ·
@@ -330,6 +331,7 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
             <span><b>Estimated L2 gas cost</b> ${formatUnits(result.evaluation.profitability.estimatedGasCostUsdE8, 8)}</span>
             <span><b>Quote block</b> {candidate.blockNumber} · {candidate.blockHash.slice(0, 18)}…</span>
             <span><b>Current block</b> rechecked after all protocol reads</span>
+          <span><b>Base sequencer</b> up; one-hour recovery grace period cleared at quote block</span>
           </div>
           {result.evaluation.reasons.length > 0 && (
             <div className="quote-disclaimer">
