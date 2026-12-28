@@ -46,7 +46,8 @@ export default function BaseAavePremiumPanel() {
           <span>Base read-only RPC URL</span>
           <input
             value={rpcUrl}
-            onChange={event => setRpcUrl(event.target.value)}
+            disabled={loading}
+            onChange={event => { setRpcUrl(event.target.value); setSnapshot(null); setError(""); }}
             placeholder="Set VITE_BASE_READ_RPC_URL or paste a read-only endpoint"
           />
         </label>
