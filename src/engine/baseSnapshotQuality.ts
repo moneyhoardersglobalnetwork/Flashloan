@@ -40,8 +40,9 @@ export function assessBaseCrossVenueSnapshotQuality(
 
   if (Number.isSafeInteger(scan.blockTimestamp) && scan.blockTimestamp > 0 &&
       Number.isFinite(nowSeconds) && nowSeconds > 0) {
-    ageSeconds = Math.floor(nowSeconds - scan.blockTimestamp);
-    if (ageSeconds < -5) reasons.push("Snapshot timestamp is unexpectedly in the future");
+    const rawAgeSeconds = Math.floor(nowSeconds - scan.blockTimestamp);
+    if (rawAgeSeconds < -5) reasons.push("Snapshot timestamp is unexpectedly in the future");
+    ageSeconds = Math.max(0, rawAgeSeconds);
   }
 
   if (!Number.isSafeInteger(scan.attemptedRoutes) || scan.attemptedRoutes < 1 ||
