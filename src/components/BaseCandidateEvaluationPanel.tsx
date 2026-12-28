@@ -51,9 +51,8 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
   useEffect(() => {
     evaluationVersion.current += 1;
     setResult(null);
-    setBatchResult(null);
     setError("");
-  }, [candidate.id, candidate.blockHash, candidates.length]);
+  }, [candidate.id, candidate.blockHash]);
 
   async function evaluate() {
     const version = evaluationVersion.current;
