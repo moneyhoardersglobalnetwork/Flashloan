@@ -102,3 +102,6 @@ See [Release readiness](docs/RELEASE_READINESS.md), [Read-only beta operations r
 - [Research and validation plan](docs/RESEARCH_PLAN.md)
 - [Network and protocol matrix](docs/NETWORK_MATRIX.md)
 - [Release readiness and January 1 target](docs/RELEASE_READINESS.md)
+
+
+Route comparison cards show each pinned quote leg separately, including token flow, venue-specific pool details, and read-only quote metadata. Uniswap Quoter gas estimates are not execution gas measurements.
