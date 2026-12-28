@@ -21,10 +21,10 @@ function requiredPositiveInteger(value: string, label: string): number {
 
 function requiredDecimal(value: string, label: string, allowZero = false): string {
   const normalized = value.trim();
-  if (!/^\\d+(?:\\.\\d+)?$/.test(normalized)) {
+  if (!/^\d+(?:\.\d+)?$/.test(normalized)) {
     throw new Error(`${label} must be a plain non-negative decimal`);
   }
-  if (!allowZero && /^0+(?:\\.0+)?$/.test(normalized)) {
+  if (!allowZero && /^0+(?:\.0+)?$/.test(normalized)) {
     throw new Error(`${label} must be greater than zero`);
   }
   return normalized;
