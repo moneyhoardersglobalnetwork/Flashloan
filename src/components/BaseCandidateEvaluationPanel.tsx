@@ -43,9 +43,9 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
       const nativeMaxAge = requiredPositiveInteger(nativeHeartbeat, "Native feed heartbeat");
       const profitMaxAge = requiredPositiveInteger(profitHeartbeat, "Profit-token feed heartbeat");
       const gasLimit = BigInt(requiredPositiveInteger(gasUnits, "Conservative gas units"));
-      const feeCeiling = parseUnits(maxFeeGwei.trim(), 9);
-      const minOutput = parseEther(minimumOutput.trim());
-      const minNetUsdE8 = parseUnits(minimumNetUsd.trim(), 8);
+      const feeCeiling = parseUnits(requiredDecimal(maxFeeGwei, "Maximum fee"), 9);
+      const minOutput = parseEther(requiredDecimal(minimumOutput, "Minimum final output"));
+      const minNetUsdE8 = parseUnits(requiredDecimal(minimumNetUsd, "Minimum net USD threshold", true), 8);
       const quoteAgeBlocks = Number(maxQuoteAge);
       if (!Number.isSafeInteger(quoteAgeBlocks) || quoteAgeBlocks < 0) {
         throw new Error("Maximum quote age must be a non-negative whole number of blocks");
@@ -75,11 +75,43 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
         nativeUsdMaxAgeSeconds: nativeMaxAge,
         profitTokenUsdMaxAgeSeconds: profitMaxAge,
       });
+
+      // Re-check the pinned hash and current height after every protocol read.
+      // This prevents a slow evaluation from displaying a stale quote as eligible.
+      const [confirmedQuoteBlock, finalCurrentBlock] = await Promise.all([
+        provider.getBlock(candidate.blockNumber),
+        provider.getBlockNumber(),
+      ]);
+      if (!confirmedQuoteBlock?.hash ||
+          confirmedQuoteBlock.hash.toLowerCase() !== candidate.blockHash.toLowerCase()) {
+        throw new Error("Candidate quote block changed during evaluation; discard this result and rescan");
+      }
+      const finalQuoteAge = finalCurrentBlock - candidate.blockNumber;
+      const quoteStillFresh = finalQuoteAge >= 0 && finalQuoteAge <= quoteAgeBlocks;
+      if (!quoteStillFresh) {
+        const reasons = [...evaluated.evaluation.reasons, "Quote became stale while protocol data was being read; rescan before relying on this estimate"];
+        evaluated.evaluation = {
+          ...evaluated.evaluation,
+          eligible: false,
+          reasons,
+          profitability: {
+            ...evaluated.evaluation.profitability,
+            quoteFresh: false,
+            eligible: false,
+          },
+        };
+      }
       setResult(evaluated);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to evaluate this Base route");
     } finally {
-      if (provider) await provider.destroy();
+      if (provider) {
+        try {
+          await provider.destroy();
+        } catch {
+          // Cleanup failure must not mask the evaluation result or strand the loading state.
+        }
+      }
       setLoading(false);
     }
   }
@@ -152,7 +184,7 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
             <span><b>Gross profit</b> {formatUnits(result.evaluation.profitability.grossProfitToken, 18)} WETH</span>
             <span><b>Estimated gas cost</b> ${formatUnits(result.evaluation.profitability.estimatedGasCostUsdE8, 8)}</span>
             <span><b>Quote block</b> {candidate.blockNumber} · {candidate.blockHash.slice(0, 18)}…</span>
-            <span><b>Current block</b> checked immediately before evaluation</span>
+            <span><b>Current block</b> rechecked after all protocol reads</span>
           </div>
           {result.evaluation.reasons.length > 0 && (
             <div className="quote-disclaimer">
