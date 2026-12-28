@@ -55,7 +55,7 @@ Passing CI or fork tests is not a security audit and does not prove profitabilit
 - The Aave + Uniswap Base fork integration test is opt-in and requires `BASE_FORK_RPC_URL`; it must be run and reviewed from a clean local clone.
 - No independent audit, production deployment manifest, production signer controls, or live execution runbook has been completed.
 - Standard exact-balance ERC-20s only; fee-on-transfer and rebasing tokens are unsupported.
-- Gas estimation and oracle assumptions still require transaction-level validation; quotes and off-chain eligibility are not execution guarantees.
+- The current gas model multiplies the operator-supplied L2 gas-unit ceiling by the max-fee ceiling. It does not include Base L1 data fees, route-specific execution costs, or a transaction-level fee estimate; the dashboard labels this limitation. Gas estimation and oracle assumptions still require transaction-level validation; quotes and off-chain eligibility are not execution guarantees.
 - The dashboard supports individual route review and bounded batch evaluation/ranking across the full scan using caller-configured Chainlink ETH/USD and WETH/USD feeds, one Aave premium snapshot per candidate, and shared gas / profit assumptions. It remains read-only, requires manual verification of feed addresses and heartbeat settings, isolates route-level read failures, and does not simulate an executable transaction. The scanner's initial list still sorts by raw return until the batch estimate is run.
 
 ## Latest reported local validation (December 27, 2026)
