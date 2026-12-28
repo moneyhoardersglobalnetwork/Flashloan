@@ -35,13 +35,13 @@ Record the exact commit SHA and the CI run URL with the release notes. Do not re
 
 Before relying on a displayed estimate:
 
-1. Verify the configured Chainlink ETH/USD and WETH/USD feed addresses against official Base feed documentation.
+1. Verify the configured Chainlink ETH/USD feed used for native gas valuation and the profit-token USD feed against official Base feed documentation. The profit-token feed must actually price WETH. If ETH/USD is reused as a WETH proxy, explicitly accept and record the 1:1 WETH/ETH parity assumption; it is not an independent WETH valuation and does not protect against a WETH depeg.
 2. Verify each feed's heartbeat and set the corresponding dashboard maximum age conservatively.
 3. Confirm the read-only evaluator reads Base's official Chainlink sequencer uptime feed (`0xBCF85224fc0756B9Fa45aA7892530B47e10b6433`) at the exact candidate block. It must reject a down status, incomplete rounds, mismatched block snapshots, and any recovery age of one hour or less.
 4. Confirm successful individual and batch estimates visibly report that the sequencer is up and the one-hour recovery grace period has elapsed. This is a data-quality gate, not a sequencer monitoring or alerting service.
-3. Use a recent scan and confirm the quote block/hash and scan-age indicator.
-4. Review Aave premium, repayment amount, minimum final output, minimum net USD threshold, gas-unit ceiling, and max-fee assumptions.
-5. Review each route leg independently: venue, input/output token amounts, Uniswap fee tier or Aerodrome stable/volatile pool type, Aerodrome pool address, and the clearly labeled Uniswap Quoter gas estimate.
+4. Use a recent scan and confirm the quote block/hash and scan-age indicator.
+5. Review Aave premium, repayment amount, minimum final output, minimum net USD threshold, gas-unit ceiling, and max-fee assumptions.
+6. Review each route leg independently: venue, input/output token amounts, Uniswap fee tier or Aerodrome stable/volatile pool type, Aerodrome pool address, and the clearly labeled Uniswap Quoter gas estimate.
 6. Treat failed route reads as unavailable data, not zero-cost routes. Failure summaries are length-bounded and redact RPC endpoint URLs and common credential parameters before display; still use a browser-visible RPC endpoint with provider-side restrictions.
 
 The current gas model is only `gas units × max fee per gas`. It excludes Base L1 data fees, route-specific execution costs, slippage beyond the quote, liquidity changes, MEV, reorg effects, and transaction-level simulation. The displayed net USD is therefore a conservative-input research estimate, not a complete transaction cost or executable profit forecast.
