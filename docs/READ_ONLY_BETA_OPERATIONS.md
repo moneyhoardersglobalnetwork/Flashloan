@@ -1,0 +1,76 @@
+# Read-Only Beta Operations Runbook
+
+This runbook applies only to the public Base research dashboard. It does not authorize contract deployment, wallet connection, transaction signing, transaction submission, or real-money execution.
+
+## 1. Release candidate checks
+
+Run from a clean checkout of the reviewed release commit:
+
+```bash
+npm ci
+npm run check:readonly
+npm run contracts:compile
+npm test
+npm run build
+```
+
+The optional Base fork suites require a separately configured `BASE_FORK_RPC_URL`:
+
+```bash
+npm run test:fork:all
+```
+
+Record the exact commit SHA and the CI run URL with the release notes. Do not release a commit whose required CI checks are pending or failing. Fork tests are local simulations, not a security audit or evidence of profitable mainnet execution.
+
+## 2. Environment and RPC handling
+
+- `VITE_BASE_READ_RPC_URL` is bundled into browser-visible dashboard code. Treat the full URL as public. Use an endpoint intended for browser clients, with provider-side origin restrictions and quotas where available.
+- Never put private keys, seed phrases, signing credentials, or confidential API secrets in any `VITE_*` variable.
+- `BASE_FORK_RPC_URL` is for local/CI Hardhat fork testing only. It must not be exposed to the browser or copied into the public hosting environment.
+- Confirm the configured read endpoint reports Base chain ID `8453`.
+- If the provider is rate-limited, unavailable, or returns inconsistent block data, show the read failure and pause research use; do not silently substitute another chain or stale data.
+
+## 3. Market-data and estimate checks
+
+Before relying on a displayed estimate:
+
+1. Verify the configured Chainlink ETH/USD and WETH/USD feed addresses against official Base feed documentation.
+2. Verify each feed's heartbeat and set the corresponding dashboard maximum age conservatively.
+3. Use a recent scan and confirm the quote block/hash and scan-age indicator.
+4. Review Aave premium, repayment amount, minimum final output, minimum net USD threshold, gas-unit ceiling, and max-fee assumptions.
+5. Review route identity: intermediate token, Uniswap fee tier, and Aerodrome stable/volatile pool type.
+6. Treat failed route reads as unavailable data, not zero-cost routes.
+
+The current gas model is only `gas units × max fee per gas`. It excludes Base L1 data fees, route-specific execution costs, slippage beyond the quote, liquidity changes, MEV, reorg effects, and transaction-level simulation. The displayed net USD is therefore a conservative-input research estimate, not a complete transaction cost or executable profit forecast.
+
+The batch ranking evaluates all candidates from one pinned scan with shared assumptions. It is not an atomic cross-venue simulation. A route marked eligible only clears the configured off-chain estimate gates.
+
+## 4. Public beta smoke review
+
+On the exact production build:
+
+- Confirm the page identifies itself as read-only research.
+- Confirm no wallet-connect, sign, approve, deploy, send-transaction, or execution control is present.
+- Confirm a valid Base read endpoint can read the network and current block.
+- Confirm invalid RPC, wrong chain ID, missing feeds, invalid feed addresses, stale feeds, stale quotes, unavailable pools, and RPC failures produce visible fail-closed errors.
+- Confirm route switching does not leave evaluation controls stuck in a loading state.
+- Confirm batch evaluation shows each route's identity, Aave premium, repayment, L2 gas estimate, net estimate, and ineligibility reasons.
+- Confirm every view retains the read-only / estimate-only caveat and the Base L1 fee exclusion.
+
+Do not use a successful smoke review to infer that an execution path is safe. There is no public execution path in this release scope.
+
+## 5. Rollback and incident response
+
+For a broken or misleading public dashboard:
+
+1. Disable or unpublish the static site using the hosting provider's controls.
+2. Record the affected commit SHA, CI run, approximate incident window, provider, and visible error. Do not collect user secrets or wallet credentials.
+3. Revert the release to the last reviewed, green, read-only commit or keep the site offline until a corrected commit passes CI and smoke review.
+4. If the issue concerns stale or incorrect market data, keep the affected view unavailable until the block/feed validation is fixed.
+5. Document the cause and remediation before republishing.
+
+Do not attempt to remediate a read-only dashboard incident by enabling signing, deployment, transaction submission, or automated execution.
+
+## 6. Release gate
+
+Release only when the Track A requirements in `RELEASE_READINESS.md` are complete and a project owner has reviewed the exact commit and public build. If any required check is incomplete, defer the public release. The January 1 target does not reduce the security or validation requirements.
