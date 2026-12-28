@@ -76,6 +76,30 @@ describe("Base cross-venue snapshot quality", function () {
     expect(result.reasons.some(reason => reason.includes("Duplicate route result ID"))).to.equal(true);
   });
 
+  it("rejects an intermediate token that disagrees with both quote legs", function () {
+    const scan = makeScan();
+    scan.candidates[0].intermediateToken = WETH;
+    const result = assessBaseCrossVenueSnapshotQuality(scan, 120);
+    expect(result.status).to.equal("invalid");
+    expect(result.reasons.some(reason => reason.includes("intermediate token"))).to.equal(true);
+  });
+
+  it("rejects inconsistent raw return metadata", function () {
+    const scan = makeScan();
+    scan.candidates[0].grossReturnDelta = 999n;
+    const result = assessBaseCrossVenueSnapshotQuality(scan, 120);
+    expect(result.status).to.equal("invalid");
+    expect(result.reasons.some(reason => reason.includes("raw return delta"))).to.equal(true);
+  });
+
+  it("rejects venue labels that do not match the quote types", function () {
+    const scan = makeScan();
+    scan.candidates[0].firstVenue = "aerodrome-v2";
+    const result = assessBaseCrossVenueSnapshotQuality(scan, 120);
+    expect(result.status).to.equal("invalid");
+    expect(result.reasons.some(reason => reason.includes("venue labels"))).to.equal(true);
+  });
+
   it("rejects implausibly future-dated snapshots", function () {
     const scan = makeScan();
     scan.blockTimestamp = 200;
