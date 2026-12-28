@@ -84,31 +84,31 @@ export default function BaseQuotePanel() {
       <div className="quote-fields">
         <label className="quote-field quote-field-wide">
           <span>Base RPC URL</span>
-          <input value={rpcUrl} onChange={(event) => setRpcUrl(event.target.value)} placeholder="Set VITE_BASE_READ_RPC_URL or paste a read-only endpoint" />
+          <input value={rpcUrl} disabled={loading} onChange={(event) => { setRpcUrl(event.target.value); setQuote(null); setError(""); }} placeholder="Set VITE_BASE_READ_RPC_URL or paste a read-only endpoint" />
         </label>
         <label className="quote-field quote-field-wide">
           <span>Input token address</span>
-          <input value={tokenIn} onChange={(event) => setTokenIn(event.target.value)} spellCheck={false} />
+          <input value={tokenIn} disabled={loading} onChange={(event) => { setTokenIn(event.target.value); setQuote(null); setError(""); }} spellCheck={false} />
         </label>
         <label className="quote-field quote-field-wide">
           <span>Output token address</span>
-          <input value={tokenOut} onChange={(event) => setTokenOut(event.target.value)} spellCheck={false} />
+          <input value={tokenOut} disabled={loading} onChange={(event) => { setTokenOut(event.target.value); setQuote(null); setError(""); }} spellCheck={false} />
         </label>
         <label className="quote-field">
           <span>Input amount</span>
-          <input value={amountIn} onChange={(event) => setAmountIn(event.target.value)} inputMode="decimal" />
+          <input value={amountIn} disabled={loading} onChange={(event) => { setAmountIn(event.target.value); setQuote(null); setError(""); }} inputMode="decimal" />
         </label>
         <label className="quote-field">
           <span>Input decimals</span>
-          <input value={inputDecimals} onChange={(event) => setInputDecimals(event.target.value)} inputMode="numeric" />
+          <input value={inputDecimals} disabled={loading} onChange={(event) => { setInputDecimals(event.target.value); setQuote(null); setError(""); }} inputMode="numeric" />
         </label>
         <label className="quote-field">
           <span>Output decimals</span>
-          <input value={outputDecimals} onChange={(event) => setOutputDecimals(event.target.value)} inputMode="numeric" />
+          <input value={outputDecimals} disabled={loading} onChange={(event) => { setOutputDecimals(event.target.value); setQuote(null); setError(""); }} inputMode="numeric" />
         </label>
         <label className="quote-field">
           <span>Pool fee tier</span>
-          <select value={fee} onChange={(event) => setFee(event.target.value)}>
+          <select value={fee} disabled={loading} onChange={(event) => { setFee(event.target.value); setQuote(null); setError(""); }}>
             <option value="100">0.01%</option>
             <option value="500">0.05%</option>
             <option value="3000">0.30%</option>
