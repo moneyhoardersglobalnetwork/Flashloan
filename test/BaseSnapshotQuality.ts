@@ -108,7 +108,7 @@ describe("Base cross-venue snapshot quality", function () {
 
   it("rejects a non-Base chain identifier and malformed block hash", function () {
     const scan = makeScan();
-    scan.chainId = 1 as 8453;
+    scan.chainId = 1 as unknown as 8453;
     scan.blockHash = "0x1234";
     const result = assessBaseCrossVenueSnapshotQuality(scan, 120);
     expect(result.status).to.equal("invalid");
