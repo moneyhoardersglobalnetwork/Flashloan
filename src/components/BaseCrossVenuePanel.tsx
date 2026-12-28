@@ -5,6 +5,7 @@ import {
   scanBaseCrossVenueRoutes,
   type BaseCrossVenueScanResult,
 } from "../engine/baseCrossVenueScanner";
+import { assessBaseCrossVenueSnapshotQuality } from "../engine/baseSnapshotQuality";
 
 declare const __BASE_READ_RPC_URL__: string;
 
@@ -27,8 +28,12 @@ export default function BaseCrossVenuePanel() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const scanAgeSeconds = result ? Math.max(0, Math.floor(now / 1000 - result.blockTimestamp)) : null;
-  const scanIsStale = scanAgeSeconds !== null && scanAgeSeconds > 30;
+  const snapshotQuality = result
+    ? assessBaseCrossVenueSnapshotQuality(result, Math.floor(now / 1000), 30)
+    : null;
+  const scanAgeSeconds = snapshotQuality?.ageSeconds ?? null;
+  const scanIsStale = snapshotQuality?.status === "stale";
+  const scanIsUsable = snapshotQuality?.status === "fresh";
 
   async function scanRoutes() {
     setError("");
