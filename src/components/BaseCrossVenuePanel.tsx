@@ -128,6 +128,7 @@ export default function BaseCrossVenuePanel() {
       {result && result.candidates.length > 0 && scannedBorrowedAmount !== null && selectedCandidateId && (
         <BaseCandidateEvaluationPanel
           candidate={result.candidates.find(candidate => candidate.id === selectedCandidateId) ?? result.candidates[0]}
+          candidates={result.candidates}
           borrowedAmount={scannedBorrowedAmount}
           rpcUrl={rpcUrl}
         />
