@@ -2,6 +2,8 @@
 
 ## Target
 
+Operational deployment, smoke-review, environment, and rollback steps for the public research site are documented in [`READ_ONLY_BETA_OPERATIONS.md`](./READ_ONLY_BETA_OPERATIONS.md).
+
 The January 1, 2027 target is a **public research / read-only beta**, provided all applicable release checks pass. It is not authorization to deploy contracts, submit transactions, connect a funded signer, or operate a real-money flash-loan strategy.
 
 A public dashboard can expose read-only Base market data, quote comparison, and clearly labeled estimates. It must not imply that a displayed spread is executable or profitable after gas, Aave premium, slippage, and MEV.
