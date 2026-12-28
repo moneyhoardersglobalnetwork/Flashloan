@@ -2,17 +2,22 @@ import { readdir, readFile } from "node:fs/promises";
 import { extname, relative, resolve } from "node:path";
 
 const roots = [resolve("src")];
-const additionalFiles = ["package.json", "index.html", "vite.config.ts"].map(path => resolve(path));
+const additionalFiles = [
+  "package.json",
+  "package-lock.json",
+  "index.html",
+  "vite.config.ts",
+].map(path => resolve(path));
 const extensions = new Set([".ts", ".tsx", ".js", ".jsx"]);
 const blocked = [
-  ["injected wallet provider", /\b(?:window|globalThis)\s*\.\s*ethereum\b/],
+  ["injected wallet provider", /\b(?:window|globalThis)(?:\s*\?\.)?\s*(?:\.\s*ethereum|\[\s*["']ethereum["']\s*\])/],
   ["wallet connection or transaction RPC", /\b(?:eth_requestAccounts|eth_sendTransaction|eth_sendRawTransaction|eth_sign|personal_sign)\b/],
   ["signer or transaction submission API", /\b(?:getSigner|sendTransaction|signTransaction|sendUncheckedTransaction|broadcastTransaction)\s*\(/],
   ["ethers browser wallet provider", /\bBrowserProvider\s*\(/],
   ["contract deployment factory", /\bContractFactory\s*\(/],
   ["locally constructed signing wallet", /\bnew\s+Wallet\s*\(/],
   ["wallet-writing hook", /\b(?:useWalletClient|useSendTransaction|useWriteContract|useSigner|useConnect)\s*\(/],
-  ["wallet integration package", /(?:@walletconnect|@rainbow-me\/rainbowkit|\bwagmi\b|\bweb3modal\b)/],
+  ["wallet integration package", /(?:@walletconnect|@rainbow-me\/rainbowkit|@web3modal|@privy-io|@dynamic-labs|@thirdweb-dev|@coinbase\/wallet-sdk|web3-onboard|connectkit|\bwagmi\b)/],
 ];
 
 async function collect(directory) {
@@ -45,5 +50,5 @@ if (violations.length > 0) {
   for (const violation of violations) console.error(` - ${violation}`);
   process.exitCode = 1;
 } else {
-  console.log("Read-only dashboard guard passed: no known wallet, signing, deployment, or transaction-submission APIs found in client source, package manifest, HTML entrypoint, or Vite configuration.");
+  console.log("Read-only dashboard guard passed: no known wallet, signing, deployment, or transaction-submission APIs found in client source, package manifests/lockfile, HTML entrypoint, or Vite configuration.");
 }
