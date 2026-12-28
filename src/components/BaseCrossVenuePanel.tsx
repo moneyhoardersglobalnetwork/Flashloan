@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatEther, parseEther } from "ethers";
 import {
   scanBaseCrossVenueRoutes,
@@ -17,6 +17,15 @@ export default function BaseCrossVenuePanel() {
   const [result, setResult] = useState<BaseCrossVenueScanResult | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const scanAgeSeconds = result ? Math.max(0, Math.floor(now / 1000 - (result.candidates[0]?.firstLeg.blockTimestamp ?? 0))) : null;
+  const scanIsStale = scanAgeSeconds !== null && scanAgeSeconds > 30;
 
   async function scanRoutes() {
     setError("");
@@ -78,6 +87,7 @@ export default function BaseCrossVenuePanel() {
             <span><b>{result.failures.length}</b> unavailable / failed</span>
             <span><b>{result.attemptedRoutes}</b> attempted</span>
             <span>Base block <b>{result.blockNumber}</b></span>
+            <span>Scan age <b>{scanAgeSeconds}s</b> {scanIsStale ? "· STALE — rescan" : "· recent snapshot"}</span>
           </div>
           {result.candidates.length > 0 ? (
             <div className="cross-venue-candidates">
