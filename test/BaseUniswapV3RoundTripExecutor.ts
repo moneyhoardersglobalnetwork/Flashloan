@@ -70,16 +70,23 @@ describe("BaseUniswapV3RoundTripExecutor", function () {
     };
   }
 
-  function encodeRoute(intermediateToken: string, feeFirst: number, feeSecond: number, minFinalOut = 103n, deadline = 4_000_000_000n) {
+  async function encodeRoute(
+    intermediateToken: string,
+    feeFirst: number,
+    feeSecond: number,
+    minFinalOut = 103n,
+    deadline?: bigint
+  ) {
+    const routeDeadline = deadline ?? BigInt((await time.latest()) + 300);
     return ethers.AbiCoder.defaultAbiCoder().encode(
       ["tuple(address intermediateToken,uint24 firstFee,uint24 secondFee,uint256 minIntermediateOut,uint256 minFinalOut,uint256 deadline)"],
-      [[intermediateToken, feeFirst, feeSecond, 110n, minFinalOut, deadline]]
+      [[intermediateToken, feeFirst, feeSecond, 110n, minFinalOut, routeDeadline]]
     );
   }
 
   it("executes both swaps inside the Aave callback and repays principal plus premium", async function () {
     const f = await fixture();
-    const params = encodeRoute(await f.intermediate.getAddress(), f.feeFirst, f.feeSecond);
+    const params = await encodeRoute(await f.intermediate.getAddress(), f.feeFirst, f.feeSecond);
     await (f.engine.connect(f.operator) as any).startFlashLoan(
       await f.asset.getAddress(), 100n, f.strategyId, params, 1n, 1n, (await time.latest()) + 300
     );
@@ -94,7 +101,7 @@ describe("BaseUniswapV3RoundTripExecutor", function () {
 
   it("atomically reverts the complete flash loan when the return leg misses its minimum", async function () {
     const f = await fixture();
-    const params = encodeRoute(await f.intermediate.getAddress(), f.feeFirst, f.feeSecond, 104n);
+    const params = await encodeRoute(await f.intermediate.getAddress(), f.feeFirst, f.feeSecond, 104n);
     await expect((f.engine.connect(f.operator) as any).startFlashLoan(
       await f.asset.getAddress(), 100n, f.strategyId, params, 1n, 1n, (await time.latest()) + 300
     )).to.be.revertedWith("TOO_LITTLE_RECEIVED");
@@ -141,7 +148,7 @@ describe("BaseUniswapV3RoundTripExecutor", function () {
   });
   it("rejects an expired route before moving either token", async function () {
     const f = await fixture();
-    const params = encodeRoute(await f.intermediate.getAddress(), f.feeFirst, f.feeSecond, 103n, 0n);
+    const params = await encodeRoute(await f.intermediate.getAddress(), f.feeFirst, f.feeSecond, 103n, 0n);
     await expect((f.engine.connect(f.operator) as any).startFlashLoan(
       await f.asset.getAddress(), 100n, f.strategyId, params, 1n, 1n, (await time.latest()) + 300
     )).to.be.revertedWithCustomError(f.executor, "InvalidRoute");
@@ -186,8 +193,8 @@ describe("BaseUniswapV3RoundTripExecutor", function () {
   it("rejects route deadlines more than five minutes ahead", async function () {
     const f = await fixture();
     const latest = await time.latest();
-    const params = encodeRoute(
-      await f.intermediate.getAddress(), f.feeFirst, f.feeSecond, 103n, BigInt(latest + 301)
+    const params = await encodeRoute(
+      await f.intermediate.getAddress(), f.feeFirst, f.feeSecond, 103n, BigInt(latest + 302)
     );
     await expect((f.engine.connect(f.operator) as any).startFlashLoan(
       await f.asset.getAddress(), 100n, f.strategyId, params, 1n, 1n, latest + 600
