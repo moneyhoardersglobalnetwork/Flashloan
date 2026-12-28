@@ -95,7 +95,13 @@ export default function BaseCrossVenuePanel() {
             <span>Base block <b>{result.blockNumber}</b></span>
             <span>Scan age <b>{scanAgeSeconds === null ? "unknown" : scanAgeSeconds + "s"}</b> {scanIsStale ? "· STALE — rescan" : scanIsUsable ? "· fresh snapshot" : "· INVALID SNAPSHOT"}</span>
           </div>
-          {snapshotQuality?.status === "invalid" && (\n            <p className="quote-error" role="alert">Snapshot rejected by data-quality checks: {snapshotQuality.reasons.join("; ")}</p>\n          )}\n          {scanIsStale && (\n            <p className="quote-error" role="status">This quote snapshot has aged out of the 30-second display window. Rescan before evaluating or comparing routes.</p>\n          )}\n          {snapshotQuality?.status !== "invalid" && result.candidates.length > 0 ? (
+          {snapshotQuality?.status === "invalid" && (
+            <p className="quote-error" role="alert">Snapshot rejected by data-quality checks: {snapshotQuality.reasons.join("; ")}</p>
+          )}
+          {scanIsStale && (
+            <p className="quote-error" role="status">This quote snapshot has aged out of the 30-second display window. Rescan before evaluating or comparing routes.</p>
+          )}
+          {snapshotQuality?.status === "invalid" ? null : result.candidates.length > 0 ? (
             <div className="cross-venue-candidates">
               {result.candidates.map((candidate, index) => (
                 <div className={`cross-venue-candidate${selectedCandidateId === candidate.id ? " selected" : ""}`} key={candidate.id}>
