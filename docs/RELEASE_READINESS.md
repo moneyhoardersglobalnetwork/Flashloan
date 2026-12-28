@@ -54,6 +54,12 @@ Passing CI or fork tests is not a security audit and does not prove profitabilit
 - Standard exact-balance ERC-20s only; fee-on-transfer and rebasing tokens are unsupported.
 - Gas estimation and oracle assumptions still require transaction-level validation; quotes and off-chain eligibility are not execution guarantees.
 
+## Latest reported local fork result (December 28, 2026)
+
+The project owner reported that `npm run test:fork` completed with **4 passing tests** in 26 seconds. This included the combined Aave V3 callback + two real Uniswap V3 swap legs + deliberately failing profit-floor rollback test on a local Base fork. This is meaningful integration evidence, but it does not replace a clean-clone full fork run, the separate Uniswap/Aerodrome fork smoke suites, an independent audit, or mainnet validation.
+
+For the full opt-in fork suite, run `npm run test:fork:all` with `BASE_FORK_RPC_URL` configured. Review each suite's results and any RPC/provider-specific failures individually.
+
 ## January 1 decision
 
 On January 1, release only the scope whose gates are complete. If Track A is not fully validated, defer public release. Do not downgrade Track C requirements to meet the date.
