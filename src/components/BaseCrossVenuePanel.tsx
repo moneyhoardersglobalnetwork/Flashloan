@@ -40,6 +40,9 @@ export default function BaseCrossVenuePanel() {
   const scanIsStale = snapshotQuality?.status === "stale";
   const scanIsUsable = snapshotQuality?.status === "fresh";
   const failureCounts = result ? countBaseScanFailures(result.failures) : null;
+  const routeAccountingComplete = result !== null &&
+    Number.isSafeInteger(result.attemptedRoutes) && result.attemptedRoutes >= 1 &&
+    result.candidates.length + result.failures.length === result.attemptedRoutes;
 
   async function scanRoutes() {
     setError("");
@@ -114,9 +117,16 @@ export default function BaseCrossVenuePanel() {
             <span><b>{result.failures.length}</b> unavailable / failed</span>
             <span><b>{result.attemptedRoutes}</b> attempted</span>
             <span><b>{result.candidates.length + result.failures.length}</b> accounted for</span>
+            <span>Route accounting <b>{routeAccountingComplete ? "complete" : "MISMATCH"}</b></span>
             <span>Base block <b>{result.blockNumber}</b></span>
             <span>Scan age <b>{scanAgeSeconds === null ? "unknown" : scanAgeSeconds + "s"}</b> {scanIsStale ? "· STALE — rescan" : scanIsUsable ? "· fresh snapshot" : "· INVALID SNAPSHOT"}</span>
           </div>
+          {!routeAccountingComplete && (
+            <div className="snapshot-warning snapshot-invalid" role="alert">
+              <b>Route accounting mismatch</b>
+              <p>Quoted routes plus unavailable attempts do not equal the scanner's attempted-route total. Do not evaluate or compare this snapshot.</p>
+            </div>
+          )}
           {snapshotQuality?.status === "invalid" && (
             <div className="snapshot-warning snapshot-invalid" role="alert">
               <b>Snapshot rejected by data-quality checks</b>
