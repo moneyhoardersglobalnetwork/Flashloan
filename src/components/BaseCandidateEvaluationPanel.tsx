@@ -13,7 +13,7 @@ interface Props {
 }
 
 function requiredPositiveInteger(value: string, label: string): number {
-  if (!/^\\d+$/.test(value.trim())) throw new Error(`${label} must be a whole number`);
+  if (!/^\d+$/.test(value.trim())) throw new Error(`${label} must be a whole number`);
   const parsed = Number(value);
   if (!Number.isSafeInteger(parsed) || parsed <= 0) throw new Error(`${label} must be a positive safe integer`);
   return parsed;
@@ -85,7 +85,7 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
   }
 
   return (
-    <div className="candidate-evaluation">
+    <div className="panel candidate-evaluation">
       <div className="panel-head">
         <div>
           <h3>Conservative net-profit estimate</h3>
