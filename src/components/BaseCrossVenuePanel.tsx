@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import BaseCandidateEvaluationPanel from "./BaseCandidateEvaluationPanel";
 import { formatEther, parseEther } from "ethers";
 import {
   scanBaseCrossVenueRoutes,
@@ -15,6 +16,7 @@ export default function BaseCrossVenuePanel() {
   const [amount, setAmount] = useState("0.01");
   const [tokens, setTokens] = useState(DEFAULT_INTERMEDIATE);
   const [result, setResult] = useState<BaseCrossVenueScanResult | null>(null);
+  const [scannedBorrowedAmount, setScannedBorrowedAmount] = useState<bigint | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [now, setNow] = useState(Date.now());
@@ -33,16 +35,18 @@ export default function BaseCrossVenuePanel() {
     setLoading(true);
     try {
       const intermediateTokens = tokens.split(",").map(token => token.trim()).filter(Boolean);
+      const borrowedAmount = parseEther(amount);
       const scan = await scanBaseCrossVenueRoutes({
         rpcUrl,
         borrowedToken: WETH,
-        borrowedAmount: parseEther(amount),
+        borrowedAmount,
         intermediateTokens,
         uniswapFeeTiers: [500, 3000],
         aerodromePoolTypes: [false, true],
         concurrency: 2,
       });
       setResult(scan);
+      setScannedBorrowedAmount(borrowedAmount);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to scan Base cross-venue routes");
     } finally {
@@ -117,6 +121,13 @@ export default function BaseCrossVenuePanel() {
           )}
           <small className="cross-venue-block">Pinned block {result.blockNumber} · {result.blockHash}</small>
         </div>
+      )}
+      {result && result.candidates.length > 0 && scannedBorrowedAmount !== null && (
+        <BaseCandidateEvaluationPanel
+          candidate={result.candidates[0]}
+          borrowedAmount={scannedBorrowedAmount}
+          rpcUrl={rpcUrl}
+        />
       )}
       <p className="quote-disclaimer">
         Candidates are ranked by raw WETH return delta only—not net profit. Results exclude Aave's flash-loan premium, gas, route-specific execution impact,
