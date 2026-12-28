@@ -93,9 +93,9 @@ export default function BaseCrossVenuePanel() {
             <span><b>{result.failures.length}</b> unavailable / failed</span>
             <span><b>{result.attemptedRoutes}</b> attempted</span>
             <span>Base block <b>{result.blockNumber}</b></span>
-            <span>Scan age <b>{scanAgeSeconds}s</b> {scanIsStale ? "· STALE — rescan" : "· recent snapshot"}</span>
+            <span>Scan age <b>{scanAgeSeconds === null ? "unknown" : scanAgeSeconds + "s"}</b> {scanIsStale ? "· STALE — rescan" : scanIsUsable ? "· fresh snapshot" : "· INVALID SNAPSHOT"}</span>
           </div>
-          {result.candidates.length > 0 ? (
+          {snapshotQuality?.status === "invalid" && (\n            <p className="quote-error" role="alert">Snapshot rejected by data-quality checks: {snapshotQuality.reasons.join("; ")}</p>\n          )}\n          {scanIsStale && (\n            <p className="quote-error" role="status">This quote snapshot has aged out of the 30-second display window. Rescan before evaluating or comparing routes.</p>\n          )}\n          {snapshotQuality?.status !== "invalid" && result.candidates.length > 0 ? (
             <div className="cross-venue-candidates">
               {result.candidates.map((candidate, index) => (
                 <div className={`cross-venue-candidate${selectedCandidateId === candidate.id ? " selected" : ""}`} key={candidate.id}>
@@ -109,7 +109,7 @@ export default function BaseCrossVenuePanel() {
                     <span>{candidate.grossReturnDelta >= 0n ? "+" : ""}{formatEther(candidate.grossReturnDelta)} WETH raw return delta</span>
                   </div>
                   <small>First leg output: {candidate.firstLeg.amountOut.toString()} intermediate-token base units</small>
-                  <button type="button" className="cross-venue-select" aria-pressed={selectedCandidateId === candidate.id} onClick={() => setSelectedCandidateId(candidate.id)}>{selectedCandidateId === candidate.id ? "Selected for evaluation" : "Evaluate this route"}</button>
+                  <button type="button" className="cross-venue-select" aria-pressed={selectedCandidateId === candidate.id} disabled={!scanIsUsable} onClick={() => setSelectedCandidateId(candidate.id)}>{!scanIsUsable ? "Rescan to enable evaluation" : selectedCandidateId === candidate.id ? "Selected for evaluation" : "Evaluate this route"}</button>
                 </div>
               ))}
             </div>
@@ -125,7 +125,7 @@ export default function BaseCrossVenuePanel() {
           <small className="cross-venue-block">Pinned block {result.blockNumber} · {result.blockHash}</small>
         </div>
       )}
-      {result && result.candidates.length > 0 && scannedBorrowedAmount !== null && selectedCandidateId && (
+      {result && scanIsUsable && result.candidates.length > 0 && scannedBorrowedAmount !== null && selectedCandidateId && (
         <BaseCandidateEvaluationPanel
           candidate={result.candidates.find(candidate => candidate.id === selectedCandidateId) ?? result.candidates[0]}
           candidates={result.candidates}
