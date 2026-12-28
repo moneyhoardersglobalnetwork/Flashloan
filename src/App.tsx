@@ -85,33 +85,28 @@ function App() {
           <div className="heading-actions"><button className="btn btn-quiet" onClick={() => setNotice("Market data refreshed from demo fixtures.")}><RefreshCw size={15}/> Refresh data</button><button className="btn btn-primary" onClick={() => setNotice("New strategy builder is in planning. This dashboard currently uses demo opportunities.")}><Sparkles size={15}/> New strategy</button></div>
         </section>
 
-        <section className="notice-bar"><div className="notice-icon"><Shield size={16}/></div><div><b>Simulation environment</b><span>All activity is simulated locally. No wallet is connected and no live transactions can be sent.</span></div><span className="notice-tag">SAFE MODE</span></section>
+        <section className="notice-bar"><div className="notice-icon"><Shield size={16}/></div><div><b>Public research beta · read-only</b><span>Base quote tools read public chain data. Sample opportunities and dashboard metrics are illustrative only. No wallet signing, deployment, or transaction broadcasting is enabled.</span></div><span className="notice-tag">READ ONLY</span></section>
 
         <BaseQuotePanel />
         <BaseCrossVenuePanel />
 
         <section className="metric-grid">
-          <Metric label="Net simulated profit" value="$12,840.65" change="+8.4%" icon={<Activity size={17}/>} note="Across 30 days" />
-          <Metric label="Opportunities today" value="24" change="+12.0%" icon={<Zap size={17}/>} note="6 high confidence" />
-          <Metric label="Successful simulations" value="94.8%" change="+2.1%" icon={<ShieldCheck size={17}/>} note="Last 100 attempts" />
-          <Metric label="Active strategies" value="08" change="3 types" icon={<Layers3 size={17}/>} note="Across 4 networks" />
+          <Metric label="Read-only network" value="Base" change="8453" icon={<Activity size={17}/>} note="Primary research target" />
+          <Metric label="Quote sources" value="02" change="Uniswap + Aerodrome" icon={<Zap size={17}/>} note="Read-only market data" />
+          <Metric label="Wallet signing" value="Disabled" change="No signer" icon={<ShieldCheck size={17}/>} note="Public beta boundary" />
+          <Metric label="Transaction broadcast" value="Disabled" change="Locked" icon={<Layers3 size={17}/>} note="No live execution" />
         </section>
 
         <section className="overview-grid">
           <div className="panel performance-panel">
-            <div className="panel-head"><div><h2>Performance overview</h2><p>Simulated net results over time</p></div><button className="select-chip">Last 30 days <ChevronDown size={14}/></button></div>
-            <div className="chart-summary"><strong>$12,840.65</strong><span className="positive"><ArrowUpRight size={14}/> 8.4%</span><small>vs. previous period</small></div>
-            <div className="chart-wrap">
-              <div className="chart-y"><span>$15k</span><span>$10k</span><span>$5k</span><span>$0</span></div>
-              <svg viewBox="0 0 720 190" preserveAspectRatio="none" className="chart">
-                <defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#6c72f5" stopOpacity=".25"/><stop offset="100%" stopColor="#6c72f5" stopOpacity="0"/></linearGradient></defs>
-                {[20,70,120,170].map(y=><line key={y} x1="0" x2="720" y1={y} y2={y} stroke="#242d40" strokeDasharray="4 6"/>)}
-                <path d="M0 155 C28 150 42 128 68 137 S112 118 140 128 S184 95 212 110 S255 92 282 101 S325 75 352 89 S398 70 425 79 S470 53 498 68 S542 47 570 59 S610 36 638 47 S685 25 720 20 L720 180 L0 180Z" fill="url(#area)"/>
-                <path d="M0 155 C28 150 42 128 68 137 S112 118 140 128 S184 95 212 110 S255 92 282 101 S325 75 352 89 S398 70 425 79 S470 53 498 68 S542 47 570 59 S610 36 638 47 S685 25 720 20" fill="none" stroke="#8186ff" strokeWidth="2.5" vectorEffect="non-scaling-stroke"/>
-                <circle cx="720" cy="20" r="5" fill="#9b9fff" stroke="#171d2d" strokeWidth="3"/>
-              </svg>
+            <div className="panel-head"><div><h2>Public beta status</h2><p>Current research-only capability boundary</p></div><span className="mode-status"><span/> READ ONLY</span></div>
+            <div className="network-list">
+              <div className="network-row"><div className="chain-icon chain-0">B</div><div className="network-name"><b>Base RPC</b><small>Chain ID 8453</small></div><div className="network-state"><span className="status-dot"/><b>Read-only</b></div></div>
+              <div className="network-row"><div className="chain-icon chain-1">↔</div><div className="network-name"><b>DEX quote tools</b><small>Uniswap V3 + Aerodrome V2</small></div><div className="network-state"><span className="status-dot"/><b>Available</b></div></div>
+              <div className="network-row"><div className="chain-icon chain-2">A</div><div className="network-name"><b>Aave premium data</b><small>Block-pinned read</small></div><div className="network-state"><span className="status-dot"/><b>Read-only</b></div></div>
+              <div className="network-row"><div className="chain-icon chain-3"><LockKeyhole size={14}/></div><div className="network-name"><b>Wallet signing</b><small>No signer integration</small></div><div className="network-state"><b>Disabled</b></div></div>
+              <div className="network-row"><div className="chain-icon chain-3"><Shield size={14}/></div><div className="network-name"><b>Transaction broadcast</b><small>No live execution path</small></div><div className="network-state"><b>Disabled</b></div></div>
             </div>
-            <div className="chart-x"><span>Nov 27</span><span>Dec 03</span><span>Dec 09</span><span>Dec 15</span><span>Dec 21</span><span>Dec 26</span></div>
           </div>
           <div className="panel network-panel">
             <div className="panel-head"><div><h2>Network status</h2><p>Networks in the demo configuration</p></div><button className="more-btn"><MoreHorizontal size={18}/></button></div>
@@ -123,13 +118,13 @@ function App() {
         </section>
 
         <section className="panel opportunities-panel">
-          <div className="panel-head opportunities-head"><div><h2>Opportunity feed <span className="live-count">04</span></h2><p>Demo routes awaiting simulation or review</p></div><div className="table-actions"><button className="select-chip" onClick={() => {setStrategy("All strategies");setChain("All networks")}}><SlidersHorizontal size={14}/> Filters <ChevronDown size={13}/></button><button className="text-action" onClick={() => setNotice("Showing all currently loaded demo opportunities.")}>View all <ArrowUpRight size={14}/></button></div></div>
+          <div className="panel-head opportunities-head"><div><h2>Illustrative opportunity workflow <span className="live-count">04</span></h2><p>Sample rows only — not live opportunities or verified profit estimates</p></div><div className="table-actions"><button className="select-chip" onClick={() => {setStrategy("All strategies");setChain("All networks")}}><SlidersHorizontal size={14}/> Filters <ChevronDown size={13}/></button><button className="text-action" onClick={() => setNotice("Showing all currently loaded demo opportunities.")}>View all <ArrowUpRight size={14}/></button></div></div>
           <div className="filters"><div className="filter-tabs">{strategies.map(s=><button key={s} onClick={() => setStrategy(s)} className={strategy===s?"chosen":""}>{s}</button>)}</div><select value={chain} onChange={e=>setChain(e.target.value)}><option>All networks</option>{chains.map(c=><option key={c}>{c}</option>)}</select></div>
           <div className="table-scroll"><table><thead><tr><th>OPPORTUNITY</th><th>NETWORK</th><th>LOAN SIZE</th><th>GROSS PROFIT</th><th>EST. COSTS</th><th>NET PROFIT</th><th>CONFIDENCE</th><th>STATUS</th><th/></tr></thead><tbody>
             {visible.map(o=><tr key={o.id}><td><div className="opp-title"><b>{o.strategy}</b><small>{o.id} · {o.route}</small></div></td><td><span className="chain-label">{o.chain}</span></td><td className="numeric">{o.size} <small>{o.asset}</small></td><td className="numeric">{o.gross}</td><td className="numeric muted">{o.costs}</td><td className="numeric positive">{o.net}</td><td><div className="confidence"><span><i style={{width:`${o.score}%`}}/></span><b>{o.score}%</b></div></td><td><span className={`status-tag ${o.status==="Simulation passed"?"passed":o.status==="Needs review"?"review":""}`}>{o.status}</span></td><td><button className="row-action" onClick={()=>setSelected(o)}><MoreHorizontal size={17}/></button></td></tr>)}
             {visible.length===0&&<tr><td colSpan={9} className="empty-row">No opportunities match these filters.</td></tr>}
           </tbody></table></div>
-          <div className="table-footer"><span>Showing <b>{visible.length}</b> of 4 opportunities</span><span>Demo market data · Updated just now</span></div>
+          <div className="table-footer"><span>Showing <b>{visible.length}</b> of 4 illustrative samples</span><span>Static demo fixtures · not market data</span></div>
         </section>
 
         <section className="bottom-grid">
