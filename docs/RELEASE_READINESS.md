@@ -22,6 +22,7 @@ Required before release:
 - CI compile, tests, dashboard build, and production dependency audit all green.
 - Run the opt-in Base fork checks from a clean clone, including the combined Aave + two-leg Uniswap integration case.
 - Review all displayed estimates and error states for stale data, missing feeds, RPC failure, and unavailable pools.
+- Verify the candidate evaluator rechecks the pinned quote-block hash and current block height after all Aave / Chainlink reads; a quote that ages beyond the configured block limit during evaluation must be marked ineligible.
 - Exercise the candidate evaluator with independently verified Base Chainlink ETH/USD and WETH/USD feed addresses and their heartbeat limits; confirm invalid/missing feeds fail closed and that conservative gas, max-fee, minimum-output, and minimum-net-profit assumptions are visible and operator-controlled.
 - Confirm the evaluator is presented only for the top **raw-return** route candidate; it does not scan all candidates for best net profit and its eligibility result is an estimate, not transaction simulation or execution authorization.
 - Verify that browser-exposed environment variables contain only public read-only RPC URLs; no API secrets, private keys, or signer credentials.
