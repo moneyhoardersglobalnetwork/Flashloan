@@ -5,11 +5,13 @@ import {
   type BaseProtocolDataEvaluation,
 } from "../engine/baseCrossVenueMarketData";
 import type { BaseCrossVenueCandidate } from "../engine/baseCrossVenueScanner";
+import { evaluateBaseCrossVenueCandidateBatch, type BaseCandidateBatchEvaluation } from "../engine/baseCrossVenueBatchEvaluation";
 
 interface Props {
   candidate: BaseCrossVenueCandidate;
   borrowedAmount: bigint;
   rpcUrl: string;
+  candidates?: BaseCrossVenueCandidate[];
 }
 
 function requiredPositiveInteger(value: string, label: string): number {
@@ -30,7 +32,7 @@ function requiredDecimal(value: string, label: string, allowZero = false): strin
   return normalized;
 }
 
-export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount, rpcUrl }: Props) {
+export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount, rpcUrl, candidates = [candidate] }: Props) {
   const [nativeFeed, setNativeFeed] = useState("");
   const [profitFeed, setProfitFeed] = useState("");
   const [nativeHeartbeat, setNativeHeartbeat] = useState("");
@@ -41,15 +43,17 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
   const [minimumNetUsd, setMinimumNetUsd] = useState("0");
   const [maxQuoteAge, setMaxQuoteAge] = useState("3");
   const [result, setResult] = useState<BaseProtocolDataEvaluation | null>(null);
+  const [batchResult, setBatchResult] = useState<BaseCandidateBatchEvaluation | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const evaluationVersion = useRef(0);
 
   useEffect(() => {
     evaluationVersion.current += 1;
-    setResult(null);
+    setResult(null) );
+    setBatchResult(null);
     setError("");
-  }, [candidate.id, candidate.blockHash]);
+  }, [candidate.id, candidate.blockHash, candidates.length];
 
   async function evaluate() {
     const version = evaluationVersion.current;
@@ -131,7 +135,75 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
           // Cleanup failure must not mask the evaluation result or strand the loading state.
         }
       }
-      setLoading(false);
+      if (version === evaluationVersion.current) setLoading(false);
+    }
+  }
+
+  async function evaluateAllCandidates() {
+    const version = evaluationVersion.current;
+    setError("");
+    setBatchResult(null);
+    setLoading(true);
+    let provider: JsonRpcProvider | undefined;
+    try {
+      if (candidates.length < 1 || candidates.length > 32) throw new Error("Batch evaluation requires between one and 32 scanned candidates");
+      if (!rpcUrl.trim()) throw new Error("A read-only Base RPC URL is required");
+      const nativeMaxAge = requiredPositiveInteger(nativeHeartbeat, "Native feed heartbeat");
+      const profitMaxAge = requiredPositiveInteger(profitHeartbeat, "Profit-token feed heartbeat");
+      const gasLimit = BigInt(requiredPositiveInteger(gasUnits, "Conservative gas units"));
+      const feeCeiling = parseUnits(requiredDecimal(maxFeeGwei, "Maximum fee"), 9);
+      const minOutput = parseEther(requiredDecimal(minimumOutput, "Minimum final output"));
+      const minNetUsdE8 = parseUnits(requiredDecimal(minimumNetUsd, "Minimum net USD threshold", true), 8);
+      const quoteAgeBlocks = Number(maxQuoteAge);
+      if (!Number.isSafeInteger(quoteAgeBlocks) || quoteAgeBlocks < 0) throw new Error("Maximum quote age must be a non-negative whole number of blocks");
+      if (feeCeiling <= 0n) throw new Error("Maximum fee must be greater than zero");
+      if (minOutput <= 0n) throw new Error("Minimum final output must be greater than zero");
+      if (minNetUsdE8 < 0n) throw new Error("Minimum net USD threshold cannot be negative");
+
+      provider = new JsonRpcProvider(rpcUrl);
+      const network = await provider.getNetwork();
+      if (network.chainId !== 8453n) throw new Error("Expected Base chain ID 8453, received " + network.chainId);
+      const currentBlockNumber = await provider.getBlockNumber();
+      const evaluatedBatch = await evaluateBaseCrossVenueCandidateBatch({
+        rpcUrl, candidates, borrowedToken: "0x4200000000000000000000000000000000000006",
+        borrowedAmount, currentBlockNumber, maxQuoteAgeBlocks: quoteAgeBlocks,
+        minimumOutput: minOutput, gasUnits: gasLimit, maxFeePerGasWei: feeCeiling,
+        profitTokenDecimals: 18, minimumNetProfitUsdE8: minNetUsdE8,
+        nativeUsdFeedAddress: nativeFeed.trim(), profitTokenUsdFeedAddress: profitFeed.trim(),
+        nativeUsdMaxAgeSeconds: nativeMaxAge, profitTokenUsdMaxAgeSeconds: profitMaxAge,
+        concurrency: 2,
+      });
+      const [confirmedQuoteBlock, finalCurrentBlock] = await Promise.all([
+        provider.getBlock(evaluatedBatch.blockNumber), provider.getBlockNumber(),
+      ]);
+      if (!confirmedQuoteBlock?.hash || confirmedQuoteBlock.hash.toLowerCase() !== evaluatedBatch.blockHash.toLowerCase()) {
+        throw new Error("Candidate quote block changed during batch evaluation; discard these results and rescan");
+      }
+      const finalQuoteAge = finalCurrentBlock - evaluatedBatch.blockNumber;
+      const quoteStillFresh = finalQuoteAge >= 0 && finalQuoteAge <= quoteAgeBlocks;
+      const safeBatch = quoteStillFresh ? evaluatedBatch : {
+        ...evaluatedBatch,
+        ranked: evaluatedBatch.ranked.map(item => item.status === "failed" ? item : ({
+          ...item,
+          result: {
+            ...item.result,
+            evaluation: {
+              ...item.result.evaluation,
+              eligible: false,
+              reasons: [...item.result.evaluation.reasons, "Quote became stale during batch evaluation; rescan before relying on this estimate"],
+              profitability: { ...item.result.evaluation.profitability, quoteFresh: false, eligible: false },
+            },
+          },
+        })),
+      };
+      if (version === evaluationVersion.current) setBatchResult(safeBatch);
+    } catch (cause) {
+      if (version === evaluationVersion.current) setError(cause instanceof Error ? cause.message : "Unable to rank Base route candidates");
+    } finally {
+      if (provider) {
+        try { await provider.destroy(); } catch { /* Do not mask evaluation results during cleanup. */ }
+      }
+      if (version === evaluationVersion.current) setLoading(false);
     }
   }
 
@@ -147,48 +219,78 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
       <div className="quote-fields">
         <label className="quote-field quote-field-wide">
           <span>Verified Base Chainlink ETH/USD feed address (gas)</span>
-          <input value={nativeFeed} disabled={loading} onChange={event => { setNativeFeed(event.target.value); setResult(null); setError(""); }} placeholder="Enter verified official feed address" spellCheck={false}/>
+          <input value={nativeFeed} disabled={loading} onChange={event => { setNativeFeed(event.target.value); setResult(null); setBatchResult(null); setError(""); }} placeholder="Enter verified official feed address" spellCheck={false}/>
         </label>
         <label className="quote-field quote-field-wide">
           <span>Verified Base Chainlink WETH/USD feed address (proceeds)</span>
-          <input value={profitFeed} disabled={loading} onChange={event => { setProfitFeed(event.target.value); setResult(null); setError(""); }} placeholder="Enter verified official feed address" spellCheck={false}/>
+          <input value={profitFeed} disabled={loading} onChange={event => { setProfitFeed(event.target.value); setResult(null); setBatchResult(null); setError(""); }} placeholder="Enter verified official feed address" spellCheck={false}/>
         </label>
         <label className="quote-field">
           <span>ETH/USD heartbeat (seconds)</span>
-          <input value={nativeHeartbeat} disabled={loading} onChange={event => { setNativeHeartbeat(event.target.value); setResult(null); setError(""); }} inputMode="numeric" placeholder="Required"/>
+          <input value={nativeHeartbeat} disabled={loading} onChange={event => { setNativeHeartbeat(event.target.value); setResult(null); setBatchResult(null); setError(""); }} inputMode="numeric" placeholder="Required"/>
         </label>
         <label className="quote-field">
           <span>WETH/USD heartbeat (seconds)</span>
-          <input value={profitHeartbeat} disabled={loading} onChange={event => { setProfitHeartbeat(event.target.value); setResult(null); setError(""); }} inputMode="numeric" placeholder="Required"/>
+          <input value={profitHeartbeat} disabled={loading} onChange={event => { setProfitHeartbeat(event.target.value); setResult(null); setBatchResult(null); setError(""); }} inputMode="numeric" placeholder="Required"/>
         </label>
         <label className="quote-field">
-          <span>Conservative transaction gas units</span>
-          <input value={gasUnits} disabled={loading} onChange={event => { setGasUnits(event.target.value); setResult(null); setError(""); }} inputMode="numeric" placeholder="Required"/>
+          <span>Conservative gas-unit ceiling per route</span>
+          <input value={gasUnits} disabled={loading} onChange={event => { setGasUnits(event.target.value); setResult(null); setBatchResult(null); setError(""); }} inputMode="numeric" placeholder="Required"/>
         </label>
         <label className="quote-field">
           <span>Maximum fee (gwei)</span>
-          <input value={maxFeeGwei} disabled={loading} onChange={event => { setMaxFeeGwei(event.target.value); setResult(null); setError(""); }} inputMode="decimal" placeholder="Required"/>
+          <input value={maxFeeGwei} disabled={loading} onChange={event => { setMaxFeeGwei(event.target.value); setResult(null); setBatchResult(null); setError(""); }} inputMode="decimal" placeholder="Required"/>
         </label>
         <label className="quote-field">
           <span>Minimum final return (WETH)</span>
-          <input value={minimumOutput} disabled={loading} onChange={event => { setMinimumOutput(event.target.value); setResult(null); setError(""); }} inputMode="decimal" placeholder="Required"/>
+          <input value={minimumOutput} disabled={loading} onChange={event => { setMinimumOutput(event.target.value); setResult(null); setBatchResult(null); setError(""); }} inputMode="decimal" placeholder="Required"/>
         </label>
         <label className="quote-field">
           <span>Minimum estimated net profit (USD)</span>
-          <input value={minimumNetUsd} disabled={loading} onChange={event => { setMinimumNetUsd(event.target.value); setResult(null); setError(""); }} inputMode="decimal"/>
+          <input value={minimumNetUsd} disabled={loading} onChange={event => { setMinimumNetUsd(event.target.value); setResult(null); setBatchResult(null); setError(""); }} inputMode="decimal"/>
         </label>
         <label className="quote-field">
           <span>Maximum quote age (blocks)</span>
-          <input value={maxQuoteAge} disabled={loading} onChange={event => { setMaxQuoteAge(event.target.value); setResult(null); setError(""); }} inputMode="numeric"/>
+          <input value={maxQuoteAge} disabled={loading} onChange={event => { setMaxQuoteAge(event.target.value); setResult(null); setBatchResult(null); setError(""); }} inputMode="numeric"/>
         </label>
       </div>
       <div className="quote-actions">
         <button className="btn btn-primary" onClick={evaluate} disabled={loading || !rpcUrl.trim()}>
           {loading ? "Evaluating pinned snapshots…" : "Evaluate route costs and net return"}
         </button>
-        <span>All prices and Aave premium are read at the candidate's exact block.</span>
+        <span>All routes use the same assumptions and pinned block; batch reads are capped at two concurrent routes.</span>
+      </div>
+      <div className="quote-actions">
+        <button className="btn btn-secondary" type="button" onClick={evaluateAllCandidates} disabled={loading || !rpcUrl.trim() || candidates.length < 2}>
+          {loading ? "Evaluating pinned snapshots…" : "Evaluate and rank all " + candidates.length + " routes"}
+        </button>
       </div>
       {error && <p className="quote-error" role="alert">{error}</p>}
+      {batchResult && (
+        <div className="quote-result batch-ranking" aria-live="polite">
+          <div className="quote-metadata">
+            <span><b>Routes evaluated</b> {batchResult.evaluatedCount}</span>
+            <span><b>Read failures</b> {batchResult.failedCount}</span>
+            <span><b>Shared Base block</b> {batchResult.blockNumber} · {batchResult.blockHash.slice(0, 18)}…</span>
+          </div>
+          <h4>Estimated net-profit ranking</h4>
+          {batchResult.ranked.map((item, index) => (
+            <div className="batch-ranking-row" key={item.candidate.id}>
+              <b>#{index + 1} {item.candidate.firstVenue === "uniswap-v3" ? "Uniswap → Aerodrome" : "Aerodrome → Uniswap"}</b>
+              {item.status === "failed" ? (
+                <span className="quote-error">Read failed: {item.reason}</span>
+              ) : (
+                <span>
+                  {item.result.evaluation.eligible ? "Eligible estimate" : "Not eligible"} ·
+                  \${formatUnits(item.result.evaluation.profitability.netProfitUsdE8, 8)} net USD ·
+                  {formatUnits(item.candidate.finalAmountOut, 18)} WETH out
+                </span>
+              )}
+            </div>
+          ))}
+          <p className="quote-disclaimer">Eligible estimates rank first, then by estimated net USD. Failed route reads are isolated and shown last. This remains an off-chain estimate.</p>
+        </div>
+      )}
       {result && (
         <div className="quote-result" aria-live="polite">
           <div className="quote-output">
@@ -214,7 +316,7 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
         </div>
       )}
       <p className="quote-disclaimer">
-        Estimate only—not transaction simulation, execution authorization, or a profit guarantee. Gas units and fee ceiling are user-supplied assumptions;
+        Estimate only—not transaction simulation, execution authorization, or a profit guarantee. The gas-unit input is a shared conservative ceiling for each route;
         verify feed identity and heartbeat against official Chainlink documentation. This screen does not sign or broadcast.
       </p>
     </div>
