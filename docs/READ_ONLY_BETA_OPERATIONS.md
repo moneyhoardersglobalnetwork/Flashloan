@@ -58,6 +58,7 @@ On the exact production build:
 - Confirm scan snapshots are rejected when chain/block provenance, quote continuity, route identity, result counts, or raw-return metadata are inconsistent.
 - Confirm snapshots become stale after the 30-second window, route evaluation is disabled, and the stale-state Rescan now action starts a new read-only scan.
 - Confirm batch evaluation shows each route's identity, Aave premium, repayment, L2 gas estimate, net estimate, and ineligibility reasons.
+- Confirm intermediate-token amounts use verified symbol/decimal metadata from the scan block, and metadata failures visibly fall back to raw base units.
 - Confirm every view retains the read-only / estimate-only caveat and the Base L1 fee exclusion.
 
 Do not use a successful smoke review to infer that an execution path is safe. There is no public execution path in this release scope.
