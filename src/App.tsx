@@ -111,9 +111,9 @@ function App() {
           <div className="panel network-panel">
             <div className="panel-head"><div><h2>Network status</h2><p>Networks in the demo configuration</p></div><button className="more-btn"><MoreHorizontal size={18}/></button></div>
             <div className="network-list">
-              {chains.map((c,i)=><div className="network-row" key={c}><div className={`chain-icon chain-${i}`}>{["B","Ξ","A","P"][i]}</div><div className="network-name"><b>{c}</b><small>{["8453","1","42161","137"][i]}</small></div><div className="network-state"><span className="status-dot"/><b>Listed</b></div></div>)}
+              {chains.map((c,i)=><div className="network-row" key={c}><div className={`chain-icon chain-${i}`}>{["B","Ξ","A","P"][i]}</div><div className="network-name"><b>{c}</b><small>{["8453","1","42161","137"][i]}</small></div><div className="network-state"><span className="status-dot"/><b>{i === 0 ? "Read-only" : "Research only"}</b></div></div>)}
             </div>
-            <div className="network-footer"><span><i/> 4 networks configured</span><button onClick={() => setNotice("Network configuration is read-only in this dashboard preview.")}>Manage <ArrowUpRight size={13}/></button></div>
+            <div className="network-footer"><span><i/> 1 read-only network · 3 research targets</span><button onClick={() => setNotice("Network configuration is read-only in this dashboard preview.")}>Manage <ArrowUpRight size={13}/></button></div>
           </div>
         </section>
 
