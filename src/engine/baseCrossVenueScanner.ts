@@ -9,7 +9,18 @@ import {
 } from "./baseUniswapQuote";
 
 export type ScannableBaseQuote = BaseUniswapQuote | BaseAerodromeQuote;
-export type BaseVenue = "uniswap-v3" | "aerodrome-v2";
+export type BaseVenue = "uniswap-v3" | "aerodrome-v2";\n\nexport function summarizeBaseScanError(cause: unknown): string {
+  const raw = cause instanceof Error ? cause.message : "Quote attempt failed";
+  const sanitized = raw
+    .replace(/https?:\\/\\/[^\\s"'<>]+/gi, "[RPC endpoint]")
+    .replace(/((?:api[_-]?key|apikey|token|secret|project[_-]?id)=)[^&\\s]+/gi, "$1[redacted]")
+    .replace(/Bearer\\s+[A-Za-z0-9._~-]+/gi, "Bearer [redacted]")
+    .replace(/\\s+/g, " ")
+    .trim();
+  if (!sanitized) return "Quote attempt failed";
+  return sanitized.length > 240 ? `${sanitized.slice(0, 237)}...` : sanitized;
+}
+
 
 export interface BaseCrossVenueScanRequest {
   rpcUrl: string;
