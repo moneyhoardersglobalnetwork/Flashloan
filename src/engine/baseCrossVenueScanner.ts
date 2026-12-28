@@ -46,6 +46,7 @@ export interface BaseCrossVenueScanResult {
   chainId: 8453;
   blockNumber: number;
   blockHash: string;
+  blockTimestamp: number;
   candidates: BaseCrossVenueCandidate[];
   failures: BaseCrossVenueScanFailure[];
   attemptedRoutes: number;
@@ -123,6 +124,7 @@ export async function scanBaseCrossVenueRoutes(
   const anchorProvider = new JsonRpcProvider(request.rpcUrl);
   let blockNumber: number;
   let blockHash: string;
+  let blockTimestamp: number;
   try {
     const network = await anchorProvider.getNetwork();
     if (network.chainId !== 8453n) {
@@ -132,6 +134,7 @@ export async function scanBaseCrossVenueRoutes(
     const block = await anchorProvider.getBlock(blockNumber);
     if (!block?.hash) throw new Error("Unable to resolve the scan block hash");
     blockHash = block.hash;
+    blockTimestamp = block.timestamp;
   } finally {
     await anchorProvider.destroy();
   }
@@ -240,6 +243,7 @@ export async function scanBaseCrossVenueRoutes(
     chainId: 8453,
     blockNumber,
     blockHash,
+    blockTimestamp,
     candidates: rankBaseCrossVenueCandidates(candidates),
     failures,
     attemptedRoutes: tasks.length,
