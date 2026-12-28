@@ -101,10 +101,16 @@ export default function BaseCrossVenuePanel() {
             <span>Scan age <b>{scanAgeSeconds === null ? "unknown" : scanAgeSeconds + "s"}</b> {scanIsStale ? "· STALE — rescan" : scanIsUsable ? "· fresh snapshot" : "· INVALID SNAPSHOT"}</span>
           </div>
           {snapshotQuality?.status === "invalid" && (
-            <p className="quote-error" role="alert">Snapshot rejected by data-quality checks: {snapshotQuality.reasons.join("; ")}</p>
+            <div className="snapshot-warning snapshot-invalid" role="alert">
+              <b>Snapshot rejected by data-quality checks</b>
+              <ul>{snapshotQuality.reasons.map((reason, index) => <li key={index}>{reason}</li>)}</ul>
+            </div>
           )}
           {scanIsStale && (
-            <p className="quote-error" role="status">This quote snapshot has aged out of the 30-second display window. Rescan before evaluating or comparing routes.</p>
+            <div className="snapshot-warning snapshot-stale" role="status">
+              <span>This quote snapshot is older than the 30-second display window. Rescan before evaluating or comparing routes.</span>
+              <button type="button" className="btn btn-quiet" onClick={scanRoutes} disabled={loading || !rpcUrl.trim()}>Rescan now</button>
+            </div>
           )}
           {snapshotQuality?.status === "invalid" ? null : result.candidates.length > 0 ? (
             <div className="cross-venue-candidates">
