@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { readBaseAaveFlashLoanPremium, type BaseAaveFlashLoanPremium } from "../engine/baseAavePremium";
 
 declare const __BASE_READ_RPC_URL__: string;
@@ -8,6 +8,15 @@ export default function BaseAavePremiumPanel() {
   const [snapshot, setSnapshot] = useState<BaseAaveFlashLoanPremium | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const snapshotAgeSeconds = snapshot ? Math.max(0, Math.floor(now / 1000 - snapshot.blockTimestamp)) : null;
+  const snapshotIsStale = snapshotAgeSeconds !== null && snapshotAgeSeconds > 30;
 
   async function readPremium() {
     setError("");
@@ -57,6 +66,7 @@ export default function BaseAavePremiumPanel() {
             <span>{snapshot.premiumBps.toString()} basis points · verify again before any estimate</span>
           </div>
           <div className="quote-metadata">
+            <span><b>Snapshot age</b> {snapshotAgeSeconds}s {snapshotIsStale ? "· STALE — reread" : "· recent snapshot"}</span>
             <span><b>Pool</b> {snapshot.poolAddress}</span>
             <span><b>Block</b> {snapshot.blockNumber}</span>
             <span><b>Block time</b> {new Date(snapshot.blockTimestamp * 1000).toLocaleString()}</span>
