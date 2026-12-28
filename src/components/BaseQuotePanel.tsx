@@ -123,6 +123,7 @@ export default function BaseQuotePanel() {
           </div>
           <div className="quote-metadata">
             <span><b>Block</b> {quote.blockNumber}</span>
+            <span><b>Block time</b> {new Date(quote.blockTimestamp * 1000).toLocaleString()}</span>
             <span><b>Pool fee</b> {(quote.fee / 10_000).toFixed(2)}%</span>
             <span><b>Quoter gas estimate</b> {quote.gasEstimate.toString()}</span>
             <span><b>Block hash</b> {quote.blockHash.slice(0, 18)}…</span>
