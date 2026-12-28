@@ -18,7 +18,7 @@ export type BaseVenue = "uniswap-v3" | "aerodrome-v2";\n\nexport function summar
     .replace(/\s+/g, " ")
     .trim();
   if (!sanitized) return "Quote attempt failed";
-  return sanitized.length > 240 ? \`\${sanitized.slice(0, 237)}...\` : sanitized;
+  return sanitized.length > 240 ? sanitized.slice(0, 237) + "..." : sanitized;
 }
 
 
