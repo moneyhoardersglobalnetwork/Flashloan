@@ -3,6 +3,7 @@ import BaseCandidateEvaluationPanel from "./BaseCandidateEvaluationPanel";
 import { formatEther, parseEther } from "ethers";
 import {
   scanBaseCrossVenueRoutes,
+  summarizeBaseScanError,
   type BaseCrossVenueScanResult,
 } from "../engine/baseCrossVenueScanner";
 import { assessBaseCrossVenueSnapshotQuality } from "../engine/baseSnapshotQuality";
@@ -68,7 +69,7 @@ export default function BaseCrossVenuePanel() {
       setScannedBorrowedAmount(borrowedAmount);
       setSelectedCandidateId(scan.candidates[0]?.id ?? "");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to scan Base cross-venue routes");
+      setError(summarizeBaseScanError(cause));
     } finally {
       setLoading(false);
     }
