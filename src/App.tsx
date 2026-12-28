@@ -46,7 +46,7 @@ function App() {
         <a className="nav-item active"><Gauge size={17}/> Overview <span className="nav-dot"/></a>
         <a className="nav-item"><Activity size={17}/> Opportunities <span className="nav-count">4</span></a>
         <a className="nav-item"><ArrowLeftRight size={17}/> Strategies</a>
-        <a className="nav-item"><Clock3 size={17}/> Execution history</a>
+        <a className="nav-item"><Clock3 size={17}/> Sample activity</a>
       </nav>
       <div className="nav-label nav-spaced">CONFIGURATION</div>
       <nav>
@@ -126,9 +126,9 @@ function App() {
           <div className="panel activity-panel">
             <div className="panel-head"><div><h2>Illustrative sample events</h2><p>Static demo content · not live telemetry</p></div><button className="more-btn"><MoreHorizontal size={18}/></button></div>
             <div className="activity-list">
-              <ActivityItem icon={<ShieldCheck size={15}/>} tone="green" title="Simulation completed" detail="USDC / USDT · Ethereum fork" time="2 min ago"/>
-              <ActivityItem icon={<Radio size={15}/>} tone="blue" title="New opportunity detected" detail="WETH / USDC · Base" time="8 min ago"/>
-              <ActivityItem icon={<Pause size={15}/>} tone="amber" title="Route rejected by risk engine" detail="Slippage exceeded configured limit" time="14 min ago"/>
+              <ActivityItem icon={<ShieldCheck size={15}/>} tone="green" title="Example: fork simulation passed" detail="USDC / USDT · illustrative Ethereum fork fixture" time="Example entry"/>
+              <ActivityItem icon={<Radio size={15}/>} tone="blue" title="Example: route quote reviewed" detail="WETH / USDC · illustrative Base fixture" time="Example entry"/>
+              <ActivityItem icon={<Pause size={15}/>} tone="amber" title="Example: route failed a risk check" detail="Illustrative fixture · slippage threshold exceeded" time="Example entry"/>
             </div>
           </div>
         </section>
