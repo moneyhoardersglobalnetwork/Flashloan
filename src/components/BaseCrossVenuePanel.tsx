@@ -24,7 +24,7 @@ export default function BaseCrossVenuePanel() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const scanAgeSeconds = result ? Math.max(0, Math.floor(now / 1000 - (result.candidates[0]?.firstLeg.blockTimestamp ?? 0))) : null;
+  const scanAgeSeconds = result ? Math.max(0, Math.floor(now / 1000 - result.blockTimestamp)) : null;
   const scanIsStale = scanAgeSeconds !== null && scanAgeSeconds > 30;
 
   async function scanRoutes() {
