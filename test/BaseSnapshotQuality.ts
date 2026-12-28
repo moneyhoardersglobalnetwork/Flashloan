@@ -100,6 +100,30 @@ describe("Base cross-venue snapshot quality", function () {
     expect(result.reasons.some(reason => reason.includes("venue labels"))).to.equal(true);
   });
 
+  it("tolerates a small clock skew without producing a negative age", function () {
+    const result = assessBaseCrossVenueSnapshotQuality(makeScan(), 97);
+    expect(result.status).to.equal("fresh");
+    expect(result.ageSeconds).to.equal(0);
+  });
+
+  it("rejects a non-Base chain identifier and malformed block hash", function () {
+    const scan = makeScan();
+    scan.chainId = 1 as 8453;
+    scan.blockHash = "0x1234";
+    const result = assessBaseCrossVenueSnapshotQuality(scan, 120);
+    expect(result.status).to.equal("invalid");
+    expect(result.reasons.some(reason => reason.includes("Base chain ID"))).to.equal(true);
+    expect(result.reasons.some(reason => reason.includes("block hash is malformed"))).to.equal(true);
+  });
+
+  it("rejects a mismatched declared second venue", function () {
+    const scan = makeScan();
+    scan.candidates[0].secondVenue = "uniswap-v3";
+    const result = assessBaseCrossVenueSnapshotQuality(scan, 120);
+    expect(result.status).to.equal("invalid");
+    expect(result.reasons.some(reason => reason.includes("venue labels"))).to.equal(true);
+  });
+
   it("rejects implausibly future-dated snapshots", function () {
     const scan = makeScan();
     scan.blockTimestamp = 200;
