@@ -92,3 +92,11 @@ On January 1, release only the scope whose gates are complete. If Track A is not
 - [ ] Scanner route failures remain isolated and are displayed as unavailable attempts, not zero-cost or zero-risk results.
 - [ ] Displayed scanner errors redact RPC endpoint URLs and common credential values, and long messages are bounded.
 - [ ] RPC provider cleanup failures do not mask scan results or the original read error.
+
+
+### Categorized scanner diagnostics gate
+
+- [ ] The scan summary shows quoted, unavailable, attempted, and accounted-for route totals; quoted plus unavailable must equal attempted.
+- [ ] Unavailable attempts are grouped into provider, venue, snapshot, and other categories, with a per-route category and sanitized reason.
+- [ ] Category labels are documented as best-effort text heuristics, not authoritative root-cause analysis or proof of pool liquidity.
+- [ ] Automated tests cover provider, venue, snapshot, unknown, and aggregate category counts.
