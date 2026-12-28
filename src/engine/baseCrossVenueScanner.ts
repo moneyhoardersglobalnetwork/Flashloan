@@ -9,7 +9,9 @@ import {
 } from "./baseUniswapQuote";
 
 export type ScannableBaseQuote = BaseUniswapQuote | BaseAerodromeQuote;
-export type BaseVenue = "uniswap-v3" | "aerodrome-v2";\n\nexport function summarizeBaseScanError(cause: unknown): string {
+export type BaseVenue = "uniswap-v3" | "aerodrome-v2";
+
+export function summarizeBaseScanError(cause: unknown): string {
   const raw = cause instanceof Error ? cause.message : "Quote attempt failed";
   const sanitized = raw
     .replace(/https?:\/\/[^\s"'<>]+/gi, "[RPC endpoint]")
