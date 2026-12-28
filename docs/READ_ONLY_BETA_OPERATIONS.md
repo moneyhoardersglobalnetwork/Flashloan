@@ -55,6 +55,8 @@ On the exact production build:
 - Confirm a valid Base read endpoint can read the network and current block.
 - Confirm invalid RPC, wrong chain ID, missing feeds, invalid feed addresses, stale feeds, stale quotes, unavailable pools, and RPC failures produce visible fail-closed errors.
 - Confirm route switching does not leave evaluation controls stuck in a loading state.
+- Confirm scan snapshots are rejected when chain/block provenance, quote continuity, route identity, result counts, or raw-return metadata are inconsistent.
+- Confirm snapshots become stale after the 30-second window, route evaluation is disabled, and the stale-state Rescan now action starts a new read-only scan.
 - Confirm batch evaluation shows each route's identity, Aave premium, repayment, L2 gas estimate, net estimate, and ineligibility reasons.
 - Confirm every view retains the read-only / estimate-only caveat and the Base L1 fee exclusion.
 
