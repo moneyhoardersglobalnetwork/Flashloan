@@ -78,6 +78,7 @@ describe("Base cross-venue scanner validation and ranking", function () {
     expect(summary).to.include("[RPC endpoint]");
     expect(summary).not.to.include("super-secret-token");
     expect(summary).not.to.include("private");
+    expect(summarizeBaseScanError(new Error("api-key=standalone-secret Bearer abc.def.ghi"))).to.equal("api-key=[redacted] Bearer [redacted]");
     expect(summarizeBaseScanError(new Error("x".repeat(400)))).to.have.length(240);
     expect(summarizeBaseScanError("")).to.equal("Quote attempt failed");
   });
