@@ -77,3 +77,11 @@ Repeat these commands from a clean clone before release, with `BASE_FORK_RPC_URL
 ## January 1 decision
 
 On January 1, release only the scope whose gates are complete. If Track A is not fully validated, defer public release. Do not downgrade Track C requirements to meet the date.
+
+
+### Route comparison presentation gate
+
+- [ ] Every candidate displays both quoted legs with venue identity and input/output amounts.
+- [ ] Uniswap fee tier and Quoter gas estimate are labeled as quote metadata, not actual execution gas.
+- [ ] Aerodrome stable/volatile pool type and resolved pool address are visible.
+- [ ] Missing token metadata falls back to raw units without hiding the route or fabricating a symbol.
