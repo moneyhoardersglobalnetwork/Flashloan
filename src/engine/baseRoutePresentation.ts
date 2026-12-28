@@ -9,7 +9,7 @@ export interface BaseRouteLegPresentation {
 
 export function describeBaseRouteLeg(leg: ScannableBaseQuote): BaseRouteLegPresentation {
   if ("fee" in leg) {
-    const feePercent = (leg.fee / 10_000).toFixed(2).replace(/0+$/, "").replace(/\\.$/, "");
+    const feePercent = (leg.fee / 10_000).toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
     return {
       venue: "Uniswap V3",
       pool: `${feePercent}% fee tier`,
