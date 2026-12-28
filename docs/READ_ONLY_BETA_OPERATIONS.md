@@ -40,7 +40,7 @@ Before relying on a displayed estimate:
 3. Use a recent scan and confirm the quote block/hash and scan-age indicator.
 4. Review Aave premium, repayment amount, minimum final output, minimum net USD threshold, gas-unit ceiling, and max-fee assumptions.
 5. Review each route leg independently: venue, input/output token amounts, Uniswap fee tier or Aerodrome stable/volatile pool type, Aerodrome pool address, and the clearly labeled Uniswap Quoter gas estimate.
-6. Treat failed route reads as unavailable data, not zero-cost routes.
+6. Treat failed route reads as unavailable data, not zero-cost routes. Failure summaries are length-bounded and redact RPC endpoint URLs and common credential parameters before display; still use a browser-visible RPC endpoint with provider-side restrictions.
 
 The current gas model is only `gas units × max fee per gas`. It excludes Base L1 data fees, route-specific execution costs, slippage beyond the quote, liquidity changes, MEV, reorg effects, and transaction-level simulation. The displayed net USD is therefore a conservative-input research estimate, not a complete transaction cost or executable profit forecast.
 
