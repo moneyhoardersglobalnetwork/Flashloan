@@ -7,6 +7,7 @@ import {
 } from "../engine/baseCrossVenueScanner";
 import { assessBaseCrossVenueSnapshotQuality } from "../engine/baseSnapshotQuality";
 import { formatBaseTokenAmount, readBaseTokenMetadata, type BaseTokenMetadata } from "../engine/baseTokenMetadata";
+import { describeBaseRouteLeg, formatBaseRouteTokenAmount } from "../engine/baseRoutePresentation";
 
 declare const __BASE_READ_RPC_URL__: string;
 
@@ -137,7 +138,21 @@ export default function BaseCrossVenuePanel() {
                     <strong>{formatEther(candidate.finalAmountOut)} WETH</strong>
                     <span>{candidate.grossReturnDelta >= 0n ? "+" : ""}{formatEther(candidate.grossReturnDelta)} WETH raw return delta</span>
                   </div>
-                  <small>First leg output: {metadataByAddress[candidate.intermediateToken.toLowerCase()] ? formatBaseTokenAmount(candidate.firstLeg.amountOut, metadataByAddress[candidate.intermediateToken.toLowerCase()]) : `${candidate.firstLeg.amountOut.toString()} raw base units (metadata unavailable)`}</small>
+                  <div className="cross-venue-leg-breakdown" aria-label="Quoted route legs">
+                    {[candidate.firstLeg, candidate.secondLeg].map((leg, legIndex) => {
+                      const presentation = describeBaseRouteLeg(leg);
+                      return (
+                        <div className="cross-venue-leg" key={`${candidate.id}-leg-${legIndex + 1}`}>
+                          <div className="cross-venue-leg-head">
+                            <b>Leg {legIndex + 1} · {presentation.venue}</b>
+                            <span>{presentation.pool}</span>
+                          </div>
+                          <small>{formatBaseRouteTokenAmount(leg.amountIn, leg.tokenIn, metadataByAddress)} <span aria-hidden="true">→</span> {formatBaseRouteTokenAmount(leg.amountOut, leg.tokenOut, metadataByAddress)}</small>
+                          <small className="cross-venue-leg-detail">{presentation.detail}</small>
+                        </div>
+                      );
+                    })}
+                  </div>
                   <button type="button" className="cross-venue-select" aria-pressed={selectedCandidateId === candidate.id} disabled={!scanIsUsable} onClick={() => setSelectedCandidateId(candidate.id)}>{!scanIsUsable ? "Rescan to enable evaluation" : selectedCandidateId === candidate.id ? "Selected for evaluation" : "Evaluate this route"}</button>
                 </div>
               ))}
