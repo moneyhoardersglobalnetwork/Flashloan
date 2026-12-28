@@ -1,0 +1,171 @@
+import { useState } from "react";
+import { formatUnits, parseEther, parseUnits, JsonRpcProvider } from "ethers";
+import {
+  evaluateBaseCrossVenueCandidateWithProtocolData,
+  type BaseProtocolDataEvaluation,
+} from "../engine/baseCrossVenueMarketData";
+import type { BaseCrossVenueCandidate } from "../engine/baseCrossVenueScanner";
+
+interface Props {
+  candidate: BaseCrossVenueCandidate;
+  borrowedAmount: bigint;
+  rpcUrl: string;
+}
+
+function requiredPositiveInteger(value: string, label: string): number {
+  if (!/^\\d+$/.test(value.trim())) throw new Error(`${label} must be a whole number`);
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed <= 0) throw new Error(`${label} must be a positive safe integer`);
+  return parsed;
+}
+
+export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount, rpcUrl }: Props) {
+  const [nativeFeed, setNativeFeed] = useState("");
+  const [profitFeed, setProfitFeed] = useState("");
+  const [nativeHeartbeat, setNativeHeartbeat] = useState("");
+  const [profitHeartbeat, setProfitHeartbeat] = useState("");
+  const [gasUnits, setGasUnits] = useState("");
+  const [maxFeeGwei, setMaxFeeGwei] = useState("");
+  const [minimumOutput, setMinimumOutput] = useState("");
+  const [minimumNetUsd, setMinimumNetUsd] = useState("0");
+  const [maxQuoteAge, setMaxQuoteAge] = useState("3");
+  const [result, setResult] = useState<BaseProtocolDataEvaluation | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function evaluate() {
+    setError("");
+    setResult(null);
+    setLoading(true);
+    let provider: JsonRpcProvider | undefined;
+    try {
+      if (!rpcUrl.trim()) throw new Error("A read-only Base RPC URL is required");
+      const nativeMaxAge = requiredPositiveInteger(nativeHeartbeat, "Native feed heartbeat");
+      const profitMaxAge = requiredPositiveInteger(profitHeartbeat, "Profit-token feed heartbeat");
+      const gasLimit = BigInt(requiredPositiveInteger(gasUnits, "Conservative gas units"));
+      const feeCeiling = parseUnits(maxFeeGwei.trim(), 9);
+      const minOutput = parseEther(minimumOutput.trim());
+      const minNetUsdE8 = parseUnits(minimumNetUsd.trim(), 8);
+      const quoteAgeBlocks = Number(maxQuoteAge);
+      if (!Number.isSafeInteger(quoteAgeBlocks) || quoteAgeBlocks < 0) {
+        throw new Error("Maximum quote age must be a non-negative whole number of blocks");
+      }
+      if (feeCeiling <= 0n) throw new Error("Maximum fee must be greater than zero");
+      if (minOutput <= 0n) throw new Error("Minimum final output must be greater than zero");
+      if (minNetUsdE8 < 0n) throw new Error("Minimum net USD threshold cannot be negative");
+
+      provider = new JsonRpcProvider(rpcUrl);
+      const network = await provider.getNetwork();
+      if (network.chainId !== 8453n) throw new Error(`Expected Base chain ID 8453, received ${network.chainId}`);
+      const currentBlockNumber = await provider.getBlockNumber();
+      const evaluated = await evaluateBaseCrossVenueCandidateWithProtocolData({
+        rpcUrl,
+        candidate,
+        borrowedToken: "0x4200000000000000000000000000000000000006",
+        borrowedAmount,
+        currentBlockNumber,
+        maxQuoteAgeBlocks: quoteAgeBlocks,
+        minimumOutput: minOutput,
+        gasUnits: gasLimit,
+        maxFeePerGasWei: feeCeiling,
+        profitTokenDecimals: 18,
+        minimumNetProfitUsdE8: minNetUsdE8,
+        nativeUsdFeedAddress: nativeFeed.trim(),
+        profitTokenUsdFeedAddress: profitFeed.trim(),
+        nativeUsdMaxAgeSeconds: nativeMaxAge,
+        profitTokenUsdMaxAgeSeconds: profitMaxAge,
+      });
+      setResult(evaluated);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to evaluate this Base route");
+    } finally {
+      if (provider) await provider.destroy();
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="candidate-evaluation">
+      <div className="panel-head">
+        <div>
+          <h3>Conservative net-profit estimate</h3>
+          <p>Top raw-return candidate · Aave premium + Chainlink + gas ceiling</p>
+        </div>
+        <span className="quote-readonly-tag">READ ONLY</span>
+      </div>
+      <div className="quote-fields">
+        <label className="quote-field quote-field-wide">
+          <span>Verified Base Chainlink ETH/USD feed address (gas)</span>
+          <input value={nativeFeed} onChange={event => setNativeFeed(event.target.value)} placeholder="Enter verified official feed address" spellCheck={false}/>
+        </label>
+        <label className="quote-field quote-field-wide">
+          <span>Verified Base Chainlink WETH/USD feed address (proceeds)</span>
+          <input value={profitFeed} onChange={event => setProfitFeed(event.target.value)} placeholder="Enter verified official feed address" spellCheck={false}/>
+        </label>
+        <label className="quote-field">
+          <span>ETH/USD heartbeat (seconds)</span>
+          <input value={nativeHeartbeat} onChange={event => setNativeHeartbeat(event.target.value)} inputMode="numeric" placeholder="Required"/>
+        </label>
+        <label className="quote-field">
+          <span>WETH/USD heartbeat (seconds)</span>
+          <input value={profitHeartbeat} onChange={event => setProfitHeartbeat(event.target.value)} inputMode="numeric" placeholder="Required"/>
+        </label>
+        <label className="quote-field">
+          <span>Conservative transaction gas units</span>
+          <input value={gasUnits} onChange={event => setGasUnits(event.target.value)} inputMode="numeric" placeholder="Required"/>
+        </label>
+        <label className="quote-field">
+          <span>Maximum fee (gwei)</span>
+          <input value={maxFeeGwei} onChange={event => setMaxFeeGwei(event.target.value)} inputMode="decimal" placeholder="Required"/>
+        </label>
+        <label className="quote-field">
+          <span>Minimum final return (WETH)</span>
+          <input value={minimumOutput} onChange={event => setMinimumOutput(event.target.value)} inputMode="decimal" placeholder="Required"/>
+        </label>
+        <label className="quote-field">
+          <span>Minimum estimated net profit (USD)</span>
+          <input value={minimumNetUsd} onChange={event => setMinimumNetUsd(event.target.value)} inputMode="decimal"/>
+        </label>
+        <label className="quote-field">
+          <span>Maximum quote age (blocks)</span>
+          <input value={maxQuoteAge} onChange={event => setMaxQuoteAge(event.target.value)} inputMode="numeric"/>
+        </label>
+      </div>
+      <div className="quote-actions">
+        <button className="btn btn-primary" onClick={evaluate} disabled={loading || !rpcUrl.trim()}>
+          {loading ? "Evaluating pinned snapshots…" : "Evaluate route costs and net return"}
+        </button>
+        <span>All prices and Aave premium are read at the candidate's exact block.</span>
+      </div>
+      {error && <p className="quote-error" role="alert">{error}</p>}
+      {result && (
+        <div className="quote-result" aria-live="polite">
+          <div className="quote-output">
+            <small>ESTIMATED NET PROFIT (USD)</small>
+            <strong>{formatUnits(result.evaluation.profitability.netProfitUsdE8, 8)}</strong>
+            <span>{result.evaluation.eligible ? "Clears configured estimate gates" : "Does not clear all configured estimate gates"}</span>
+          </div>
+          <div className="quote-metadata">
+            <span><b>Aave premium</b> {result.aave.premiumBps.toString()} bps ({(Number(result.aave.premiumBps) / 100).toFixed(4)}%)</span>
+            <span><b>Premium amount</b> {formatUnits(result.premiumAmount, 18)} WETH</span>
+            <span><b>Full repayment</b> {formatUnits(result.repaymentAmount, 18)} WETH</span>
+            <span><b>Gross profit</b> {formatUnits(result.evaluation.profitability.grossProfitToken, 18)} WETH</span>
+            <span><b>Estimated gas cost</b> ${formatUnits(result.evaluation.profitability.estimatedGasCostUsdE8, 8)}</span>
+            <span><b>Quote block</b> {candidate.blockNumber} · {candidate.blockHash.slice(0, 18)}…</span>
+            <span><b>Current block</b> checked immediately before evaluation</span>
+          </div>
+          {result.evaluation.reasons.length > 0 && (
+            <div className="quote-disclaimer">
+              <b>Gate results</b>
+              {result.evaluation.reasons.map(reason => <p key={reason}>• {reason}</p>)}
+            </div>
+          )}
+        </div>
+      )}
+      <p className="quote-disclaimer">
+        Estimate only—not transaction simulation, execution authorization, or a profit guarantee. Gas units and fee ceiling are user-supplied assumptions;
+        verify feed identity and heartbeat against official Chainlink documentation. This screen does not sign or broadcast.
+      </p>
+    </div>
+  );
+}
