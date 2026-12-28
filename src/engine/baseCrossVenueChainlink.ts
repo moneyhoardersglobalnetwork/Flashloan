@@ -5,6 +5,11 @@ import {
   type ReadBaseChainlinkUsdPriceRequest,
 } from "./baseChainlinkPrice";
 import {
+  readBaseSequencerUptime,
+  validateBaseSequencerUptime,
+  type BaseSequencerUptimeReader,
+} from "./baseSequencerUptime";
+import {
   evaluateBaseCrossVenueCandidate,
   type BaseCrossVenueCandidateEvaluation,
   type EvaluateBaseCrossVenueCandidateInput,
@@ -53,8 +58,9 @@ function assertPriceSnapshot(
  * Applies Chainlink-derived USD prices to a scanner candidate. Both feeds are
  * read at the candidate's exact quote block. Native gas-token valuation rounds
  * up (cost-conservative); profit-token valuation rounds down (proceeds-conservative).
- * Feed identity and heartbeat configuration remain caller-owned and must be
- * verified against official Chainlink documentation.
+ * The official Base sequencer uptime feed is checked at that same block and
+ * must be up beyond the one-hour recovery grace period. Price-feed identity and
+ * heartbeat configuration remain caller-owned and must be verified officially.
  *
  * This is still an off-chain estimate. Aave premium and gas ceilings are
  * explicit inputs; this function does not sign, broadcast, or execute.
@@ -62,11 +68,12 @@ function assertPriceSnapshot(
 export async function evaluateBaseCrossVenueCandidateWithChainlink(
   input: EvaluateBaseCrossVenueWithChainlinkInput,
   priceReader: BaseUsdPriceReader = readBaseChainlinkUsdPrice,
+  sequencerReader: BaseSequencerUptimeReader = readBaseSequencerUptime,
 ): Promise<BaseCrossVenueCandidateEvaluation> {
   if (!input.rpcUrl.trim()) throw new Error("A read-only Base RPC URL is required");
   const blockNumber = input.candidate.blockNumber;
   const blockHash = input.candidate.blockHash;
-  const [nativePrice, profitTokenPrice] = await Promise.all([
+  const [nativePrice, profitTokenPrice, sequencer] = await Promise.all([
     priceReader({
       rpcUrl: input.rpcUrl,
       feedAddress: input.nativeUsdFeedAddress,
@@ -81,8 +88,19 @@ export async function evaluateBaseCrossVenueCandidateWithChainlink(
       blockNumber,
       roundingMode: "down",
     }),
+    sequencerReader({
+      rpcUrl: input.rpcUrl,
+      blockNumber,
+      expectedBlockHash: blockHash,
+    }),
   ]);
 
+  validateBaseSequencerUptime(
+    sequencer,
+    blockNumber,
+    blockHash,
+    input.candidate.firstLeg.blockTimestamp,
+  );
   assertPriceSnapshot(
     nativePrice, input.nativeUsdFeedAddress, "up", blockNumber, blockHash, "Native gas token",
   );
