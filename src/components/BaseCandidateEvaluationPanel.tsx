@@ -135,7 +135,9 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
           // Cleanup failure must not mask the evaluation result or strand the loading state.
         }
       }
-      if (version === evaluationVersion.current) setLoading(false);
+      // Route selection invalidates the displayed single-route result, but the
+      // in-flight request still owns the shared loading flag until it settles.
+      setLoading(false);
     }
   }
 
@@ -203,7 +205,9 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
       if (provider) {
         try { await provider.destroy(); } catch { /* Do not mask evaluation results during cleanup. */ }
       }
-      if (version === batchVersion.current) setLoading(false);
+      // Batch evaluation is the only operation that can start while this
+      // component is mounted; always release the shared loading state on settle.
+      setLoading(false);
     }
   }
 
@@ -280,11 +284,24 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
               {item.status === "failed" ? (
                 <span className="quote-error">Read failed: {item.reason}</span>
               ) : (
-                <span>
-                  {item.result.evaluation.eligible ? "Eligible estimate" : "Not eligible"} ·
-                  ${formatUnits(item.result.evaluation.profitability.netProfitUsdE8, 8)} net USD ·
-                  {formatUnits(item.candidate.finalAmountOut, 18)} WETH out
-                </span>
+                <>
+                  <span>
+                    {item.result.evaluation.eligible ? "Eligible estimate" : "Not eligible"} ·
+                    ${formatUnits(item.result.evaluation.profitability.netProfitUsdE8, 8)} net USD ·
+                    {formatUnits(item.candidate.finalAmountOut, 18)} WETH out
+                  </span>
+                  <small className="batch-ranking-detail">
+                    Aave premium: {item.result.aave.premiumBps.toString()} bps
+                    ({formatUnits(item.result.premiumAmount, 18)} WETH) ·
+                    Repayment: {formatUnits(item.result.repaymentAmount, 18)} WETH ·
+                    Estimated gas: ${formatUnits(item.result.evaluation.profitability.estimatedGasCostUsdE8, 8)}
+                  </small>
+                  {item.result.evaluation.reasons.length > 0 && (
+                    <small className="batch-ranking-reasons">
+                      Checks: {item.result.evaluation.reasons.join("; ")}
+                    </small>
+                  )}
+                </>
               )}
             </div>
           ))}
