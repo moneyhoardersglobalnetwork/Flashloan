@@ -17,6 +17,7 @@ export default function BaseCrossVenuePanel() {
   const [tokens, setTokens] = useState(DEFAULT_INTERMEDIATE);
   const [result, setResult] = useState<BaseCrossVenueScanResult | null>(null);
   const [scannedBorrowedAmount, setScannedBorrowedAmount] = useState<bigint | null>(null);
+  const [selectedCandidateId, setSelectedCandidateId] = useState<string>("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [now, setNow] = useState(Date.now());
@@ -47,6 +48,7 @@ export default function BaseCrossVenuePanel() {
       });
       setResult(scan);
       setScannedBorrowedAmount(borrowedAmount);
+      setSelectedCandidateId(scan.candidates[0]?.id ?? "");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to scan Base cross-venue routes");
     } finally {
@@ -66,7 +68,7 @@ export default function BaseCrossVenuePanel() {
       <div className="quote-fields">
         <label className="quote-field">
           <span>Borrowed WETH amount</span>
-          <input value={amount} disabled={loading} onChange={event => { setAmount(event.target.value); setResult(null); setScannedBorrowedAmount(null); setError(""); }} inputMode="decimal" />
+          <input value={amount} disabled={loading} onChange={event => { setAmount(event.target.value); setResult(null); setScannedBorrowedAmount(null); setSelectedCandidateId(""); setError(""); }} inputMode="decimal" />
         </label>
         <label className="quote-field">
           <span>Intermediate token addresses (comma-separated, max 4)</span>
@@ -96,7 +98,7 @@ export default function BaseCrossVenuePanel() {
           {result.candidates.length > 0 ? (
             <div className="cross-venue-candidates">
               {result.candidates.map((candidate, index) => (
-                <div className="cross-venue-candidate" key={candidate.id}>
+                <div className={`cross-venue-candidate${selectedCandidateId === candidate.id ? " selected" : ""}`} key={candidate.id}>
                   <div className="cross-venue-candidate-title">
                     <b>#{index + 1} {candidate.firstVenue === "uniswap-v3" ? "Uniswap → Aerodrome" : "Aerodrome → Uniswap"}</b>
                     <span>{candidate.id.includes("stable") ? "Aerodrome stable" : "Aerodrome volatile"}</span>
@@ -107,6 +109,7 @@ export default function BaseCrossVenuePanel() {
                     <span>{candidate.grossReturnDelta >= 0n ? "+" : ""}{formatEther(candidate.grossReturnDelta)} WETH raw return delta</span>
                   </div>
                   <small>First leg output: {candidate.firstLeg.amountOut.toString()} intermediate-token base units</small>
+                  <button type="button" className="cross-venue-select" aria-pressed={selectedCandidateId === candidate.id} onClick={() => setSelectedCandidateId(candidate.id)}>{selectedCandidateId === candidate.id ? "Selected for evaluation" : "Evaluate this route"}</button>
                 </div>
               ))}
             </div>
@@ -122,16 +125,16 @@ export default function BaseCrossVenuePanel() {
           <small className="cross-venue-block">Pinned block {result.blockNumber} · {result.blockHash}</small>
         </div>
       )}
-      {result && result.candidates.length > 0 && scannedBorrowedAmount !== null && (
+      {result && result.candidates.length > 0 && scannedBorrowedAmount !== null && selectedCandidateId && (
         <BaseCandidateEvaluationPanel
-          key={`${result.blockHash}:${result.candidates[0].id}:${scannedBorrowedAmount.toString()}`}
-          candidate={result.candidates[0]}
+          key={`${result.blockHash}:${selectedCandidateId}:${scannedBorrowedAmount.toString()}`}
+          candidate={result.candidates.find(candidate => candidate.id === selectedCandidateId) ?? result.candidates[0]}
           borrowedAmount={scannedBorrowedAmount}
           rpcUrl={rpcUrl}
         />
       )}
       <p className="quote-disclaimer">
-        Candidates are ranked by raw WETH return delta only—not net profit. Results exclude Aave's flash-loan premium, gas, route-specific execution impact,
+        Candidates are initially ordered by raw WETH return delta only—not net profit. Select each route to run its own Aave premium, Chainlink price, and gas-ceiling estimate. Results still exclude route-specific execution impact,
         and atomic transaction simulation. Intermediate-token outputs are shown in raw base units because token decimals are not assumed.
         No wallet is connected and no transaction is signed or broadcast.
       </p>
