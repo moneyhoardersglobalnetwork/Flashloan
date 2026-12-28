@@ -39,7 +39,7 @@ Before relying on a displayed estimate:
 2. Verify each feed's heartbeat and set the corresponding dashboard maximum age conservatively.
 3. Use a recent scan and confirm the quote block/hash and scan-age indicator.
 4. Review Aave premium, repayment amount, minimum final output, minimum net USD threshold, gas-unit ceiling, and max-fee assumptions.
-5. Review route identity: intermediate token, Uniswap fee tier, and Aerodrome stable/volatile pool type.
+5. Review each route leg independently: venue, input/output token amounts, Uniswap fee tier or Aerodrome stable/volatile pool type, Aerodrome pool address, and the clearly labeled Uniswap Quoter gas estimate.
 6. Treat failed route reads as unavailable data, not zero-cost routes.
 
 The current gas model is only `gas units × max fee per gas`. It excludes Base L1 data fees, route-specific execution costs, slippage beyond the quote, liquidity changes, MEV, reorg effects, and transaction-level simulation. The displayed net USD is therefore a conservative-input research estimate, not a complete transaction cost or executable profit forecast.
@@ -58,7 +58,8 @@ On the exact production build:
 - Confirm scan snapshots are rejected when chain/block provenance, quote continuity, route identity, result counts, or raw-return metadata are inconsistent.
 - Confirm snapshots become stale after the 30-second window, route evaluation is disabled, and the stale-state Rescan now action starts a new read-only scan.
 - Confirm batch evaluation shows each route's identity, Aave premium, repayment, L2 gas estimate, net estimate, and ineligibility reasons.
-- Confirm intermediate-token amounts use verified symbol/decimal metadata from the scan block, and metadata failures visibly fall back to raw base units.
+- Confirm both route legs show the correct input/output token amounts using verified symbol/decimal metadata from the scan block, and metadata failures visibly fall back to raw units.
+- Confirm Uniswap fee tiers, Aerodrome pool type/address, and Quoter gas estimates are labeled accurately; do not present a Quoter estimate as an execution gas measurement.
 - Confirm every view retains the read-only / estimate-only caveat and the Base L1 fee exclusion.
 
 Do not use a successful smoke review to infer that an execution path is safe. There is no public execution path in this release scope.
