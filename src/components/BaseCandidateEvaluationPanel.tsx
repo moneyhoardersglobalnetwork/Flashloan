@@ -47,6 +47,7 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const evaluationVersion = useRef(0);
+  const batchVersion = useRef(0);
 
   useEffect(() => {
     evaluationVersion.current += 1;
@@ -139,7 +140,7 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
   }
 
   async function evaluateAllCandidates() {
-    const version = evaluationVersion.current;
+    const version = batchVersion.current;
     setError("");
     setBatchResult(null);
     setLoading(true);
@@ -195,14 +196,14 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
           },
         })),
       };
-      if (version === evaluationVersion.current) setBatchResult(safeBatch);
+      if (version === batchVersion.current) setBatchResult(safeBatch);
     } catch (cause) {
-      if (version === evaluationVersion.current) setError(cause instanceof Error ? cause.message : "Unable to rank Base route candidates");
+      if (version === batchVersion.current) setError(cause instanceof Error ? cause.message : "Unable to rank Base route candidates");
     } finally {
       if (provider) {
         try { await provider.destroy(); } catch { /* Do not mask evaluation results during cleanup. */ }
       }
-      if (version === evaluationVersion.current) setLoading(false);
+      if (version === batchVersion.current) setLoading(false);
     }
   }
 
