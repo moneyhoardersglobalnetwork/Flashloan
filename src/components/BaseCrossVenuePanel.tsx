@@ -66,15 +66,15 @@ export default function BaseCrossVenuePanel() {
       <div className="quote-fields">
         <label className="quote-field">
           <span>Borrowed WETH amount</span>
-          <input value={amount} onChange={event => setAmount(event.target.value)} inputMode="decimal" />
+          <input value={amount} disabled={loading} onChange={event => { setAmount(event.target.value); setResult(null); setScannedBorrowedAmount(null); setError(""); }} inputMode="decimal" />
         </label>
         <label className="quote-field">
           <span>Intermediate token addresses (comma-separated, max 4)</span>
-          <input value={tokens} onChange={event => setTokens(event.target.value)} />
+          <input value={tokens} disabled={loading} onChange={event => { setTokens(event.target.value); setResult(null); setScannedBorrowedAmount(null); setError(""); }} />
         </label>
         <label className="quote-field quote-field-wide">
           <span>Base read-only RPC URL</span>
-          <input value={rpcUrl} onChange={event => setRpcUrl(event.target.value)} placeholder="Set VITE_BASE_READ_RPC_URL or paste a read-only endpoint" />
+          <input value={rpcUrl} disabled={loading} onChange={event => { setRpcUrl(event.target.value); setResult(null); setScannedBorrowedAmount(null); setError(""); }} placeholder="Set VITE_BASE_READ_RPC_URL or paste a read-only endpoint" />
         </label>
       </div>
       <div className="quote-actions">
