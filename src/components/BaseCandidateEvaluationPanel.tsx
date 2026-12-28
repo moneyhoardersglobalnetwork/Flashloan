@@ -132,7 +132,7 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
       <div className="panel-head">
         <div>
           <h3>Conservative net-profit estimate</h3>
-          <p>Top raw-return candidate · Aave premium + Chainlink + gas ceiling</p>
+          <p>Selected route · Aave premium + Chainlink + gas ceiling</p>
         </div>
         <span className="quote-readonly-tag">READ ONLY</span>
       </div>
