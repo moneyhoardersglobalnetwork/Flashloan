@@ -55,7 +55,7 @@ function App() {
         <div className="nav-item nav-disabled" aria-disabled="true" title="Settings are not available in the public beta"><Settings2 size={17}/> Settings</div>
       </nav>
       <div className="sidebar-bottom">
-        <div className="security-card"><div className="security-icon"><ShieldCheck size={16}/></div><b>Protected environment</b><p>Research only. Transaction execution is disabled.</p><div className="security-line"><span/></div><small>SECURITY STATUS <strong>ACTIVE</strong></small></div>
+        <div className="security-card"><div className="security-icon"><ShieldCheck size={16}/></div><b>Read-only boundary</b><p>Research only. Wallet signing and transaction submission are not part of this dashboard.</p><div className="security-line"><span/></div><small>EXECUTION PATH <strong>DISABLED</strong></small></div>
         <div className="profile"><div className="avatar">MH</div><div><b>MHGN Operator</b><small>Admin workspace</small></div><MoreHorizontal size={18}/></div>
       </div>
     </aside>
