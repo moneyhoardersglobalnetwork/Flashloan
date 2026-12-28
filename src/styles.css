@@ -23,3 +23,15 @@
 .snapshot-stale{align-items:center;border-color:#66512f;background:#241f16;color:#e2c28d}
 .snapshot-stale .btn{flex:none}
 @media(max-width:560px){.snapshot-warning{flex-direction:column;align-items:stretch}.snapshot-stale .btn{align-self:flex-start}}
+
+
+/* Leg-by-leg quote provenance for route comparison cards. */
+.cross-venue-leg-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:11px}
+.cross-venue-leg{min-width:0;padding:9px 10px;border:1px solid #29364c;border-radius:6px;background:#0b1422}
+.cross-venue-leg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:7px}
+.cross-venue-leg-head b{font-size:9px;color:#dce3f2}
+.cross-venue-leg-head span{font-size:8px;color:#a9afff;text-align:right}
+.cross-venue-leg>small{display:block;color:#aebbd0;font-size:9px;line-height:1.5;overflow-wrap:anywhere}
+.cross-venue-leg>small span{color:#858cff;padding:0 3px}
+.cross-venue-leg .cross-venue-leg-detail{margin-top:4px;color:#7888a3;font-size:8px}
+@media(max-width:700px){.cross-venue-leg-breakdown{grid-template-columns:1fr}}
