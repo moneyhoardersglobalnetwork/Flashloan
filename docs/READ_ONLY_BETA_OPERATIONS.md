@@ -4,9 +4,10 @@ This runbook applies only to the public Base research dashboard. It does not aut
 
 ## 1. Release candidate checks
 
-Run from a clean checkout of the reviewed release commit:
+Run from a clean checkout of the reviewed release commit. Record the exact source revision with `git rev-parse HEAD`:
 
-```bash
+```powershell
+git rev-parse HEAD
 npm ci
 npm run check:readonly
 npm run contracts:compile
@@ -16,7 +17,7 @@ npm run build
 
 The optional Base fork suites require a separately configured `BASE_FORK_RPC_URL`:
 
-```bash
+```powershell
 npm run test:fork:all
 ```
 
