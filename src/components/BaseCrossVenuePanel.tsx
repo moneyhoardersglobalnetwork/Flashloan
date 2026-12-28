@@ -9,6 +9,7 @@ import {
 import { assessBaseCrossVenueSnapshotQuality } from "../engine/baseSnapshotQuality";
 import { readBaseTokenMetadata, type BaseTokenMetadata } from "../engine/baseTokenMetadata";
 import { describeBaseRouteLeg, formatBaseRouteTokenAmount } from "../engine/baseRoutePresentation";
+import { classifyBaseScanFailure, countBaseScanFailures } from "../engine/baseScanDiagnostics";
 
 declare const __BASE_READ_RPC_URL__: string;
 
@@ -38,6 +39,7 @@ export default function BaseCrossVenuePanel() {
   const scanAgeSeconds = snapshotQuality?.ageSeconds ?? null;
   const scanIsStale = snapshotQuality?.status === "stale";
   const scanIsUsable = snapshotQuality?.status === "fresh";
+  const failureCounts = result ? countBaseScanFailures(result.failures) : null;
 
   async function scanRoutes() {
     setError("");
@@ -111,6 +113,7 @@ export default function BaseCrossVenuePanel() {
             <span><b>{result.candidates.length}</b> routes quoted</span>
             <span><b>{result.failures.length}</b> unavailable / failed</span>
             <span><b>{result.attemptedRoutes}</b> attempted</span>
+            <span><b>{result.candidates.length + result.failures.length}</b> accounted for</span>
             <span>Base block <b>{result.blockNumber}</b></span>
             <span>Scan age <b>{scanAgeSeconds === null ? "unknown" : scanAgeSeconds + "s"}</b> {scanIsStale ? "· STALE — rescan" : scanIsUsable ? "· fresh snapshot" : "· INVALID SNAPSHOT"}</span>
           </div>
@@ -161,9 +164,10 @@ export default function BaseCrossVenuePanel() {
           ) : <p className="quote-disclaimer">No complete routes were quoted. Check token addresses and pool availability.</p>}
           {result.failures.length > 0 && (
             <details className="cross-venue-failures">
-              <summary>{result.failures.length} route attempts unavailable or failed</summary>
+              <summary>{result.failures.length} route attempts unavailable or failed · {failureCounts?.rpc ?? 0} provider · {failureCounts?.venue ?? 0} venue · {failureCounts?.snapshot ?? 0} snapshot · {failureCounts?.other ?? 0} other</summary>
+              <p className="quote-disclaimer">Categories are best-effort hints based on provider error text, not definitive diagnoses. “Venue” means a quote or pool attempt was unavailable; it does not establish why liquidity or routing failed.</p>
               {result.failures.map(failure => (
-                <p key={failure.id}><b>{failure.id}</b>: {failure.reason}</p>
+                <p key={failure.id}><b>{failure.id}</b> <span className="cross-venue-failure-category">[{classifyBaseScanFailure(failure.reason)}]</span>: {failure.reason}</p>
               ))}
             </details>
           )}
