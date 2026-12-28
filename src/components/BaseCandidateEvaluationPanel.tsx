@@ -282,7 +282,7 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
               ) : (
                 <span>
                   {item.result.evaluation.eligible ? "Eligible estimate" : "Not eligible"} ·
-                  \${formatUnits(item.result.evaluation.profitability.netProfitUsdE8, 8)} net USD ·
+                  ${formatUnits(item.result.evaluation.profitability.netProfitUsdE8, 8)} net USD ·
                   {formatUnits(item.candidate.finalAmountOut, 18)} WETH out
                 </span>
               )}
