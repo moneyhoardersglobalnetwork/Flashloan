@@ -4,6 +4,7 @@ export const ETHEREUM_CHAIN_ID = 1n;
 export const ETHEREUM_RPC_FALLBACK = "https://ethereum-rpc.publicnode.com";
 export const ETHEREUM_ADDRESSES = {
   aavePoolAddressesProvider: "0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e",
+  uniswapV2Factory: "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f",
   uniswapV2Router: "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
   uniswapV3QuoterV2: "0x61fFE014bA17989E743c5F6cB21bF9697530B21e",
   pancakeV3QuoterV2: "0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997",
