@@ -4,7 +4,7 @@ Ethereum L1 flash-loan arbitrage terminal focused on **WETH (primary)** and **LI
 
 ## Product direction
 
-Ethereum Mainnet is the sole market-data and route-discovery network. Base development is finished for this application. The terminal compares WETH/USDC and LINK/USDC routes across Uniswap V2, Uniswap V3 and PancakeSwap V3, with Uniswap V4, Curve and Balancer pool discovery presented in the venue workspace.
+Ethereum Mainnet is the sole market-data and route-discovery network. Base development is finished for this application. The terminal compares WETH/USDC and LINK/USDC routes across Uniswap V2, Uniswap V3, Uniswap V4 (ETH/USDC volatile-hook pool) and PancakeSwap V3, with Curve and Balancer pool discovery presented in the venue workspace.
 
 The dashboard includes DexScreener market context, token price/24h change/volume/liquidity summaries, Aave V3 reserve status, pinned-block DEX quotes, route costs, wallet connection, and a local-fork execution panel.
 
@@ -73,7 +73,7 @@ npm run check:production:preview
 
 ## Important limitations
 
-- The quote scanner currently directly queries Uniswap V2, Uniswap V3 and PancakeSwap V3. Uniswap V4 requires pool-key/hook discovery; Curve and Balancer require pool-specific route adapters. Their cards are not claims of live quote support.
+- The quote scanner directly queries Uniswap V2, Uniswap V3, the official Uniswap V4 ETH/USDC volatile-hook pool, and PancakeSwap V3. V4 WETH quotes use native ETH/USDC as a 1:1 WETH proxy; wrap/unwrap execution and gas are not yet simulated. Curve and Balancer require pool-specific route adapters. Their cards are not claims of live quote support.
 - DEX quotes are not guaranteed executable prices. The current gas model is an operator-set gas ceiling multiplied by the RPC fee estimate and excludes MEV, failed-transaction costs, gas variance, and full atomic transaction simulation.
 - Aave reserve configuration and liquidity are dynamic. The app checks the flash-loan-enabled flag and current reserve token balance at the selected block. This does not guarantee a loan will be available at execution time.
 - WETH and LINK use 18 decimals; USDC uses 6. Asset identity is always the contract address, not a ticker symbol.
