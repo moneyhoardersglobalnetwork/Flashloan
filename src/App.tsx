@@ -57,6 +57,7 @@ function formatAge(timestamp: number) {
   return seconds < 60 ? `${seconds}s ago` : `${Math.floor(seconds / 60)}m ago`;
 }
 function feeLabel(fee: number | null, venue?: string) { if (venue === "Uniswap V4") return "DYNAMIC"; return fee == null ? "V2" : `${(fee / 10_000).toFixed(fee < 1000 ? 2 : 1)}%`; }
+function formatIntermediate(value: bigint, symbol: "USDC" | "WETH" | "LINK") { return symbol === "USDC" ? formatUsdc(value) : formatAsset(value, symbol); }
 
 export default function App() {
   const [rpcUrl, setRpcUrl] = useState(configuredRpc);
@@ -171,7 +172,7 @@ export default function App() {
       const minFinalOut = selected.amountOut * (10_000n - slippage) / 10_000n;
       const params = AbiCoder.defaultAbiCoder().encode(
         ["tuple(address intermediateToken,uint24 firstFee,uint24 secondFee,uint256 minIntermediateOut,uint256 minFinalOut,uint256 deadline)"],
-        [[ETHEREUM_ADDRESSES.usdc, selected.buyFeeTier, selected.sellFeeTier, minIntermediateOut, minFinalOut, deadline]],
+        [[selected.intermediateToken, selected.buyFeeTier, selected.sellFeeTier, minIntermediateOut, minFinalOut, deadline]],
       );
       const contract = new Contract(engineAddress, ENGINE_ABI, signer);
       const premium = selected.flashLoanPremium;
@@ -279,7 +280,7 @@ export default function App() {
               {!result.snapshot.flashLoanEnabled && <div className="error-box"><CircleAlert size={15}/>Aave currently reports flash loans disabled for {asset} in this reserve. Quotes are shown for research; this asset cannot be submitted.</div>}
               <div className="results-heading"><div><b>{result.candidates.length} complete quote paths</b><span>sorted by indicative net return · fees and Aave premium deducted</span></div><span>{result.unavailable.length} unavailable</span></div>
               {result.candidates.length ? <div className="route-list">{result.candidates.slice(0, 12).map((candidate, index) => <button key={candidate.id} className={selected?.id === candidate.id ? "route-row selected" : "route-row"} onClick={() => setSelectedRoute(candidate.id)}>
-                <span className="route-rank">{String(index + 1).padStart(2, "0")}</span><span className="route-info"><b>{candidate.id}</b><small>{feeLabel(candidate.buyFeeTier, candidate.buyVenue)} entry · {feeLabel(candidate.sellFeeTier, candidate.sellVenue)} exit · {formatUsdc(candidate.intermediateAmount)} USDC intermediate</small></span><span className="route-output"><small>RETURN</small><b>{formatAsset(candidate.amountOut, asset)} {asset}</b></span><span className="route-net"><small>EST. NET</small><b className={candidate.estimatedNet > 0n ? "positive" : "negative"}>{candidate.estimatedNet > 0n ? "+" : ""}{formatAsset(candidate.estimatedNet, asset)}</b></span><span className="route-arrow"><ArrowUpRight size={16}/></span>
+                <span className="route-rank">{String(index + 1).padStart(2, "0")}</span><span className="route-info"><b>{candidate.id}</b><small>{feeLabel(candidate.buyFeeTier, candidate.buyVenue)} entry · {feeLabel(candidate.sellFeeTier, candidate.sellVenue)} exit · {formatIntermediate(candidate.intermediateAmount, candidate.intermediateSymbol)} {candidate.intermediateSymbol} intermediate</small></span><span className="route-output"><small>RETURN</small><b>{formatAsset(candidate.amountOut, asset)} {asset}</b></span><span className="route-net"><small>EST. NET</small><b className={candidate.estimatedNet > 0n ? "positive" : "negative"}>{candidate.estimatedNet > 0n ? "+" : ""}{formatAsset(candidate.estimatedNet, asset)}</b></span><span className="route-arrow"><ArrowUpRight size={16}/></span>
               </button>)}</div> : <div className="empty-routes"><Gauge size={24}/><b>No complete routes found at this amount.</b><span>Missing pools and unavailable quote calls are not treated as zero-cost routes.</span></div>}
               {selected && <div className="selected-detail"><div className="detail-title"><div><small>SELECTED ROUTE DETAIL</small><b>{selected.id}</b></div><span className={selected.estimatedNet > 0n ? "net-pill positive-bg" : "net-pill negative-bg"}>{selected.estimatedNet > 0n ? "POSITIVE ESTIMATE" : "NEGATIVE ESTIMATE"}</span></div><div className="detail-grid"><div><small>GROSS DELTA</small><b>{formatAsset(selected.grossDelta, asset)} {asset}</b></div><div><small>AAVE PREMIUM</small><b>{formatAsset(selected.flashLoanPremium, asset)} {asset}</b></div><div><small>GAS COST</small><b>{formatAsset(selected.gasCost, asset)} {asset}</b></div><div><small>ESTIMATED NET</small><b className={selected.estimatedNet > 0n ? "positive" : "negative"}>{formatAsset(selected.estimatedNet, asset)} {asset}</b></div></div></div>}
               {result.unavailable.length > 0 && <details className="unavailable"><summary>{result.unavailable.length} unavailable pool / fee-tier calls</summary>{result.unavailable.slice(0, 20).map(item => <p key={item}>{item}</p>)}</details>}
