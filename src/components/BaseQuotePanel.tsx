@@ -122,6 +122,7 @@ export default function BaseQuotePanel() {
         </button>
         <span>Calls the official Base QuoterV2 with eth_call only.</span>
       </div>
+      {!rpcUrl.trim() && <p className="quote-disclaimer" role="status">Setup required: configure <code>VITE_BASE_READ_RPC_URL</code> in the deployment environment, or paste a public read-only Base RPC endpoint above. Never paste a private key or signing secret. The endpoint is browser-visible.</p>}
       {error && <p className="quote-error" role="alert">{error}</p>}
       {quote && (
         <div className="quote-result" aria-live="polite">
