@@ -45,6 +45,36 @@ forkSuite("Ethereum mainnet fork flash-loan smoke", function () {
     expect(await pool.FLASHLOAN_PREMIUM_TOTAL()).to.be.greaterThan(0n);
   });
 
+  it("discovers and quotes the direct WETH/LINK Uniswap V3 market", async function () {
+    const factory = new ethers.Contract(
+      "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+      ["function getPool(address,address,uint24) view returns (address)"],
+      ethers.provider,
+    );
+    const poolAddress = await factory.getPool(
+      ETHEREUM_FORK_ADDRESSES.weth,
+      ETHEREUM_FORK_ADDRESSES.link,
+      500,
+    );
+    if (poolAddress === ethers.ZeroAddress) this.skip();
+    const pool = new ethers.Contract(poolAddress, ["function liquidity() view returns (uint128)"], ethers.provider);
+    expect(await pool.liquidity()).to.be.greaterThan(0n);
+    const quoter = new ethers.Contract(
+      "0x61fFE014bA17989E743c5F6cB21bF9697530B21e",
+      ["function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut,uint160 sqrtPriceX96After,uint32 initializedTicksCrossed,uint256 gasEstimate)"],
+      ethers.provider,
+    );
+    const quote = await quoter.quoteExactInputSingle.staticCall({
+      tokenIn: ETHEREUM_FORK_ADDRESSES.weth,
+      tokenOut: ETHEREUM_FORK_ADDRESSES.link,
+      amountIn: ethers.parseEther("0.01"),
+      fee: 500,
+      sqrtPriceLimitX96: 0,
+    });
+    expect(quote.amountOut).to.be.greaterThan(0n);
+    console.log(`WETH/LINK Uniswap V3 quote: ${quote.amountOut} LINK base units`);
+  });
+
   it("reads and quotes the official Uniswap V4 ETH/USDC volatile-hook pool", async () => {
     const poolId = getUniswapV4EthUsdcPoolId();
     const stateView = new ethers.Contract(
