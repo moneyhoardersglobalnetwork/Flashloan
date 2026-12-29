@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { formatUnits, parseEther, parseUnits, JsonRpcProvider } from "ethers";
+import { readBaseChainlinkFeedMetadata, type BaseChainlinkFeedMetadata } from "../engine/baseChainlinkPrice";
 import {
   evaluateBaseCrossVenueCandidateWithProtocolData,
   type BaseProtocolDataEvaluation,
@@ -44,6 +45,8 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
   const [maxQuoteAge, setMaxQuoteAge] = useState("3");
   const [result, setResult] = useState<BaseProtocolDataEvaluation | null>(null);
   const [batchResult, setBatchResult] = useState<BaseCandidateBatchEvaluation | null>(null);
+  const [feedMetadata, setFeedMetadata] = useState<{ native: BaseChainlinkFeedMetadata; profit: BaseChainlinkFeedMetadata } | null>(null);
+  const [inspectingFeeds, setInspectingFeeds] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const evaluationVersion = useRef(0);
@@ -52,8 +55,32 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
   useEffect(() => {
     evaluationVersion.current += 1;
     setResult(null);
+    setFeedMetadata(null);
     setError("");
   }, [candidate.id, candidate.blockHash]);
+
+  async function inspectFeeds() {
+    setError("");
+    setFeedMetadata(null);
+    setInspectingFeeds(true);
+    try {
+      if (!rpcUrl.trim()) throw new Error("A read-only Base RPC URL is required");
+      if (!nativeFeed.trim() || !profitFeed.trim()) throw new Error("Enter both feed addresses before inspecting metadata");
+      const [native, profit] = await Promise.all([
+        readBaseChainlinkFeedMetadata({ rpcUrl, feedAddress: nativeFeed.trim(), blockNumber: candidate.blockNumber }),
+        readBaseChainlinkFeedMetadata({ rpcUrl, feedAddress: profitFeed.trim(), blockNumber: candidate.blockNumber }),
+      ]);
+      if (native.blockHash.toLowerCase() !== candidate.blockHash.toLowerCase() ||
+          profit.blockHash.toLowerCase() !== candidate.blockHash.toLowerCase()) {
+        throw new Error("Feed metadata does not match the candidate quote block; rescan and inspect again");
+      }
+      setFeedMetadata({ native, profit });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to inspect Chainlink feed metadata");
+    } finally {
+      setInspectingFeeds(false);
+    }
+  }
 
   async function evaluate() {
     const version = evaluationVersion.current;
