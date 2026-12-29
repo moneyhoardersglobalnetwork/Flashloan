@@ -8,6 +8,10 @@ The January 1, 2027 target is a **public read-only research beta**. The dashboar
 
 **Research disclaimer:** This software is experimental. It is not financial advice. Quotes and displayed sample data are not offers or guaranteed opportunities; no execution or profit is guaranteed. Indicative quotes can become stale and do not include all transaction costs or execution risks.
 
+## Support
+
+For public beta questions or bug reports, use the [GitHub issue tracker](https://github.com/moneyhoardersglobalnetwork/Flashloan/issues). Do not include private keys, seed phrases, RPC credentials, wallet balances, or other sensitive personal information in an issue.
+
 The user's separate interest in personally testing execution before an independent audit does not change the public beta boundary. No live deployment or real-money transaction is authorized by this repository state. The executor remains experimental and unaudited.
 
 ## Requirements
