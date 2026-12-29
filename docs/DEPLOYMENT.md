@@ -1,6 +1,6 @@
 # Read-Only Beta Deployment Guide
 
-This guide covers hosting the public Base research dashboard as a static site. It deliberately does not select a hosting provider; use the project's approved provider and confirm its current settings before publishing.
+This guide covers hosting the public Base research dashboard on Vercel as a static Vite site. The repository includes `vercel.json` for SPA route fallback; Vercel still requires project-level build and environment settings.
 
 ## Release boundary
 
@@ -18,19 +18,29 @@ The application is a Vite-built static frontend.
 | Build command | `npm run build && npm run check:production && npm run check:production:preview` |
 | Publish/output directory | `dist` |
 | Runtime | Static files over HTTPS |
-| Client-side route fallback | Serve `index.html` for application routes if client-side routing is introduced |
+| Client-side route fallback | `vercel.json` rewrites application routes to `/index.html` |
 | Required public build variable | `VITE_BASE_READ_RPC_URL` |
 | Optional build variable | None required for the public dashboard |
 
 The current dashboard should be deployed as static assets only. Do not configure a server-side function, background worker, wallet service, transaction relayer, or secret-bearing runtime as part of this beta.
 
+## Configure the Vercel project
+
+1. In Vercel, import the Git repository `moneyhoardersglobalnetwork/Flashloan` and set the project Root Directory to the repository root.
+2. Select the **Vite** Framework Preset. Confirm the Install Command is `npm ci`, the Build Command is `npm run build && npm run check:production && npm run check:production:preview`, and the Output Directory is `dist`. Do not set a separate Development or Serverless Function entry point.
+3. Set the Production Branch to `main` only after the stacked pull requests have been reviewed and merged in order (`codex/flashloan-hardhat-dashboard` into `codex/flashloan-foundation`, then foundation into `main`). Until then, keep deployments as Preview deployments; do not promote an unmerged feature branch to production.
+4. Enable Git-based Preview deployments for pull requests. Review the preview URL and exact commit before any production promotion.
+5. Keep Vercel deployment protection and access controls appropriate to the private project during setup; the eventual public beta URL itself must be intentionally made public.
+
+The root `vercel.json` applies a catch-all rewrite to `/index.html` so direct navigation and refreshes continue to work for Vite SPA routes.
+
 ## Configure the Base read endpoint
 
 1. Create or select a Base RPC endpoint intended for browser-side read requests.
-2. Configure `VITE_BASE_READ_RPC_URL` in the hosting provider's **build-time environment variables**.
+2. In Vercel Project Settings → Environment Variables, add `VITE_BASE_READ_RPC_URL` separately for **Preview** and **Production**. Use a read-only endpoint and keep the value public; never put a private credential in this variable.
 3. Treat the entire value as public: Vite embeds `VITE_*` variables in browser-delivered assets. Prefer provider-side origin restrictions, quotas, and monitoring where available.
 4. Verify the endpoint reports Base chain ID `8453`.
-5. Trigger a fresh build and deployment after changing the variable; changing a hosting environment setting does not rewrite an already-built bundle.
+5. Trigger a fresh deployment after changing the variable; changing a Vercel environment setting does not rewrite an already-built bundle.
 6. Inspect the deployed dashboard and confirm read requests succeed without connecting a wallet.
 
 Never set a private key, seed phrase, signing credential, or confidential API secret in a `VITE_*` variable. Do not place `BASE_FORK_RPC_URL` in the public hosting environment; it is for local/CI Hardhat fork tests only. Do not commit `.env`.
@@ -78,7 +88,7 @@ Keep the last reviewed green release commit and its CI links. If the site is bro
 
 Never respond to a read-only beta incident by enabling transaction signing or execution.
 
-## Provider-specific configuration
+## Vercel rollback and release ownership
 
-Provider-specific configuration is intentionally omitted until a hosting provider is selected. Before adding a provider manifest or workflow, confirm the provider, project ownership, deployment target, domain, environment-variable handling, preview-deployment policy, and rollback procedure with the project owner.
+Vercel keeps prior deployments available from the project's Deployments view. If a production deployment is broken or misleading, use Vercel's deployment controls to promote the last reviewed green deployment or disable the affected deployment, record the deployment URL and source SHA, and repeat the full smoke review before restoring public traffic. Do not promote a Preview deployment to Production until the ordered PR merge and release gates are complete. Domain assignment and final production promotion require the project owner's Vercel account access and explicit approval.
 \n\n## Mobile navigation accessibility\n\nThe responsive sidebar exposes an explicitly named open and close control, reports its expanded state and controlled navigation region, and closes when the Escape key is pressed. The production HTTP preview smoke check verifies the accessible control labels are present in the shipped JavaScript bundle.\n
