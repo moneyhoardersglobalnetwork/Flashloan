@@ -6,6 +6,15 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     define: { __BASE_READ_RPC_URL__: JSON.stringify(env.VITE_BASE_READ_RPC_URL ?? "") },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            "ethers-vendor": ["ethers"],
+          },
+        },
+      },
+    },
     server: { port: 5173, strictPort: true },
   };
 });
