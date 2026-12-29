@@ -5,7 +5,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   return {
     plugins: [react()],
-    define: { __BASE_READ_RPC_URL__: JSON.stringify(env.VITE_BASE_READ_RPC_URL ?? "") },
+    define: { __ETHEREUM_READ_RPC_URL__: JSON.stringify(env.VITE_ETHEREUM_READ_RPC_URL ?? "") },
     build: {
       rollupOptions: {
         output: {

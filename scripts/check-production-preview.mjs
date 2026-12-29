@@ -25,7 +25,7 @@ try {
       const response = await fetch(origin);
       if (response.ok) {
         const html = await response.text();
-        if (!html.includes("<title>FlashLoan | Base Research Console</title>")) {
+        if (!html.includes("<title>FlashLoan | Ethereum Arbitrage Research</title>")) {
           failures.push("preview server did not serve the expected research-console HTML");
         }
         if (!/read-only/i.test(html)) failures.push("preview HTML is missing the read-only description");
@@ -64,18 +64,16 @@ try {
 
         const productionJavaScript = javascriptBundles.join("\\n");
         const requiredResearchCopy = [
-          "EXECUTION PATH",
-          "Public research beta",
-          "No wallet signing",
-          "no execution or profit is guaranteed",
-          "Base research overview",
-          "Base read-only quote",
-          "Base Aave V3 flash-loan premium",
-          "Base multi-venue opportunity scanner",
-          "Open navigation menu",
-          "Close navigation menu",
-          "aria-controls",
-          "aria-expanded",
+          "Read-only research beta",
+          "No wallet connection",
+          "Ethereum arbitrage,",
+          "Cross-DEX route scanner",
+          "Aave V3",
+          "Uniswap V2 versus Uniswap V3",
+          "Ethereum only",
+          "Base development is finished",
+          "complete atomic transaction",
+          "transaction broadcasting",
         ];
         for (const phrase of requiredResearchCopy) {
           if (!productionJavaScript.includes(phrase)) {
