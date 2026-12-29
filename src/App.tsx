@@ -32,7 +32,16 @@ function App() {
   const [notice, setNotice] = useState("Public read-only research preview · no wallet connected");
   const [mobileNav, setMobileNav] = useState(false);
 
-  useEffect(() => {\n    if (!mobileNav) return;\n    const closeOnEscape = (event: KeyboardEvent) => {\n      if (event.key === "Escape") setMobileNav(false);\n    };\n    window.addEventListener("keydown", closeOnEscape);\n    return () => window.removeEventListener("keydown", closeOnEscape);\n  }, [mobileNav]);\n\n  const visible = useMemo(() => opportunities.filter(o =>
+  useEffect(() => {
+    if (!mobileNav) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileNav(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileNav]);
+
+  const visible = useMemo(() => opportunities.filter(o =>
     (strategy === "All strategies" || o.strategy === strategy) &&
     (chain === "All networks" || o.chain === chain)
   ), [opportunities, strategy, chain]);
