@@ -4,7 +4,7 @@ This runbook applies only to the public Base research dashboard. It does not aut
 
 ## 1. Release candidate checks
 
-Use [`DEPLOYMENT.md`](./DEPLOYMENT.md) for the provider-neutral static-hosting contract, build-time RPC configuration, deployment smoke review, and rollback checklist. No hosting provider has been selected by this guide; do not add provider-specific manifests or credentials until the project owner confirms the target.
+Use [`DEPLOYMENT.md`](./DEPLOYMENT.md) for the selected Vercel static-hosting configuration, build-time RPC setup, deployment smoke review, and rollback checklist. Vercel is the selected hosting provider; keep deployment protection enabled until the project owner approves public access.
 
 Run from a clean checkout of the reviewed release commit. Record the exact source revision with `git rev-parse HEAD`:
 
@@ -83,6 +83,10 @@ For a broken or misleading public dashboard:
 5. Document the cause and remediation before republishing.
 
 Do not attempt to remediate a read-only dashboard incident by enabling signing, deployment, transaction submission, or automated execution.
+
+## Public support channel
+
+Use the [GitHub issue tracker](https://github.com/moneyhoardersglobalnetwork/Flashloan/issues) for public beta questions and bug reports. Do not request or publish private keys, seed phrases, RPC credentials, wallet balances, or sensitive personal information. For reports involving a potential security vulnerability, do not post exploit details publicly; use GitHub's private vulnerability reporting if enabled for the repository.
 
 ## 6. Release gate
 
