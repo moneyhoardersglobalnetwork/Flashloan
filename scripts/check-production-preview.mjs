@@ -1,10 +1,11 @@
 import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const host = "127.0.0.1";
 const port = 4173;
 const origin = `http://${host}:${port}`;
 const viteCli = new URL("../node_modules/vite/bin/vite.js", import.meta.url);
-const server = spawn(process.execPath, [viteCli.pathname, "preview", "--host", host, "--port", String(port), "--strictPort"], {
+const server = spawn(process.execPath, [fileURLToPath(viteCli), "preview", "--host", host, "--port", String(port), "--strictPort"], {
   stdio: ["ignore", "pipe", "pipe"],
 });
 let serverOutput = "";
