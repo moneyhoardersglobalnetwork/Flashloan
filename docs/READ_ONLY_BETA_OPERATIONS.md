@@ -1,61 +1,62 @@
-# Read-Only Beta Operations Runbook
+# Ethereum Trading Terminal — Development Runbook
 
-This runbook applies only to the Ethereum Mainnet research dashboard (chain ID 1). Base development is finished for this application. No other chain is supported.
+## Supported networks
 
-## 1. Release checks
+- Market data and quote discovery: Ethereum Mainnet (chain ID 1).
+- Transaction testing: local Ethereum Mainnet fork (chain ID 31337) only.
+- Base development is finished for this application.
+- Public testnet transaction execution is not enabled until a dedicated Sepolia adapter/deployment suite is reviewed.
+- Mainnet transaction broadcasting is disabled.
 
-Run from a clean checkout of the reviewed commit:
+## Environment
 
-```powershell
-git rev-parse HEAD
-npm ci
-npm run check:readonly
+VITE_ETHEREUM_READ_RPC_URL=
+VITE_ETHEREUM_FLASH_ENGINE_ADDRESS=
+ETHEREUM_FORK_RPC_URL=
+ETHEREUM_FORK_BLOCK=
+
+VITE variables are embedded in browser assets. The read RPC URL must be public and read-only. The fork engine address must point to a contract deployed only to the local chain 31337. Keep the fork RPC URL server-side and never put private keys in application environment variables.
+
+## Start a local Ethereum fork
+
+1. Set ETHEREUM_FORK_RPC_URL to a private/read-only Ethereum Mainnet RPC endpoint.
+2. Optionally set ETHEREUM_FORK_BLOCK to pin the fork.
+3. Run npm ci, npm run contracts:compile, then npm run contracts:node:ethereum.
+4. Add the local network to MetaMask:
+   - RPC URL: http://127.0.0.1:8545
+   - Chain ID: 31337
+   - Currency: ETH
+5. Use only a disposable Hardhat test account. Never import a wallet containing real funds into a local testing workflow.
+
+## Deploy fork contracts
+
+In a second terminal, with the same ETHEREUM_FORK_RPC_URL configured, run npm run deploy:fork:ethereum.
+
+The script deploys the policy registry, DEX policy, typed Uniswap V3 adapter, round-trip executor and Aave flash-loan engine; it binds the components and allowlists only the configured lender, assets, strategy, router and discovered WETH/LINK-USDC pools. It prints the local engine address.
+
+Set the printed address in local .env as VITE_ETHEREUM_FLASH_ENGINE_ADDRESS, then restart Vite. Do not set a mainnet engine address in Vercel.
+
+## Run the terminal
+
+Run npm run dev. Connect MetaMask, switch to local chain 31337, select WETH or LINK, scan routes using an Ethereum Mainnet read endpoint, and select a supported Uniswap V3/V3 route to test the fork executor. The app rechecks chain ID immediately before sending.
+
+## Tests
+
+npm run check:execution-boundary
+npm run test:ui
 npm run contracts:compile
 npm test
+npm run test:fork:ethereum
 npm run build
 npm run check:production
 npm run check:production:preview
-```
 
-Do not release a commit whose required CI checks are pending or failing.
+The Ethereum fork smoke suite is skipped unless ETHEREUM_FORK_RPC_URL is set. It validates Aave reserve state and an atomic two-leg Uniswap V3 route that deliberately reverts when the requested profit floor is impossible.
 
-## 2. RPC configuration
+## Market-data interpretation
 
-- `VITE_ETHEREUM_READ_RPC_URL` is bundled into browser-visible dashboard code. Treat the full URL as public.
-- Use a read-only Ethereum Mainnet endpoint with suitable origin restrictions and quotas.
-- Never put private keys, seed phrases, signing credentials or confidential API secrets in a VITE variable.
-- The dashboard must report chain ID 1. A wrong chain ID is a hard failure; never silently fall back to another network.
-- If the endpoint is rate-limited, unavailable or returns inconsistent block data, show the read failure and stop the scan.
+DexScreener metrics are off-chain market context. On-chain quotes are block-pinned. The LINK gas-cost estimate is converted from WETH using a direct same-block quote; if no conversion route is available, LINK net estimates are withheld. Aave flash-loan flags and liquidity are dynamic and must be checked again before execution.
 
-## 3. Quote and estimate review
+## Release safety
 
-1. Confirm Ethereum chain ID 1.
-2. Confirm Aave PoolAddressesProvider resolves the active Pool at the scan block.
-3. Review the Aave flash-loan premium read at that same block.
-4. Confirm Uniswap V2 and V3 quote results use the same block number and hash.
-5. Confirm the block hash is unchanged after the scan.
-6. Review the WETH amount, quote direction, intermediate USDC amount and V3 fee tier.
-7. Review the operator-supplied gas-unit ceiling and RPC fee estimate.
-8. Treat unavailable quotes as unavailable data, not zero-cost routes.
-9. Remember that the current net estimate is not a full atomic simulation and does not include MEV, failed-transaction costs, gas variance or every execution risk.
-
-## 4. Public beta smoke review
-
-- Confirm the page says Ethereum Mainnet and chain ID 1.
-- Confirm the light-only layout is readable at desktop and mobile widths.
-- Confirm the cross-DEX scanner compares both Uniswap V2/V3 directions.
-- Confirm wrong-chain RPC, invalid input, missing pool, stale block and RPC failures produce visible errors.
-- Confirm no wallet-connect, signing, approval, deployment or transaction-submission control is present.
-- Confirm the read-only and no-profit-guarantee disclosures remain visible.
-- Confirm Base and other network selectors/references are absent from the active dashboard.
-
-## 5. Rollback and incident response
-
-1. Disable or unpublish the static site using the hosting provider controls.
-2. Record the affected commit SHA, CI run, incident window, provider and visible error. Do not collect secrets or wallet credentials.
-3. Revert to the last reviewed, green, read-only Ethereum commit or keep the site offline until a corrected commit passes CI.
-4. If the issue concerns stale or incorrect market data, keep the affected view unavailable until block/feed validation is fixed.
-
-## Public support
-
-Use the [GitHub issue tracker](https://github.com/moneyhoardersglobalnetwork/Flashloan/issues). Never post private keys, seed phrases, RPC credentials, wallet balances or sensitive personal information.
+The local fork contracts hard-revert unless chain ID is 31337. The browser app permits transaction submission only on chain ID 31337 with a configured engine address. Mainnet execution is not enabled. This is not an independent audit; do not use real funds during testing.
