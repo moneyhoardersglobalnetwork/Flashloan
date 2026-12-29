@@ -31,3 +31,5 @@ jobs:
         run: npm run check:readonly
       - name: Smoke-check production build artifacts
         run: npm run check:production
+      - name: Smoke-test production preview over HTTP
+        run: npm run check:production:preview
