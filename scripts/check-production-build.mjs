@@ -10,7 +10,7 @@ if (!existsSync(indexPath)) {
   failures.push("dist/index.html is missing; run npm run build first");
 } else {
   const html = await readFile(indexPath, "utf8");
-  if (!/<title>FlashLoan \| Base Research Console<\/title>/.test(html)) {
+  if (!/<title>FlashLoan \| Ethereum Arbitrage Research<\/title>/.test(html)) {
     failures.push("production HTML is missing the expected FlashLoan Ethereum research-console title");
   }
   if (!/<meta name="description" content="[^"]*read-only[^"]*"/i.test(html)) {
