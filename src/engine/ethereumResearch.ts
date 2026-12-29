@@ -164,6 +164,26 @@ interface Venue {
   quote: (tokenIn: string, tokenOut: string, amount: bigint) => Promise<bigint>;
 }
 
+async function quoteGasInAsset(
+  provider: JsonRpcProvider,
+  borrowedAsset: string,
+  gasCostWeth: bigint,
+  blockNumber: number,
+  feeTiers: number[],
+): Promise<bigint> {
+  if (gasCostWeth === 0n) return 0n;
+  const attempts: Array<() => Promise<bigint>> = [
+    () => quoteV2(provider, ETHEREUM_ADDRESSES.weth, borrowedAsset, gasCostWeth, blockNumber),
+    ...feeTiers.map(fee => () => quoteV3(provider, ETHEREUM_ADDRESSES.uniswapV3QuoterV2, ETHEREUM_ADDRESSES.weth, borrowedAsset, gasCostWeth, fee, blockNumber)),
+    ...feeTiers.map(fee => () => quoteV3(provider, ETHEREUM_ADDRESSES.pancakeV3QuoterV2, ETHEREUM_ADDRESSES.weth, borrowedAsset, gasCostWeth, fee, blockNumber)),
+  ];
+  const results = await Promise.allSettled(attempts.map(quote => quote()));
+  const outputs = results.flatMap(result => result.status === "fulfilled" ? [result.value] : []);
+  if (outputs.length === 0) throw new Error("Unable to convert the ETH gas estimate into LINK at the pinned block; net LINK estimates are withheld.");
+  // Use the highest LINK output for the same WETH gas amount as a conservative cost conversion.
+  return outputs.reduce((highest, value) => value > highest ? value : highest, 0n);
+}
+
 export async function scanEthereumRoutes(args: {
   rpcUrl: string;
   borrowedAsset: BorrowAsset;
@@ -186,7 +206,8 @@ export async function scanEthereumRoutes(args: {
     const premium = premiumFor(borrowedAmount, snapshot.aavePremiumBps);
     const gasCost = gasUnits * snapshot.maxFeePerGas;
     const usdc = ETHEREUM_ADDRESSES.usdc;
-    const feeTiers = [100, 500, 3_000, 10_000];
+    const uniFeeTiers = [100, 500, 3_000, 10_000];
+    const pancakeFeeTiers = [100, 500, 2_500, 10_000];
     const venues: Venue[] = [
       { name: "Uniswap V2", fee: null, quote: (a, b, n) => quoteV2(provider, a, b, n, snapshot.blockNumber) },
       ...feeTiers.map(fee => ({
