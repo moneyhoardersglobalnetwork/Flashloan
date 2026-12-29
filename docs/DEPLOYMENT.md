@@ -28,9 +28,10 @@ The current dashboard should be deployed as static assets only. Do not configure
 
 1. In Vercel, import the Git repository `moneyhoardersglobalnetwork/Flashloan` and set the project Root Directory to the repository root.
 2. Select the **Vite** Framework Preset. Confirm the Install Command is `npm ci`, the Build Command is `npm run build && npm run check:production && npm run check:production:preview`, and the Output Directory is `dist`. Do not set a separate Development or Serverless Function entry point.
-3. Set the Production Branch to `main` only after the stacked pull requests have been reviewed and merged in order (`codex/flashloan-hardhat-dashboard` into `codex/flashloan-foundation`, then foundation into `main`). Until then, keep deployments as Preview deployments; do not promote an unmerged feature branch to production.
-4. Enable Git-based Preview deployments for pull requests. Review the preview URL and exact commit before any production promotion.
-5. Keep Vercel deployment protection and access controls appropriate to the private project during setup; the eventual public beta URL itself must be intentionally made public.
+3. **Plan for Vercel's first-deployment rule:** the first deployment of a new project is always a Production deployment, even when initiated from a non-production branch or CLI preview command. Before importing/deploying, decide how to keep that initial deployment non-public: do not assign a public custom domain, and enable deployment protection/access controls as part of project setup. If you cannot confirm protection before the first deployment, postpone the import until the release candidate is approved.
+4. After the project exists, set the Production Branch to `main`. Keep the stacked pull requests in review order (`codex/flashloan-hardhat-dashboard` into `codex/flashloan-foundation`, then foundation into `main`); do not promote an unmerged feature branch to the public beta domain.
+5. Enable Git-based Preview deployments for pull requests. Review the preview URL and exact commit before any production promotion. Subsequent pushes to non-production branches create Preview deployments.
+6. Keep Vercel deployment protection and access controls appropriate to the private project during setup; the eventual public beta URL itself must be intentionally made public.
 
 The root `vercel.json` applies a catch-all rewrite to `/index.html` so direct navigation and refreshes continue to work for Vite SPA routes.
 
