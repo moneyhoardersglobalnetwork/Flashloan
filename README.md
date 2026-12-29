@@ -41,8 +41,6 @@ Open http://localhost:5173.
 Copy `.env.example` to `.env` and optionally set:
 
 - `VITE_ETHEREUM_READ_RPC_URL`: browser-visible, read-only Ethereum mainnet RPC URL.
-- `ETHEREUM_FORK_RPC_URL`: reserved for local Hardhat Ethereum fork validation; never exposed to the browser.
-- `ETHEREUM_FORK_BLOCK`: optional pinned Ethereum block for reproducible fork tests.
 
 If no browser RPC is configured, the dashboard uses the public Ethereum endpoint `https://ethereum-rpc.publicnode.com`, which may be rate-limited. Prefer a provider endpoint with suitable origin restrictions and quotas. Vite `VITE_*` variables are visible in the browser bundle; never put private keys, signing credentials, or private API secrets in them.
 
@@ -57,7 +55,7 @@ npm run check:production
 npm run check:production:preview
 ```
 
-The optional Base fork commands have been removed from the normal developer workflow. Legacy Base fork fixtures are not part of the Ethereum product validation gate.
+The legacy Base fork fixtures are not part of the Ethereum product validation gate and are not invoked by the standard developer workflow.
 
 ## Current dashboard capabilities
 
