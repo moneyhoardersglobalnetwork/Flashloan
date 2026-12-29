@@ -16,6 +16,7 @@ npm run contracts:compile
 npm test
 npm run build
 npm run check:production
+npm run check:production:preview
 ```
 
 The optional Base fork suites require a separately configured `BASE_FORK_RPC_URL`:
