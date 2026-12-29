@@ -141,7 +141,7 @@ function App() {
             </div>
           </div>
         </section>
-        <footer className="footer"><span>FLASHLOAN <b>v0.1.0</b></span><span><i/> Read-only research preview</span><a href="https://github.com/moneyhoardersglobalnetwork/Flashloan" target="_blank" rel="noreferrer">GitHub repository <ExternalLink size={12}/></a></footer>
+        <footer className="footer"><span>FLASHLOAN <b>v0.1.0</b></span><span><i/> Read-only research preview</span><a href="https://github.com/moneyhoardersglobalnetwork/Flashloan/issues" target="_blank" rel="noreferrer">Support / report an issue <ExternalLink size={12}/></a><a href="https://github.com/moneyhoardersglobalnetwork/Flashloan" target="_blank" rel="noreferrer">GitHub repository <ExternalLink size={12}/></a></footer>
       </div>
     </main>
 
