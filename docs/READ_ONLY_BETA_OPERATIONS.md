@@ -57,7 +57,7 @@ The batch ranking evaluates all candidates from one pinned scan with shared assu
 On the exact production build:
 
 - Confirm the page identifies itself as read-only research.
-- Run `npm run check:production` against the exact production build; it verifies the HTML title/description and that all referenced local JavaScript/CSS assets exist inside `dist/`. This structural check supplements, but does not replace, a browser smoke review.
+- Run `npm run check:production` and `npm run check:production:preview` against the exact production build. The first verifies HTML metadata and local asset integrity; the second serves the build through Vite preview and verifies successful HTTP responses for the HTML and referenced JS/CSS assets. These checks supplement, but do not replace, a browser smoke review.
 - Confirm no wallet-connect, sign, approve, deploy, send-transaction, or execution control is present.
 - Confirm a valid Base read endpoint can read the network and current block.
 - Confirm invalid RPC, wrong chain ID, missing feeds, invalid feed addresses, stale feeds, stale quotes, unavailable pools, and RPC failures produce visible fail-closed errors.
