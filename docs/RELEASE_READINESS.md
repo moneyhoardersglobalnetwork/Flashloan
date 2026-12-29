@@ -1,60 +1,59 @@
-# Release Readiness — Ethereum Mainnet
+# Release Readiness — Ethereum Trading Terminal
 
 ## Product target
 
-FlashLoan is now an **Ethereum Mainnet-only, read-only arbitrage research dashboard**. Base development is finished for this application. No other network is an active target.
+FlashLoan is an Ethereum Mainnet market-data and arbitrage research terminal focused on WETH (primary) and LINK (secondary). Base development is finished for this application.
 
-The public dashboard compares Uniswap V2 and V3 WETH/USDC routes and reads Aave V3 premium data. It is not authorization to deploy contracts, submit transactions, connect a funded signer, or operate a real-money flash-loan strategy.
+## Working capabilities
 
-## Track A — Ethereum read-only research beta
+- DexScreener market context for WETH and LINK.
+- Aave V3 Ethereum Pool discovery, flash-loan premium, reserve flashLoanEnabled flag and available token balance.
+- Uniswap V2, Uniswap V3, Uniswap V4 ETH/USDC volatile-hook and PancakeSwap V3 pinned-block quotes through USDC and direct WETH/LINK pools.
+- WETH- and LINK-denominated route estimates, with LINK gas converted from WETH using same-block quotes.
+- Injected wallet connection.
+- Local Ethereum mainnet fork (chain ID 31337) execution policy and a first Uniswap V3 two-leg Aave flash-loan execution harness.
+- High-contrast terminal UI with protocol and market pool coverage.
 
-Permitted scope:
-- Ethereum Mainnet RPC reads only (chain ID 1).
-- Aave V3 Pool and premium snapshot.
-- Uniswap V2/V3 WETH/USDC quote comparison at one pinned block.
-- Indicative gas and premium-adjusted net WETH estimates.
-- No wallet signing, approvals, transaction submission, contract deployment or automated execution.
+## Before enabling local fork transactions
 
-Required before release:
-- CI compile, tests, dashboard build, production dependency audit, read-only source guard, production artifact smoke and production preview HTTP smoke all green.
-- Confirm the deployed browser RPC reports chain ID 1; wrong-chain responses must fail closed.
-- Verify Aave PoolAddressesProvider resolves the active Pool at the pinned block and that the premium read is current for that block.
-- Verify Uniswap V2 and V3 quote calls return results at the same block number and block hash; recheck the block hash after the scan.
-- Confirm missing pools, unsupported fee tiers, RPC errors, malformed input and provider throttling show explicit unavailable/error states.
-- Confirm route results distinguish gross delta, Aave premium, assumed gas cost and indicative net WETH.
-- Confirm the gas-unit ceiling is visibly an operator assumption and not an execution gas measurement.
-- Confirm WETH/ETH 1:1 parity is disclosed for gas-cost denomination.
-- Confirm the dashboard has no wallet connection, signing, approval, deployment or transaction-broadcasting controls.
-- Confirm browser-exposed variables contain only public read-only RPC URLs.
-- Confirm the responsive dashboard is light-only and readable on desktop and mobile.
-- Confirm the support link and research disclaimer are visible.
+- CI compile, unit tests, UI policy tests, execution-boundary guard, production build smoke and preview HTTP smoke all green.
+- Confirm ETHEREUM_FORK_RPC_URL points to an Ethereum Mainnet fork, not a production network.
+- Confirm Hardhat node reports chain ID 31337.
+- Deploy the fork contracts using the provided deployment script and record the addresses.
+- Confirm the engine, adapter and executor bytecode exist on the local fork.
+- Confirm Aave PoolAddressesProvider resolves the active Pool.
+- Confirm WETH and LINK reserve flashLoanEnabled flags and available balances at the fork block.
+- Confirm approved strategy, lender, tokens, router, pools and selectors match the intended route.
+- Test a route that settles and a route that reverts on an impossible profit floor.
+- Confirm wallet UI rejects chain ID 1 and all non-fork networks for transaction submission.
+- Confirm the execution handler rechecks chain ID immediately before signing.
+- Never use real funds or a wallet containing valuable assets during fork testing.
 
-## Track B — Additional Ethereum DEX adapters
+## Mainnet release boundary
 
-Not required for the first Ethereum read-only milestone. Add only after independent address/ABI verification, route-level liquidity review, pinned-block quote tests and explicit unavailable/failure handling.
+Mainnet transaction broadcasting is disabled. No production engine address is configured. Do not enable mainnet execution until:
+- WETH and LINK reserve behavior is validated against the live Aave market.
+- All active DEX quote and execution adapters have independent route-level tests.
+- Atomic transaction simulation and realistic gas/MEV costs are included.
+- Threat modeling, fuzzing, invariant tests, static analysis and independent smart-contract audit are complete.
+- Audit findings are remediated and independently re-reviewed.
+- An explicit owner release decision is recorded.
 
-Priority:
-1. Uniswap V4 — PoolManager, pool keys, hooks and fee semantics.
-2. Curve — pool-specific quote math and depth.
-3. Balancer — Vault and pool-specific quote semantics.
-4. PancakeSwap V3 — Ethereum deployment and pool-depth validation.
+## Venue status
 
-## Track C — Ethereum execution
-
-Not approved. The original Base-only Solidity kernel and executor are legacy prototypes, not Ethereum-ready. Any future Ethereum execution path requires a separate contract migration, local Ethereum fork tests, static analysis, fuzz/invariant and adversarial testing, independent audit and remediation, deployment controls, monitoring, incident response and explicit owner authorization.
+Direct quote adapters: Uniswap V2, Uniswap V3, Uniswap V4 ETH/USDC hook pool, PancakeSwap V3.
+Pool discovery / adapter work pending: additional Uniswap V4 LINK pools, Curve, Balancer.
+PancakeSwap execution adapter is not yet implemented. The initial fork executor is Uniswap V3-only.
 
 ## Known limitations
 
-- The current scanner compares Uniswap V2 and V3 quotes; it is not a complete atomic transaction simulation.
-- The gas model uses an operator-supplied gas-unit ceiling multiplied by the RPC fee estimate. It excludes MEV, private order flow, failed-transaction costs, gas variance and other execution uncertainty.
-- Quote outputs reflect venue fee and price impact at the quote state but do not guarantee execution at that state.
-- WETH is assumed 1:1 with ETH solely for gas-cost denomination.
-- No independent smart-contract audit has been completed for any Ethereum execution strategy.
-
-## Previous Base work
-
-Base was the previous development target. That work is closed for this application and is not part of the active product scope. Historical Base-only contract code and fork fixtures are legacy artifacts only; they must not be presented as supported network integrations or deployed as part of the Ethereum product.
+- DexScreener metrics are off-chain and may overlap pool volume/liquidity.
+- Quotes are block-pinned but are not guaranteed fills or full atomic simulations.
+- LINK gas conversion is based on a direct same-block WETH/LINK quote; if unavailable, LINK net estimates are withheld.
+- The gas-unit ceiling is an operator assumption, not an execution gas measurement.
+- Mainnet and public testnet transaction submission are not enabled by the current execution policy.
+- Historical Base contracts and tests remain legacy artifacts and are not supported by this Ethereum product.
 
 ## Release decision
 
-Release only the exact Ethereum-only commit whose required CI checks pass and whose deployed preview has been manually reviewed. A green build is not proof of profitability, security audit or execution readiness.
+The preview may be reviewed as a development terminal. Do not promote it as an audited or production execution system. Mainnet execution remains disabled.

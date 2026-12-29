@@ -1,79 +1,59 @@
-# Read-Only Beta Deployment Guide
+# Deployment Guide — Ethereum Trading Terminal
 
-This guide covers the Ethereum Mainnet-only FlashLoan research dashboard on Vercel as a static Vite site.
+## Hosting model
+
+The public Vercel deployment serves the Vite dashboard and market-data UI. It is not an execution backend. The local fork execution harness is operated separately on the developer's machine.
 
 ## Product boundary
 
-FlashLoan supports **Ethereum Mainnet only (chain ID 1)**. Base development is finished for this application. The public dashboard is read-only and does not connect wallets, request signatures, approve tokens, deploy contracts, submit transactions or broadcast transactions.
+- Market data / quote discovery: Ethereum Mainnet (chain ID 1).
+- Wallet connection: injected EIP-1193 wallets.
+- Transaction submission: local fork chain ID 31337 only, with a configured local engine contract.
+- Mainnet transaction broadcasting: disabled.
+- Base development: finished for this application.
 
-Do not publish until the exact source commit has passed required CI checks and the gates in [Release readiness](./RELEASE_READINESS.md). Follow the [operations runbook](./READ_ONLY_BETA_OPERATIONS.md) for RPC, quote and smoke review.
+## Vercel settings
 
-## Static hosting settings
-
-| Setting | Required value |
+| Setting | Value |
 | --- | --- |
 | Framework | Vite |
-| Install command | `npm ci` |
-| Build command | `npm run build && npm run check:production && npm run check:production:preview` |
-| Output directory | `dist` |
-| Runtime | Static files over HTTPS |
-| Browser RPC variable | `VITE_ETHEREUM_READ_RPC_URL` |
+| Install | npm ci --include=optional --no-audit --no-fund |
+| Build | npm run build && npm run check:execution-boundary && npm run check:production && npm run check:production:preview |
+| Output | dist |
+| Node | 22.x |
 
-The application should be deployed as static assets only. Do not configure a server-side signer, transaction relayer, wallet service, background executor or secret-bearing runtime.
+Configure VITE_ETHEREUM_READ_RPC_URL as a public Ethereum Mainnet read-only endpoint. This VITE variable is bundled into the browser and must be treated as public.
 
-## Configure Vercel
+Do not configure VITE_ETHEREUM_FLASH_ENGINE_ADDRESS in Vercel. The local fork engine address belongs only in the developer's local .env file. Never place private keys, seed phrases or signing credentials in VITE variables or Vercel environment variables.
 
-1. Use the repository `moneyhoardersglobalnetwork/Flashloan` and repository root as the project root.
-2. Select the Vite framework preset and confirm the settings above.
-3. Set the production branch to `main`; use pull-request previews for review.
-4. Keep deployment protection appropriate to the owner's public-beta decision.
-5. Assign a public domain only after the exact Ethereum-only build has passed review.
+## Local fork execution
 
-## Configure Ethereum RPC
+1. Set ETHEREUM_FORK_RPC_URL in local .env to a read-only Ethereum Mainnet RPC endpoint.
+2. Optionally set ETHEREUM_FORK_BLOCK to pin the fork.
+3. Start the local node with npm run contracts:node:ethereum.
+4. Deploy the fork contracts with npm run deploy:fork:ethereum.
+5. Copy the printed engine address to local .env as VITE_ETHEREUM_FLASH_ENGINE_ADDRESS.
+6. Restart Vite and connect a disposable Hardhat test wallet on chain ID 31337.
+7. The UI permits transaction submission only on chain ID 31337. Mainnet and public testnets remain blocked.
 
-1. Configure `VITE_ETHEREUM_READ_RPC_URL` for Preview and Production.
-2. Use an Ethereum Mainnet read-only endpoint. The URL is embedded in browser assets and must be treated as public.
-3. Prefer provider-side origin restrictions, quotas and monitoring.
-4. Verify the endpoint reports chain ID 1.
-5. Trigger a fresh deployment after changing the variable; an existing bundle is not rewritten by an environment change.
-6. Never set private keys, seed phrases, signing credentials or confidential API secrets in any `VITE_*` variable.
+The fork deployment helper allowlists only the configured Aave lender, WETH/LINK assets, Uniswap V3 router, strategy and discovered pools. It is an experimental harness, not audited production software.
 
-If the variable is unset, the dashboard uses the public Ethereum RPC fallback at `https://ethereum-rpc.publicnode.com`, which may be rate-limited. Provider errors must remain visible; do not silently substitute another chain.
-
-## Before publishing
-
-From a clean checkout of the exact candidate:
+## CI and local validation
 
 ```powershell
-git rev-parse HEAD
 npm ci
-npm run check:readonly
+npm run check:execution-boundary
+npm run test:ui
 npm run contracts:compile
 npm test
+npm run test:fork:ethereum
 npm run build
 npm run check:production
 npm run check:production:preview
 ```
 
-Record the commit SHA and successful CI run URLs. The automated production checks verify built HTML, local assets, chunk budgets, the preview HTTP response and required Ethereum-only/read-only copy. They are smoke checks, not a browser interaction test, penetration test or security audit.
+The Ethereum fork test suite is skipped unless ETHEREUM_FORK_RPC_URL is configured. Keep fork RPC credentials local and never commit .env.
 
-## Deployment smoke review
+## Preview and rollback
 
-- Confirm the page identifies Ethereum Mainnet and chain ID 1.
-- Confirm the light-only layout is legible at desktop and mobile widths.
-- Confirm the scanner compares Uniswap V2/V3 route directions and reports pinned-block provenance.
-- Confirm Aave premium, gas assumptions, and all estimate caveats are visible.
-- Confirm wrong-chain responses, RPC errors and unavailable pools fail visibly.
-- Confirm no wallet signing or transaction-writing control exists.
-- Confirm no Base, Arbitrum, Polygon or other network selector is present.
-- Confirm no browser asset contains a private credential or signing secret.
-
-## Rollback
-
-If the site is broken or misleading:
-1. Disable/unpublish the static site through Vercel.
-2. Record the deployment URL, source SHA and CI run.
-3. Restore the last reviewed green Ethereum-only read-only deployment, or keep the site offline until a corrected commit passes CI.
-4. Repeat the smoke review before restoring public traffic.
-
-Never remediate a dashboard incident by enabling wallet signing or live execution.
+Review Vercel preview deployments before promotion. Confirm the wallet can connect, mainnet quotes load, the WETH/LINK selector works, and mainnet wallet state does not expose an execution path. For rollback, restore the last reviewed deployment and keep transaction submission disabled.
