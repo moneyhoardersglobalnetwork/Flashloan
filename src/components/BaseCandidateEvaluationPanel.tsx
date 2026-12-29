@@ -285,6 +285,20 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
           <input value={maxQuoteAge} disabled={loading} onChange={event => { setMaxQuoteAge(event.target.value); setResult(null); setBatchResult(null); setError(""); }} inputMode="numeric"/>
         </label>
       </div>
+      <div className="quote-actions">
+        <button className="btn btn-secondary" type="button" onClick={inspectFeeds} disabled={loading || inspectingFeeds || !rpcUrl.trim()}>
+          {inspectingFeeds ? "Reading pinned feed metadata…" : "Inspect both feed descriptions"}
+        </button>
+        <span>Reads on-chain description and decimals at the candidate block before evaluation.</span>
+      </div>
+      {feedMetadata && (
+        <div className="quote-metadata" aria-live="polite">
+          <span><b>Native feed metadata</b> {feedMetadata.native.description} · {feedMetadata.native.decimals} decimals</span>
+          <span><b>Profit-token feed metadata</b> {feedMetadata.profit.description} · {feedMetadata.profit.decimals} decimals</span>
+          <span><b>Metadata block</b> {feedMetadata.native.blockNumber} · {feedMetadata.native.blockHash.slice(0, 18)}…</span>
+          <p className="quote-disclaimer">Descriptions are on-chain labels, not proof of asset identity. Independently match each address and description to the official Chainlink Base feed directory before trusting an estimate.</p>
+        </div>
+      )}
       <p className="quote-disclaimer">
         The profit-token feed must price the asset being valued (WETH for this evaluator). If ETH/USD is entered as a proxy for WETH/USD, the estimate assumes WETH maintains 1:1 parity with ETH; it does not independently value WETH or account for a WETH depeg. Feed addresses and heartbeat limits are operator-supplied assumptions and must be checked against the official Base feed directory.
       </p>
