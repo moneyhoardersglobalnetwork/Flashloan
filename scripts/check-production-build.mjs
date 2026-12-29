@@ -11,7 +11,7 @@ if (!existsSync(indexPath)) {
 } else {
   const html = await readFile(indexPath, "utf8");
   if (!/<title>FlashLoan \| Base Research Console<\/title>/.test(html)) {
-    failures.push("production HTML is missing the expected FlashLoan research-console title");
+    failures.push("production HTML is missing the expected FlashLoan Ethereum research-console title");
   }
   if (!/<meta name="description" content="[^"]*read-only[^"]*"/i.test(html)) {
     failures.push("production HTML is missing its read-only research description");
