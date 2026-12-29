@@ -1,4 +1,4 @@
-import { Contract, JsonRpcProvider, formatUnits, parseUnits } from "ethers";
+import { AbiCoder, Contract, JsonRpcProvider, ZeroAddress, formatUnits, keccak256, parseUnits } from "ethers";
 
 export const ETHEREUM_CHAIN_ID = 1n;
 export const ETHEREUM_RPC_FALLBACK = "https://ethereum-rpc.publicnode.com";
@@ -9,6 +9,9 @@ export const ETHEREUM_ADDRESSES = {
   pancakeV3QuoterV2: "0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997",
   uniswapV4PoolManager: "0x000000000004444c5dc75cB358380D2e3dE08A90",
   uniswapV4Quoter: "0x99bd42B2B22e531f283b7F8a86dFf631EB16A9D1",
+  uniswapV4StateView: "0x7ffe42c4a5deea5b0fec41c94c136cf115597227",
+  uniswapV4VolatileHook: "0x000022Ec4eBD6b12294396E852E4C3876b253Cc0",
+  uniswapV4EthUsdcPoolId: "0x98316e8405502774a5d0a0761276b5d26505a8195c1905169864008d5e7a3eea",
   balancerV2Vault: "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
   curveRouter: "0x45312ea0eFf7E09C83CBE249fa1d7598c4C8cd4e",
   pancakeV3Factory: "0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865",
@@ -30,7 +33,7 @@ const ERC20_ABI = ["function balanceOf(address owner) view returns (uint256)"];
 const V2_ROUTER_ABI = [
   "function getAmountsOut(uint256 amountIn,address[] calldata path) view returns (uint256[] memory amounts)",
 ];
-const V3_QUOTER_ABI = [
+const V4_QUOTER_ABI = [\n  "function quoteExactInputSingle(((address currency0,address currency1,uint24 fee,int24 tickSpacing,address hooks) poolKey,bool zeroForOne,uint128 exactAmount,bytes hookData) params) returns (uint256 amountOut,uint256 gasEstimate)",\n];\nconst V4_STATE_VIEW_ABI = [\n  "function getSlot0(bytes32 poolId) view returns (uint160 sqrtPriceX96,int24 tick,uint24 protocolFee,uint24 lpFee)",\n  "function getLiquidity(bytes32 poolId) view returns (uint128 liquidity)",\n];\nconst V3_QUOTER_ABI = [
   "function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut,uint160 sqrtPriceX96After,uint32 initializedTicksCrossed,uint256 gasEstimate)",
 ];
 
@@ -162,6 +165,60 @@ interface Venue {
   name: DexName;
   fee: number | null;
   quote: (tokenIn: string, tokenOut: string, amount: bigint) => Promise<bigint>;
+}
+
+function getUniswapV4EthUsdcPoolKey() {
+  return {
+    currency0: ZeroAddress,
+    currency1: ETHEREUM_ADDRESSES.usdc,
+    fee: 0x800000,
+    tickSpacing: 4,
+    hooks: ETHEREUM_ADDRESSES.uniswapV4VolatileHook,
+  };
+}
+
+function getUniswapV4EthUsdcPoolId(): string {
+  const poolKey = getUniswapV4EthUsdcPoolKey();
+  return keccak256(AbiCoder.defaultAbiCoder().encode(
+    ["address", "address", "uint24", "int24", "address"],
+    [poolKey.currency0, poolKey.currency1, poolKey.fee, poolKey.tickSpacing, poolKey.hooks],
+  ));
+}
+
+async function readUniswapV4EthUsdcPool(provider: JsonRpcProvider, blockNumber: number): Promise<void> {
+  const computedPoolId = getUniswapV4EthUsdcPoolId();
+  if (computedPoolId.toLowerCase() !== ETHEREUM_ADDRESSES.uniswapV4EthUsdcPoolId.toLowerCase()) {
+    throw new Error("Uniswap V4 ETH/USDC pool key did not match the published pool ID");
+  }
+  const stateView = new Contract(ETHEREUM_ADDRESSES.uniswapV4StateView, V4_STATE_VIEW_ABI, provider);
+  const [slot0, liquidity] = await Promise.all([
+    stateView.getSlot0(computedPoolId, { blockTag: blockNumber }),
+    stateView.getLiquidity(computedPoolId, { blockTag: blockNumber }),
+  ]);
+  if (BigInt(liquidity) <= 0n || BigInt(slot0.sqrtPriceX96) <= 0n) {
+    throw new Error("Uniswap V4 ETH/USDC volatile pool is not initialized or has no active liquidity");
+  }
+}
+
+async function quoteV4EthUsdc(
+  provider: JsonRpcProvider, tokenIn: string, tokenOut: string, amountIn: bigint, blockNumber: number,
+): Promise<bigint> {
+  const wethToUsdc = tokenIn.toLowerCase() === ETHEREUM_ADDRESSES.weth.toLowerCase()
+    && tokenOut.toLowerCase() === ETHEREUM_ADDRESSES.usdc.toLowerCase();
+  const usdcToWeth = tokenIn.toLowerCase() === ETHEREUM_ADDRESSES.usdc.toLowerCase()
+    && tokenOut.toLowerCase() === ETHEREUM_ADDRESSES.weth.toLowerCase();
+  if (!wethToUsdc && !usdcToWeth) throw new Error("Uniswap V4 adapter currently supports the native ETH/USDC hook pool only");
+  if (amountIn >= (1n << 128n)) throw new Error("Uniswap V4 quote amount exceeds uint128");
+  const quoter = new Contract(ETHEREUM_ADDRESSES.uniswapV4Quoter, V4_QUOTER_ABI, provider);
+  const result = await quoter.quoteExactInputSingle.staticCall({
+    poolKey: getUniswapV4EthUsdcPoolKey(),
+    zeroForOne: wethToUsdc,
+    exactAmount: amountIn,
+    hookData: "0x",
+  }, { blockTag: blockNumber });
+  const output = BigInt(result.amountOut);
+  if (output <= 0n) throw new Error("Uniswap V4 Quoter returned zero output");
+  return output;
 }
 
 async function quoteGasInAsset(
