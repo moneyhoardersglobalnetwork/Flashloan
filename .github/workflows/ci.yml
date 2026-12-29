@@ -29,3 +29,5 @@ jobs:
         run: npm run build
       - name: Enforce read-only dashboard boundary
         run: npm run check:readonly
+      - name: Smoke-check production build artifacts
+        run: npm run check:production
