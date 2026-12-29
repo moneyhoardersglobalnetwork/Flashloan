@@ -1,39 +1,39 @@
-# Ethereum Asset and Venue Expansion Roadmap
+# Ethereum Asset and Venue Roadmap
 
-## Goal
+## Product target
 
-Improve cross-DEX arbitrage discovery on Ethereum Mainnet only. The product is not multi-chain. Base development is finished for this application.
+Ethereum Mainnet only. WETH is the primary flash-loan asset; LINK is the second. USDC is the first intermediate asset. Base development is closed for this application.
 
-## Current baseline
+## Initial working coverage
 
-- Ethereum Mainnet, chain ID 1.
-- Aave V3 active Pool and flash-loan premium read.
-- WETH/USDC cross-venue quote comparison across Uniswap V2 and Uniswap V3.
-- Both route directions are quoted at one pinned block.
-- Indicative net WETH deducts Aave premium and a user-supplied gas-unit ceiling times the RPC fee estimate.
-- The dashboard remains read-only.
+- Aave V3 Ethereum Pool and premium read.
+- WETH/USDC and LINK/USDC cross-venue quotes across Uniswap V2, Uniswap V3 and PancakeSwap V3.
+- Uniswap V3 fee tiers: 100, 500, 3,000, 10,000.
+- PancakeSwap V3 fee tiers: 100, 500, 2,500, 10,000.
+- Same-block quote snapshots and block-hash revalidation.
+- DexScreener market context: USD price, 24h change, pair volume, liquidity and pair links.
+- Fork-only Uniswap V3 two-leg Aave execution harness for local chain 31337.
 
-## Venue expansion sequence
+## Next venue integrations
 
-1. **Uniswap V4** — priority integration. Verify Ethereum PoolManager, Quoter, pool keys, hooks, fee semantics and official deployment records. Build a dedicated read-only adapter; do not reuse V3 assumptions.
-2. **Curve** — select Ethereum stable/correlated pools only where pool-level depth and swap math support meaningful route comparisons.
-3. **Balancer** — evaluate weighted and stable pool quote semantics and vault deployment; require pool-specific tests.
-4. **PancakeSwap V3** — verify official Ethereum deployments and meaningful WETH/stablecoin pool depth before enabling.
-5. **Other venues** — add only when measured route-level liquidity and volume provide incremental coverage.
+1. Uniswap V4: discover WETH/USDC, LINK/USDC and WETH/LINK pool keys including fee, tick spacing and hook address; query StateView for initialized pools and use the official Quoter. Reject unsupported hooks explicitly.
+2. Curve: enumerate Ethereum pools and coin indices; add typed get_dy-style quotes per pool family; focus on stable/correlated pairs and verify depth.
+3. Balancer: enumerate Vault pools and tokens; implement pool-ID-aware queryBatchSwap/quote support with exact pool specialization and pinned block.
+4. PancakeSwap execution: build and fork-test a typed Pancake V3 adapter. Do not reuse Uniswap router ABI assumptions without verifying exact router semantics.
+5. Route graph: support WETH, LINK and selected stable/intermediate assets with address/decimals metadata, max-hop limits and explainable unavailable reasons.
 
-## Asset registry
+## Asset validation
 
-Start with WETH, USDC, USDT, WBTC, cbBTC and wstETH as research candidates, not an allowlist. Verify each Ethereum contract address, decimals, token behavior, Aave reserve/flash-loan availability, venue pool depth, and price-feed provenance before enabling a route. No symbol-only token identity.
+WETH and LINK are both 18-decimal assets. Before enabling a borrowed asset, read Aave reserve configuration, flashLoanEnabled bit, Pool token balance, premium and token code at the scan block. The app checks these values dynamically. A positive reserve balance alone is not proof that a flash loan will succeed.
+
+## Execution milestones
+
+- Local mainnet fork only, chain ID 31337.
+- Test WETH and LINK independently against Aave and Uniswap V3.
+- Add cross-DEX execution adapters only after route math, approvals, callbacks, slippage bounds, token behavior, gas and atomic repayment are tested.
+- Add Sepolia only after testnet contract deployments and a dedicated integration suite exist.
+- Mainnet broadcasting remains disabled until an independent audit and explicit release approval.
 
 ## Opportunity quality gates
 
-- Quote all route legs at one pinned block and verify block hash after the scan.
-- Use realistic trade sizes and account for price impact and venue fees.
-- Include Aave premium and conservative gas assumptions.
-- Separate gross return, lender premium, gas, estimated net and missing-cost warnings.
-- Reject stale or incomplete snapshots and preserve explicit unavailable reasons.
-- Do not call a route profitable without full transaction simulation and a complete cost model.
-
-## Explicitly out of scope
-
-No Base, Arbitrum, Polygon or other network expansion. No wallet signing, transaction submission or live execution. Those are not part of the current product direction.
+Quotes must use one pinned block; route legs must account for venue fees and price impact; gas must be denominated in the borrowed asset; Aave premium and available liquidity must be checked; and all missing costs or incomplete routes must be clearly marked. A quote is not a transaction simulation or guarantee of profit.
