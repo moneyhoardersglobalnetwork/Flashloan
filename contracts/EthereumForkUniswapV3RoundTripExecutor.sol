@@ -20,7 +20,7 @@ interface IBoundUniswapV3Adapter {
     ) external returns (uint256 amountOut);
 }
 
-/// @title Ethereum forkUniswapV3RoundTripExecutor
+/// @title EthereumForkUniswapV3RoundTripExecutor
 /// @notice Narrow two-leg, same-venue executor for atomic Aave callback/fork validation.
 /// @dev This is an execution primitive, not an arbitrage strategy. It deliberately
 ///      supports only standard exact-balance ERC-20s and one Uniswap V3 fee tier per leg.
