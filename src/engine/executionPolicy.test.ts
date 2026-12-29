@@ -10,7 +10,10 @@ describe("fork execution policy", () => {
   it("never allows mainnet transaction execution", () => {
     expect(canExecuteOnChain(1, ENGINE)).toBe(false);
   });
-  it("rejects Base and every non-fork chain", () => {\n    expect(canExecuteOnChain(8453, ENGINE)).toBe(false);\n  });\n  it("rejects Sepolia until a separate testnet deployment is configured", () => {
+  it("rejects Base and every non-fork chain", () => {
+    expect(canExecuteOnChain(8453, ENGINE)).toBe(false);
+  });
+  it("rejects Sepolia until a separate testnet deployment is configured", () => {
     expect(canExecuteOnChain(11155111, ENGINE)).toBe(false);
   });
   it("rejects a missing or malformed engine address", () => {
