@@ -53,6 +53,21 @@ try {
             failures.push(`CSS asset has unexpected content type (${contentType}): ${asset}`);
           }
           if (body.byteLength === 0) failures.push(`asset response was empty: ${asset}`);
+
+          if (type === "javascript") {
+            const bundle = new TextDecoder().decode(body);
+            const requiredResearchCopy = [
+              "EXECUTION PATH",
+              "Public research beta",
+              "No wallet signing",
+              "no execution or profit is guaranteed",
+            ];
+            for (const phrase of requiredResearchCopy) {
+              if (!bundle.includes(phrase)) {
+                failures.push(`production JavaScript is missing required read-only disclosure "${phrase}"`);
+              }
+            }
+          }
         }
         ready = true;
         break;
