@@ -10,7 +10,7 @@ Ethereum Mainnet (chain ID 1) is the only market-data and quote-discovery networ
 | Uniswap V3 QuoterV2 | 0x61fFE014bA17989E743c5F6cB21bF9697530B21e | Direct read-only route quotes |
 | Uniswap V3 SwapRouter02 | 0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45 | Local fork execution adapter only |
 | Uniswap V4 PoolManager | 0x000000000004444c5dc75cB358380D2e3dE08A90 | Pool discovery integration pending |
-| Uniswap V4 Quoter | 0x99bd42B2B22e531f283b7F8a86dFf631EB16A9D1 | Pool-key-aware quote integration pending |
+| Uniswap V4 Quoter | 0x99bd42B2B22e531f283b7F8a86dFf631EB16A9D1 | ETH/USDC hook quote adapter |\n| Uniswap V4 StateView | 0x7ffe42c4a5deea5b0fec41c94c136cf115597227 | Pool state/liquidity read |\n| Uniswap V4 VolatilePairHook | 0x000022Ec4eBD6b12294396E852E4C3876b253Cc0 | ETH/USDC pool hook |
 | PancakeSwap V3 Factory | 0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865 | Pool discovery and quote adapter |
 | PancakeSwap V3 QuoterV2 | 0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997 | Direct read-only route quotes |
 | PancakeSwap V3 SwapRouter | 0x1b81D678ffb9C0263b24A97847620C99d213eB14 | Execution adapter not yet integrated |
@@ -30,7 +30,7 @@ Ethereum Mainnet (chain ID 1) is the only market-data and quote-discovery networ
 - Uniswap V2: quote calls active.
 - Uniswap V3: quote calls active at 100, 500, 3,000 and 10,000 fee tiers.
 - PancakeSwap V3: quote calls active at 100, 500, 2,500 and 10,000 fee tiers.
-- Uniswap V4: verified Ethereum PoolManager/Quoter addresses; pool-key and hook discovery still required.
+- Uniswap V4: ETH/USDC VolatilePairHook pool is quoted directly using the official pool key, Quoter and StateView. Published pool ID: 0x98316e8405502774a5d0a0761276b5d26505a8195c1905169864008d5e7a3eea. The pool uses native ETH, so WETH parity and unwrap/rewrap costs must be disclosed.
 - Curve: verified router address; pool registry and per-pool quote adapter still required.
 - Balancer: verified Vault address; pool-ID and pool-specific quote adapter still required.
 
