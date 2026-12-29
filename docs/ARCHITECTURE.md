@@ -1,42 +1,37 @@
-# Technical Architecture
+# FlashLoan Architecture — Ethereum L1
 
-## Product boundary
+## Product focus
 
-FlashLoan is an **Ethereum-mainnet-only, read-only arbitrage research dashboard**. Chain ID 1 is checked by the browser quote engine. Base development is finished for this application; no other network is an active product target.
+FlashLoan is an Ethereum Mainnet liquidity and arbitrage terminal. WETH is the primary borrowed asset; LINK is the secondary asset. USDC is the first intermediate routing asset. Base development is finished for this application.
 
-The current scanner compares WETH → USDC → WETH routes across Uniswap V2 and Uniswap V3 at one pinned Ethereum block and reads the active Aave V3 Pool premium. It is an off-chain quote research tool, not an atomic transaction simulator or trading system.
+## Market-data and quote plane
 
-## Off-chain dashboard
+- React/Vite/TypeScript UI with a high-contrast trading-terminal layout.
+- DexScreener token-pair API supplies WETH and LINK market context: USD price, 24-hour change, volume, tracked liquidity, FDV/market-cap where available, and pair links. These are off-chain observations and may aggregate overlapping pools.
+- Ethereum JSON-RPC reads use a pinned block and verify its hash again after quote collection.
+- Aave V3 PoolAddressesProvider resolves the active Pool. The scanner reads the flash-loan premium, reserve flashLoanEnabled configuration bit, and the ERC-20 balance held by the Pool for the selected asset.
+- Uniswap V2 Router02, Uniswap V3 QuoterV2 and PancakeSwap V3 QuoterV2 quote WETH/USDC or LINK/USDC legs across venue pairs and supported fee tiers.
+- For LINK routes, ETH-denominated gas is converted into LINK using direct WETH/LINK quotes at the same block. If conversion cannot be established, the LINK net estimate is withheld.
+- Unavailable pools and fee tiers are explicit; missing quotes are never treated as zero-cost paths.
 
-- React, Vite and TypeScript provide a light-only responsive dashboard.
-- ethers v6 provides read-only JSON-RPC access.
-- The Ethereum network guard rejects any chain ID other than 1.
-- Aave V3 PoolAddressesProvider resolves the active Pool at the scan block; the dashboard reads FLASHLOAN_PREMIUM_TOTAL.
-- Uniswap V2 Router02 provides getAmountsOut quotes.
-- Uniswap V3 QuoterV2 provides single-hop quotes at supported fee tiers.
-- The scanner compares both venue directions, preserves one block number/hash, rechecks the hash after quote collection, and reports unavailable routes explicitly.
-- Indicative net WETH subtracts the Aave premium and an operator-entered gas-unit ceiling multiplied by the RPC fee estimate.
+## Venue expansion
 
-## Read-only security boundary
+Uniswap V4, Curve and Balancer are represented in the venue workspace but are not yet active direct quote adapters. V4 needs pool-key/hook discovery and Quoter parameter construction. Curve and Balancer need pool-specific route discovery, math and pinned-block quote adapters. Do not label these as quote-enabled until tests pass.
 
-The browser application does not connect an injected wallet, request accounts, request signatures, approve tokens, deploy contracts, build transaction submissions or broadcast transactions. RPC calls are read-only. Browser-visible VITE variables must contain only public read-only endpoints.
+## Wallet and execution plane
 
-## Cost and data limitations
+- Wallet connection uses an injected EIP-1193 provider.
+- Wallet reads can be performed on Ethereum Mainnet.
+- Transaction submission is restricted by a shared execution policy to chain ID 31337, with a valid configured local-fork engine address.
+- The transaction handler repeats the chain-ID check immediately before sending.
+- The first execution strategy is a typed Uniswap V3 two-leg Aave flash-loan route on a local Ethereum mainnet fork.
+- The test engine, adapter and executor contracts hard-revert on any chain other than 31337.
+- Mainnet transaction broadcasting is not enabled. Public testnets are not yet execution-enabled; their deployments and reserve availability need a separate integration suite.
 
-The current estimate includes quoted DEX fees/price impact as reflected in the quote output, Aave premium, and an operator-supplied gas-unit ceiling times the RPC max-fee estimate. It does not include full transaction simulation, private order flow, MEV, failed-transaction costs, gas variance, or guaranteed execution. WETH is treated as 1:1 with ETH only to denominate gas costs.
+## Current cost model
 
-## Next integrations
+The quote estimate subtracts the Aave flash-loan premium and a configurable gas-unit ceiling multiplied by the RPC max-fee estimate. WETH gas is denominated in WETH. LINK gas is converted through a same-block WETH/LINK quote. The model does not include complete transaction simulation, MEV, private order flow, failed-transaction costs, gas variance or every execution risk.
 
-Uniswap V4 requires a dedicated adapter for PoolManager, pool keys, hooks, and quote semantics. Curve and Balancer require pool-specific math and depth checks. PancakeSwap V3 requires verified Ethereum deployments and route-level liquidity evidence. No venue is supported until its official addresses, ABI/version, pool identity, quote semantics, pinned-block behavior, failure modes and tests are reviewed.
+## Security boundary
 
-## Legacy contract artifacts
-
-The original Base-only Aave flash-loan kernel and same-venue executor are legacy prototypes. They are not imported by the dashboard, are not Ethereum-ready, and must not be deployed as part of this product. Any future Ethereum execution path requires a separate contract migration, local Ethereum fork suite, adversarial validation, independent audit and explicit authorization.
-
-## Non-goals
-
-- No Base, Arbitrum, Polygon or multi-chain support.
-- No wallet connection, signing or transaction broadcasting.
-- No live flash-loan execution.
-- No profit guarantee.
-- No automatic admission of tokens or venues based on symbol or headline volume.
+No private keys are stored in the application or VITE environment. Wallet signing occurs only through the connected wallet, and only on local fork chain ID 31337. The fork engine uses an allowlisted Aave lender, token, strategy and Uniswap V3 adapter/pools. These controls are development safeguards, not an audit. Do not use real funds during fork testing. Mainnet execution requires independent audit and explicit release approval.
