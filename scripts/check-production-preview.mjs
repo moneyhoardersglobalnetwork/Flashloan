@@ -34,6 +34,7 @@ try {
         const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map(match => match[1]);
         if (assets.length === 0) failures.push("preview HTML did not reference emitted JS or CSS assets");
 
+        const javascriptBundles = [];
         for (const asset of assets) {
           const url = new URL(asset, origin);
           if (url.origin !== origin) {
@@ -57,26 +58,28 @@ try {
           if (body.byteLength === 0) failures.push(`asset response was empty: ${asset}`);
 
           if (type === "javascript") {
-            const bundle = new TextDecoder().decode(body);
-            const requiredResearchCopy = [
-              "EXECUTION PATH",
-              "Public research beta",
-              "No wallet signing",
-              "no execution or profit is guaranteed",
-              "Base research overview",
-              "Base read-only quote",
-              "Base Aave V3 flash-loan premium",
-              "Base multi-venue opportunity scanner",
-              "Open navigation menu",
-              "Close navigation menu",
-              "aria-controls",
-              "aria-expanded",
-            ];
-            for (const phrase of requiredResearchCopy) {
-              if (!bundle.includes(phrase)) {
-                failures.push(`production JavaScript is missing required read-only disclosure "${phrase}"`);
-              }
-            }
+            javascriptBundles.push(new TextDecoder().decode(body));
+          }
+        }
+
+        const productionJavaScript = javascriptBundles.join("\\n");
+        const requiredResearchCopy = [
+          "EXECUTION PATH",
+          "Public research beta",
+          "No wallet signing",
+          "no execution or profit is guaranteed",
+          "Base research overview",
+          "Base read-only quote",
+          "Base Aave V3 flash-loan premium",
+          "Base multi-venue opportunity scanner",
+          "Open navigation menu",
+          "Close navigation menu",
+          "aria-controls",
+          "aria-expanded",
+        ];
+        for (const phrase of requiredResearchCopy) {
+          if (!productionJavaScript.includes(phrase)) {
+            failures.push(`production JavaScript is missing required read-only disclosure "${phrase}"`);
           }
         }
         ready = true;
