@@ -276,6 +276,12 @@ export async function scanEthereumRoutes(args: {
       ? gasCost
       : await quoteGasInAsset(provider, tokenIn, gasCost, snapshot.blockNumber, [...uniFeeTiers, ...pancakeFeeTiers]);
     const venues: Venue[] = [
+      ...(args.borrowedAsset === "WETH" ? [{
+        name: "Uniswap V4" as const,
+        fee: null,
+        quote: (a: string, b: string, n: bigint) => quoteV4EthUsdc(provider, a, b, n, snapshot.blockNumber),
+      }] : []),
+
       { name: "Uniswap V2", fee: null, quote: (a, b, n) => quoteV2(provider, a, b, n, snapshot.blockNumber) },
       ...uniFeeTiers.map(fee => ({
         name: "Uniswap V3" as const, fee,
@@ -288,6 +294,13 @@ export async function scanEthereumRoutes(args: {
     ];
     const candidates: EthereumRouteCandidate[] = [];
     const unavailable: string[] = [];
+    if (args.borrowedAsset === "WETH") {
+      try {
+        await readUniswapV4EthUsdcPool(provider, snapshot.blockNumber);
+      } catch (error) {
+        unavailable.push(`Uniswap V4 ETH/USDC pool: ${summarizeEthereumError(error)}`);
+      }
+    }
     const attempts: Array<{ buy: Venue; sell: Venue }> = [];
     for (const buy of venues) for (const sell of venues) {
       if (buy.name !== sell.name || (buy.name === "Uniswap V3" && buy.fee !== sell.fee)) attempts.push({ buy, sell });
