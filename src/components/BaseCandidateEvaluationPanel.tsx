@@ -250,11 +250,11 @@ export default function BaseCandidateEvaluationPanel({ candidate, borrowedAmount
       <div className="quote-fields">
         <label className="quote-field quote-field-wide">
           <span>Base ETH/USD feed address (native gas valuation)</span>
-          <input value={nativeFeed} disabled={loading} onChange={event => { setNativeFeed(event.target.value); setResult(null); setBatchResult(null); setError(""); }} placeholder="Enter feed address and verify its asset pair" spellCheck={false}/>
+          <input value={nativeFeed} disabled={loading} onChange={event => { setNativeFeed(event.target.value); setFeedMetadata(null); setResult(null); setBatchResult(null); setError(""); }} placeholder="Enter feed address and verify its asset pair" spellCheck={false}/>
         </label>
         <label className="quote-field quote-field-wide">
           <span>Profit-token USD feed address (must price WETH)</span>
-          <input value={profitFeed} disabled={loading} onChange={event => { setProfitFeed(event.target.value); setResult(null); setBatchResult(null); setError(""); }} placeholder="Enter verified official feed address" spellCheck={false}/>
+          <input value={profitFeed} disabled={loading} onChange={event => { setProfitFeed(event.target.value); setFeedMetadata(null); setResult(null); setBatchResult(null); setError(""); }} placeholder="Enter verified official feed address" spellCheck={false}/>
         </label>
         <label className="quote-field">
           <span>Native gas-token feed max age (seconds)</span>
