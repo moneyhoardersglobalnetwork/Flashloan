@@ -2,12 +2,12 @@
 
 ## Product target
 
-Ethereum Mainnet only. WETH is the primary flash-loan asset; LINK is the second. USDC is the first intermediate asset. Base development is closed for this application.
+Ethereum Mainnet only. WETH is the primary flash-loan asset; LINK is the second. USDC and the opposite core asset (WETH/LINK) are the initial intermediate routes. Base development is closed for this application.
 
 ## Initial working coverage
 
 - Aave V3 Ethereum Pool and premium read.
-- WETH/USDC and LINK/USDC cross-venue quotes across Uniswap V2, Uniswap V3 and PancakeSwap V3.
+- WETH/USDC, LINK/USDC and direct WETH/LINK cross-venue quotes across Uniswap V2, Uniswap V3 and PancakeSwap V3.
 - Uniswap V3 fee tiers: 100, 500, 3,000, 10,000.
 - PancakeSwap V3 fee tiers: 100, 500, 2,500, 10,000.
 - Same-block quote snapshots and block-hash revalidation.
