@@ -6,6 +6,7 @@ import {
   formatUsdc,
   formatWeth,
   scanEthereumV2V3Routes,
+  summarizeEthereumError,
   type EthereumScanResult,
 } from "./engine/ethereumResearch";
 
@@ -33,7 +34,7 @@ export default function App() {
       setResult(next);
       setLastScanned(new Date().toLocaleTimeString());
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Ethereum scan failed");
+      setError(summarizeEthereumError(cause));
     } finally {
       setLoading(false);
     }
