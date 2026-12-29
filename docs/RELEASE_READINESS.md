@@ -32,7 +32,8 @@ Required before release:
 - Verify that browser-exposed environment variables contain only public read-only RPC URLs; no API secrets, private keys, or signer credentials.
 - Confirm a fresh deployment with `VITE_BASE_READ_RPC_URL` unset displays actionable setup guidance rather than a misleading connected/healthy state; entering a public read-only Base endpoint enables read actions without a wallet. Confirm the configured endpoint is browser-visible and contains no credentials or signing secrets.
 - Confirm the hosted build has no transaction-writing path or wallet-signing dependency.
-- Publish a visible research-only / not financial advice / no execution guarantee notice and a support/contact path.
+- Publish a visible research-only / not financial advice / no execution guarantee notice.
+- [x] Publish a public support path through the [GitHub issue tracker](https://github.com/moneyhoardersglobalnetwork/Flashloan/issues); remind reporters not to post credentials or sensitive personal information.
 
 ### Track B — Testnet execution
 
