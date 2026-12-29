@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import BaseQuotePanel from "./components/BaseQuotePanel";
 import BaseAavePremiumPanel from "./components/BaseAavePremiumPanel";
@@ -32,14 +32,14 @@ function App() {
   const [notice, setNotice] = useState("Public read-only research preview · no wallet connected");
   const [mobileNav, setMobileNav] = useState(false);
 
-  const visible = useMemo(() => opportunities.filter(o =>
+  useEffect(() => {\n    if (!mobileNav) return;\n    const closeOnEscape = (event: KeyboardEvent) => {\n      if (event.key === "Escape") setMobileNav(false);\n    };\n    window.addEventListener("keydown", closeOnEscape);\n    return () => window.removeEventListener("keydown", closeOnEscape);\n  }, [mobileNav]);\n\n  const visible = useMemo(() => opportunities.filter(o =>
     (strategy === "All strategies" || o.strategy === strategy) &&
     (chain === "All networks" || o.chain === chain)
   ), [opportunities, strategy, chain]);
 
   return <div className="app-shell">
-    <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
-      <div className="brand"><div className="brand-mark"><Zap size={19} fill="currentColor" /></div><div><b>flash<span>loan</span></b><small>RESEARCH CONSOLE</small></div><button className="mobile-close" onClick={() => setMobileNav(false)}><X size={18}/></button></div>
+    <aside id="workspace-navigation" className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
+      <div className="brand"><div className="brand-mark"><Zap size={19} fill="currentColor" /></div><div><b>flash<span>loan</span></b><small>RESEARCH CONSOLE</small></div><button className="mobile-close" type="button" aria-label="Close navigation menu" onClick={() => setMobileNav(false)}><X size={18}/></button></div>
       <div className="workspace"><div className="workspace-icon"><Layers3 size={16}/></div><div><b>MHGN Treasury</b><small>Research workspace</small></div><ChevronDown size={15}/></div>
       <div className="nav-label">WORKSPACE</div>
       <nav>
@@ -62,7 +62,7 @@ function App() {
 
     <main className="main">
       <header className="topbar">
-        <div className="top-left"><button className="mobile-menu" onClick={() => setMobileNav(true)}><Menu size={20}/></button><div className="crumb">Workspace <span>/</span> <b>Overview</b></div></div>
+        <div className="top-left"><button className="mobile-menu" type="button" aria-label="Open navigation menu" aria-controls="workspace-navigation" aria-expanded={mobileNav} onClick={() => setMobileNav(true)}><Menu size={20}/></button><div className="crumb">Workspace <span>/</span> <b>Overview</b></div></div>
         <div className="top-actions"><div className="env-pill"><span/> PUBLIC READ-ONLY PREVIEW</div><button className="icon-btn" aria-label="Search unavailable in public beta" disabled><Search size={17}/></button><button className="icon-btn" aria-label="Notifications unavailable in public beta" disabled><Bell size={17}/><i/></button><div className="top-avatar">MH</div></div>
       </header>
 
