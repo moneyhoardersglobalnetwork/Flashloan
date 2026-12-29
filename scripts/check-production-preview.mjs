@@ -64,18 +64,16 @@ try {
 
         const productionJavaScript = javascriptBundles.join("\\n");
         const requiredResearchCopy = [
-          "EXECUTION PATH",
           "Read-only research beta",
-          "No wallet signing",
-          "no execution or profit is guaranteed",
+          "No wallet connection",
           "Ethereum arbitrage, made clearer.",
           "Cross-DEX route scanner",
           "Aave V3",
           "Uniswap V2 versus Uniswap V3",
-          "Open navigation menu",
-          "Close navigation menu",
-          "aria-controls",
-          "aria-expanded",
+          "Ethereum only",
+          "Base development is finished",
+          "no complete atomic transaction",
+          "transaction broadcasting",
         ];
         for (const phrase of requiredResearchCopy) {
           if (!productionJavaScript.includes(phrase)) {
