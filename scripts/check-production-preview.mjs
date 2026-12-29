@@ -25,10 +25,10 @@ try {
       const response = await fetch(origin);
       if (response.ok) {
         const html = await response.text();
-        if (!html.includes("<title>FlashLoan | Ethereum Arbitrage Research</title>")) {
+        if (!html.includes("<title>FlashLoan | Ethereum Liquidity Terminal</title>")) {
           failures.push("preview server did not serve the expected research-console HTML");
         }
-        if (!/read-only/i.test(html)) failures.push("preview HTML is missing the read-only description");
+        if (!/fork-only execution controls/i.test(html)) failures.push("preview HTML is missing the fork-first execution description");
         if (!/<meta\s+name=["']viewport["']/i.test(html)) failures.push("preview HTML is missing the responsive viewport declaration");
         if (!/<div\s+id=["']root["']\s*>/i.test(html)) failures.push("preview HTML is missing the React root mount element");
         const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map(match => match[1]);
@@ -64,20 +64,20 @@ try {
 
         const productionJavaScript = javascriptBundles.join("\\n");
         const requiredResearchCopy = [
-          "Read-only research beta",
-          "No wallet connection",
-          "Ethereum arbitrage,",
-          "Cross-DEX route scanner",
+          "Find the spread.",
+          "WETH",
+          "LINK",
+          "PancakeSwap V3",
+          "Uniswap V4",
+          "Connect wallet",
+          "Fork execution",
+          "Mainnet transaction broadcasting remains disabled",
           "Aave V3",
-          "Uniswap V2 versus Uniswap V3",
-          "Ethereum only",
-          "Base development is finished",
-          "complete atomic transaction",
-          "transaction broadcasting",
+          "DexScreener",
         ];
         for (const phrase of requiredResearchCopy) {
           if (!productionJavaScript.includes(phrase)) {
-            failures.push(`production JavaScript is missing required read-only disclosure "${phrase}"`);
+            failures.push(`production JavaScript is missing required terminal UI content "${phrase}"`);
           }
         }
         ready = true;
