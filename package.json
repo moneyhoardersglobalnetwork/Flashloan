@@ -21,7 +21,7 @@
     "check:execution-boundary": "node scripts/check-execution-boundary.mjs",
     "test:fork:ethereum": "node scripts/run-hardhat-ethereum-fork.mjs test test/EthereumForkFlashLoan.smoke.ts",
     "contracts:node:ethereum": "node scripts/run-hardhat-ethereum-fork.mjs node --hostname 127.0.0.1",
-    "deploy:fork:ethereum": "node scripts/run-hardhat-ethereum-fork.mjs run scripts/deploy-ethereum-fork.ts --network hardhat"
+    "deploy:fork:ethereum": "node scripts/run-hardhat-ethereum-fork.mjs run scripts/deploy-ethereum-fork.ts --network localhost"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
