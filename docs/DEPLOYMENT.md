@@ -65,7 +65,7 @@ After deployment, use the exact public URL and verify:
 - Quote freshness, pinned-block provenance, oracle assumptions, gas assumptions, Base L1 fee exclusion, and research disclaimers remain visible.
 - No browser request or delivered asset contains a private credential or signing secret.
 
-The automated `check:production` script checks built HTML metadata and local asset integrity. The `check:production:preview` script starts Vite's production preview server and verifies that the HTML and every referenced local JS/CSS asset are served successfully over HTTP. These are CI smoke checks, not a browser interaction test, penetration test, or security audit. Complete the manual review in [the operations runbook](./READ_ONLY_BETA_OPERATIONS.md).
+The automated `check:production` script checks built HTML metadata and local asset integrity. The `check:production:preview` script starts Vite's production preview server and verifies that the HTML and every referenced local JS/CSS asset are served successfully over HTTP. CI runs the full validation suite on Linux and also runs the dashboard build, read-only guard, and production smoke checks on Windows to catch developer-platform path and process differences. These are CI smoke checks, not a browser interaction test, penetration test, or security audit. Complete the manual review in [the operations runbook](./READ_ONLY_BETA_OPERATIONS.md).
 
 ## Rollback
 
