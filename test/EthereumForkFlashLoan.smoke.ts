@@ -4,7 +4,8 @@ import {
   deployEthereumForkContracts,
   ETHEREUM_FORK_ADDRESSES,
   ETHEREUM_V3_STRATEGY_ID,
-} from "../scripts/deploy-ethereum-fork-contracts";\nimport { ETHEREUM_ADDRESSES, getUniswapV4EthUsdcPoolId } from "../src/engine/ethereumResearch";
+} from "../scripts/deploy-ethereum-fork-contracts";
+import { ETHEREUM_ADDRESSES, getUniswapV4EthUsdcPoolId } from "../src/engine/ethereumResearch";
 
 const forkSuite = process.env.ETHEREUM_FORK_MODE === "1" && process.env.ETHEREUM_FORK_RPC_URL ? describe : describe.skip;
 
