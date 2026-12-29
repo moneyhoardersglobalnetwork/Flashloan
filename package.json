@@ -18,8 +18,7 @@
     "clean": "hardhat clean",
     "check:readonly": "node scripts/check-read-only-dashboard.mjs",
     "check:production": "node scripts/check-production-build.mjs",
-    "check:production:preview": "node scripts/check-production-preview.mjs",
-    "test:fork:ethereum": "hardhat test test/EthereumMainnetFork.smoke.ts"
+    "check:production:preview": "node scripts/check-production-preview.mjs"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
