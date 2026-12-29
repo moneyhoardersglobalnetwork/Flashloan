@@ -81,3 +81,4 @@ Never respond to a read-only beta incident by enabling transaction signing or ex
 ## Provider-specific configuration
 
 Provider-specific configuration is intentionally omitted until a hosting provider is selected. Before adding a provider manifest or workflow, confirm the provider, project ownership, deployment target, domain, environment-variable handling, preview-deployment policy, and rollback procedure with the project owner.
+\n\n## Mobile navigation accessibility\n\nThe responsive sidebar exposes an explicitly named open and close control, reports its expanded state and controlled navigation region, and closes when the Escape key is pressed. The production HTTP preview smoke check verifies the accessible control labels are present in the shipped JavaScript bundle.\n
