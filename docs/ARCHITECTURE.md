@@ -10,7 +10,7 @@ FlashLoan is an Ethereum Mainnet liquidity and arbitrage terminal. WETH is the p
 - DexScreener token-pair API supplies WETH and LINK market context: USD price, 24-hour change, volume, tracked liquidity, FDV/market-cap where available, and pair links. These are off-chain observations and may aggregate overlapping pools.
 - Ethereum JSON-RPC reads use a pinned block and verify its hash again after quote collection.
 - Aave V3 PoolAddressesProvider resolves the active Pool. The scanner reads the flash-loan premium, reserve flashLoanEnabled configuration bit, and the ERC-20 balance held by the Pool for the selected asset.
-- Uniswap V2 Router02, Uniswap V3 QuoterV2 and PancakeSwap V3 QuoterV2 quote WETH/USDC or LINK/USDC legs across venue pairs and supported fee tiers.
+- Uniswap V2 Router02, Uniswap V3 QuoterV2 and PancakeSwap V3 QuoterV2 quote WETH/USDC, LINK/USDC and direct WETH/LINK legs across discovered venue pairs and supported fee tiers.
 - For LINK routes, ETH-denominated gas is converted into LINK using direct WETH/LINK quotes at the same block. If conversion cannot be established, the LINK net estimate is withheld.
 - Unavailable pools and fee tiers are explicit; missing quotes are never treated as zero-cost paths.
 
