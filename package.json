@@ -20,7 +20,8 @@
     "test:fork:uniswap": "hardhat test test/BaseUniswapFork.smoke.ts",
     "test:fork:aerodrome": "hardhat test test/BaseAerodromeFork.smoke.ts",
     "test:fork:all": "hardhat test test/BaseAaveFork.smoke.ts test/BaseUniswapFork.smoke.ts test/BaseAerodromeFork.smoke.ts",
-    "check:readonly": "node scripts/check-read-only-dashboard.mjs"
+    "check:readonly": "node scripts/check-read-only-dashboard.mjs",
+    "check:production": "node scripts/check-production-build.mjs"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
