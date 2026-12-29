@@ -1,0 +1,57 @@
+name: FlashLoan CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+      - name: Verify toolchain
+        run: |
+          node --version
+          npm --version
+      - name: Install dependencies (including platform binaries)
+        run: npm ci --include=optional --no-audit --no-fund
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Compile contracts
+        run: npm run contracts:compile
+      - name: Run Hardhat tests
+        run: npm test
+      - name: Build dashboard
+        run: npm run build
+      - name: Enforce read-only dashboard boundary
+        run: npm run check:readonly
+      - name: Smoke-check production build artifacts
+        run: npm run check:production
+      - name: Smoke-test production preview over HTTP
+        run: npm run check:production:preview
+
+  windows-preview:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+      - name: Verify Windows toolchain
+        run: |
+          node --version
+          npm --version
+      - name: Install dependencies
+        run: npm ci --include=optional --no-audit --no-fund
+      - name: Build dashboard
+        run: npm run build
+      - name: Enforce read-only dashboard boundary
+        run: npm run check:readonly
+      - name: Smoke-check production build artifacts
+        run: npm run check:production
+      - name: Smoke-test production preview over HTTP
+        run: npm run check:production:preview

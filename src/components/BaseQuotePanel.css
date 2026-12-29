@@ -1,0 +1,46 @@
+.base-quote-panel{margin:0 0 15px}
+.quote-readonly-tag{border:1px solid #31544a;background:#10251f;color:#73d9b2;border-radius:5px;padding:5px 8px;font-size:8px;font-weight:700;letter-spacing:1px}
+.quote-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:17px}
+.quote-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.quote-field-wide{grid-column:span 2}
+.quote-field>span{font-size:9px;color:#909bb1;font-weight:600}
+.quote-field input,.quote-field select{width:100%;min-width:0;border:1px solid #2a3549;border-radius:6px;background:#0b1422;color:#dce3f2;padding:9px 10px;font:10px 'DM Sans',sans-serif;outline:none}
+.quote-field input:focus,.quote-field select:focus{border-color:#8588ff;box-shadow:0 0 0 2px #8588ff22}
+.quote-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+.quote-actions>span{font-size:9px;color:#7e8aa1}
+.quote-error{color:#ff9b91;background:#301d27;border:1px solid #603342;border-radius:6px;padding:9px 11px;font-size:10px}
+.quote-result{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,1.5fr);gap:15px;margin-top:15px;padding:13px;background:#0c1726;border:1px solid #293650;border-radius:7px}
+.quote-output small,.quote-output span{display:block;color:#8592aa;font-size:8px;letter-spacing:.7px}
+.quote-output strong{display:block;font:600 21px 'Space Grotesk';margin:5px 0;color:#8fe0bd;overflow-wrap:anywhere}
+.quote-output span{letter-spacing:0}
+.quote-metadata{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:center}
+.quote-metadata span{font-size:9px;color:#aeb9cc;overflow-wrap:anywhere}
+.quote-metadata b{color:#71809a;font-weight:600;margin-right:4px}
+.quote-disclaimer{margin:13px 0 0;color:#78869e;font-size:9px;line-height:1.6}
+@media(max-width:760px){.quote-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.quote-field-wide{grid-column:span 2}.quote-result{grid-template-columns:1fr}.quote-metadata{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.quote-actions{align-items:flex-start;flex-direction:column}.quote-metadata{grid-template-columns:1fr}}
+
+.cross-venue-panel{margin:0 0 15px}
+.cross-venue-result{margin-top:15px;padding:13px;background:#0c1726;border:1px solid #293650;border-radius:7px}
+.cross-venue-legs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cross-venue-legs>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.cross-venue-legs small,.cross-venue-return small{font-size:8px;color:#8491a9;letter-spacing:.7px}
+.cross-venue-legs b{font:600 16px 'Space Grotesk';color:#dce5f5;overflow-wrap:anywhere}
+.cross-venue-legs span,.cross-venue-return span{font-size:9px;color:#8997ad;overflow-wrap:anywhere}
+.cross-venue-return{display:flex;flex-direction:column;gap:5px;border-top:1px solid #27344a;margin-top:12px;padding-top:12px}
+.cross-venue-return strong{font:600 20px 'Space Grotesk';color:#9bdcba;overflow-wrap:anywhere}
+@media(max-width:520px){.cross-venue-legs{grid-template-columns:1fr}}
+
+.cross-venue-summary{display:flex;flex-wrap:wrap;gap:10px 18px;color:#8795aa;font-size:9px}
+.cross-venue-summary b{color:#dce5f5}
+.cross-venue-candidates{display:grid;gap:8px;margin-top:12px}
+.cross-venue-candidate{padding:10px 11px;border:1px solid #293650;border-radius:6px;background:#101d2e;min-width:0}
+.cross-venue-candidate-title{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#dce5f5;font-size:10px}
+.cross-venue-candidate-title span,.cross-venue-candidate>small,.cross-venue-candidate-return span{color:#8795aa;font-size:8px;overflow-wrap:anywhere}
+.cross-venue-candidate>small{display:block;margin-top:7px}
+.cross-venue-candidate-return{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:7px}
+.cross-venue-candidate-return strong{font:600 15px 'Space Grotesk';color:#9bdcba;overflow-wrap:anywhere}
+.cross-venue-failures{margin-top:12px;color:#b7c2d5;font-size:9px}
+.cross-venue-failures summary{cursor:pointer}
+.cross-venue-failures p{overflow-wrap:anywhere;color:#9aa7bb}
+.cross-venue-block{display:block;margin-top:10px;color:#71809a;font-size:8px;overflow-wrap:anywhere}
