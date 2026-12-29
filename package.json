@@ -18,7 +18,10 @@
     "clean": "hardhat clean",
     "check:production": "node scripts/check-production-build.mjs",
     "check:production:preview": "node scripts/check-production-preview.mjs",
-    "check:execution-boundary": "node scripts/check-execution-boundary.mjs"
+    "check:execution-boundary": "node scripts/check-execution-boundary.mjs",
+    "test:fork:ethereum": "hardhat test test/EthereumForkFlashLoan.smoke.ts",
+    "contracts:node:ethereum": "hardhat node --hostname 127.0.0.1",
+    "deploy:fork:ethereum": "hardhat run scripts/deploy-ethereum-fork.ts --network hardhat"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
