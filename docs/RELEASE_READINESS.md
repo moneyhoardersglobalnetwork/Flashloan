@@ -8,7 +8,7 @@ FlashLoan is an Ethereum Mainnet market-data and arbitrage research terminal foc
 
 - DexScreener market context for WETH and LINK.
 - Aave V3 Ethereum Pool discovery, flash-loan premium, reserve flashLoanEnabled flag and available token balance.
-- Uniswap V2, Uniswap V3 and PancakeSwap V3 pinned-block quotes through USDC.
+- Uniswap V2, Uniswap V3, Uniswap V4 ETH/USDC volatile-hook and PancakeSwap V3 pinned-block quotes through USDC.
 - WETH- and LINK-denominated route estimates, with LINK gas converted from WETH using same-block quotes.
 - Injected wallet connection.
 - Local Ethereum mainnet fork (chain ID 31337) execution policy and a first Uniswap V3 two-leg Aave flash-loan execution harness.
@@ -41,8 +41,8 @@ Mainnet transaction broadcasting is disabled. No production engine address is co
 
 ## Venue status
 
-Direct quote adapters: Uniswap V2, Uniswap V3, PancakeSwap V3.
-Pool discovery / adapter work pending: Uniswap V4, Curve, Balancer.
+Direct quote adapters: Uniswap V2, Uniswap V3, Uniswap V4 ETH/USDC hook pool, PancakeSwap V3.
+Pool discovery / adapter work pending: additional Uniswap V4 LINK pools, Curve, Balancer.
 PancakeSwap execution adapter is not yet implemented. The initial fork executor is Uniswap V3-only.
 
 ## Known limitations
