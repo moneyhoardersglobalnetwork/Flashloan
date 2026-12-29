@@ -11,10 +11,10 @@ if (!existsSync(indexPath)) {
 } else {
   const html = await readFile(indexPath, "utf8");
   if (!/<title>FlashLoan \| Ethereum Arbitrage Research<\/title>/.test(html)) {
-    failures.push("production HTML is missing the expected FlashLoan Ethereum research-console title");
+    failures.push("production HTML is missing the expected FlashLoan Ethereum terminal title");
   }
-  if (!/<meta name="description" content="[^"]*read-only[^"]*"/i.test(html)) {
-    failures.push("production HTML is missing its read-only research description");
+  if (!/<meta name="description" content="[^"]*fork-only execution controls[^"]*"/i.test(html)) {
+    failures.push("production HTML is missing its fork-first execution description");
   }
   const assetPaths = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map(match => match[1]);
   if (assetPaths.length === 0) failures.push("production HTML does not reference any emitted JS or CSS assets");
@@ -54,5 +54,5 @@ if (failures.length) {
   for (const failure of failures) console.error(` - ${failure}`);
   process.exitCode = 1;
 } else {
-  console.log("Production build smoke check passed: research-console HTML and all referenced local JS/CSS assets are present.");
+  console.log("Production build smoke check passed: Ethereum terminal HTML and all referenced local JS/CSS assets are present.");
 }
