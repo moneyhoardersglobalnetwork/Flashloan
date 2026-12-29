@@ -57,6 +57,17 @@ function premiumFor(amount: bigint, premiumBps: bigint): bigint {
   return (amount * premiumBps + 5_000n) / 10_000n;
 }
 
+export function summarizeEthereumError(cause: unknown): string {
+  const raw = cause instanceof Error ? cause.message : "Ethereum read request failed";
+  const safe = raw
+    .replace(/https?:\\/\\/[^\\s"'<>]+/gi, "[RPC endpoint]")
+    .replace(/((?:api[_-]?key|apikey|token|secret|project[_-]?id)=)[^&\\s]+/gi, "$1[redacted]")
+    .replace(/Bearer\\s+[A-Za-z0-9._~-]+/gi, "Bearer [redacted]")
+    .replace(/\\s+/g, " ")
+    .trim();
+  return safe.length > 240 ? safe.slice(0, 237) + "..." : safe || "Ethereum read request failed";
+}
+
 async function readSnapshot(provider: JsonRpcProvider): Promise<EthereumSnapshot> {
   const network = await provider.getNetwork();
   if (network.chainId !== ETHEREUM_CHAIN_ID) {
@@ -65,6 +76,10 @@ async function readSnapshot(provider: JsonRpcProvider): Promise<EthereumSnapshot
   const blockNumber = await provider.getBlockNumber();
   const block = await provider.getBlock(blockNumber);
   if (!block?.hash) throw new Error("Could not resolve the current Ethereum block");
+  const blockAgeSeconds = Math.floor(Date.now() / 1000) - block.timestamp;
+  if (blockAgeSeconds > 60 || blockAgeSeconds < -15) {
+    throw new Error(`Ethereum RPC returned a stale or future block timestamp (${blockAgeSeconds}s)`);
+  }
 
   const providerContract = new Contract(
     ETHEREUM_ADDRESSES.aavePoolAddressesProvider,
@@ -230,7 +245,7 @@ export async function scanEthereumV2V3Routes(args: {
             blockNumber: snapshot.blockNumber,
           });
         } catch (error) {
-          unavailable.push(`${direction} · ${feeTier}: ${error instanceof Error ? error.message : "quote unavailable"}`);
+          unavailable.push(`${direction} · ${feeTier}: ${summarizeEthereumError(error)}`);
         }
       }
     }
