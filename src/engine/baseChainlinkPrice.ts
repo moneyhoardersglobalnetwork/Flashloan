@@ -3,6 +3,7 @@ import { Contract, JsonRpcProvider, getAddress, isAddress } from "ethers";
 export const BASE_CHAIN_ID = 8453;
 const AGGREGATOR_V3_ABI = [
   "function decimals() view returns (uint8)",
+  "function description() view returns (string)",
   "function latestRoundData() view returns (uint80 roundId,int256 answer,uint256 startedAt,uint256 updatedAt,uint80 answeredInRound)",
 ];
 
@@ -35,6 +36,60 @@ export interface BaseChainlinkUsdPrice {
   blockNumber: number;
   blockHash: string;
   blockTimestamp: number;
+}
+
+export interface BaseChainlinkFeedMetadata {
+  chainId: 8453;
+  feedAddress: string;
+  description: string;
+  decimals: number;
+  blockNumber: number;
+  blockHash: string;
+}
+
+/**
+ * Read on-chain Chainlink feed metadata at a pinned Base block.
+ * The description is operator-review evidence only; it does not cryptographically
+ * prove the underlying asset pair or replace official feed-directory verification.
+ */
+export async function readBaseChainlinkFeedMetadata(
+  request: Omit<ReadBaseChainlinkUsdPriceRequest, "roundingMode">,
+): Promise<BaseChainlinkFeedMetadata> {
+  if (!request.rpcUrl.trim()) throw new Error("A Base RPC URL is required");
+  if (!isAddress(request.feedAddress)) throw new Error("Chainlink feed address must be valid");
+  if (request.blockNumber !== undefined && (!Number.isSafeInteger(request.blockNumber) || request.blockNumber < 1)) {
+    throw new RangeError("blockNumber must be a positive safe integer");
+  }
+  const feedAddress = getAddress(request.feedAddress);
+  const provider = new JsonRpcProvider(request.rpcUrl);
+  try {
+    const network = await provider.getNetwork();
+    if (network.chainId !== BigInt(BASE_CHAIN_ID)) {
+      throw new Error(`Expected Base chain ID ${BASE_CHAIN_ID}, received ${network.chainId}`);
+    }
+    const blockNumber = request.blockNumber ?? await provider.getBlockNumber();
+    const block = await provider.getBlock(blockNumber);
+    if (!block?.hash) throw new Error("Unable to resolve the feed metadata block hash");
+    if (await provider.getCode(feedAddress, blockNumber) === "0x") {
+      throw new Error("Chainlink feed has no contract code at the requested block");
+    }
+    const feed = new Contract(feedAddress, AGGREGATOR_V3_ABI, provider);
+    const [descriptionValue, decimalsValue] = await Promise.all([
+      feed.description({ blockTag: blockNumber }),
+      feed.decimals({ blockTag: blockNumber }),
+    ]);
+    const description = String(descriptionValue).trim();
+    const decimals = Number(decimalsValue);
+    if (!description) throw new Error("Chainlink feed description is empty");
+    if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) {
+      throw new Error("Chainlink feed decimals are outside the supported range");
+    }
+    const confirmedBlock = await provider.getBlock(blockNumber);
+    if (confirmedBlock?.hash !== block.hash) throw new Error("Feed metadata block changed during request; discard and retry");
+    return { chainId: BASE_CHAIN_ID, feedAddress, description, decimals, blockNumber, blockHash: block.hash };
+  } finally {
+    await provider.destroy();
+  }
 }
 
 export interface ChainlinkRoundData {
