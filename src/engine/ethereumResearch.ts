@@ -60,10 +60,10 @@ function premiumFor(amount: bigint, premiumBps: bigint): bigint {
 export function summarizeEthereumError(cause: unknown): string {
   const raw = cause instanceof Error ? cause.message : "Ethereum read request failed";
   const safe = raw
-    .replace(/https?:\\/\\/[^\\s"'<>]+/gi, "[RPC endpoint]")
-    .replace(/((?:api[_-]?key|apikey|token|secret|project[_-]?id)=)[^&\\s]+/gi, "$1[redacted]")
-    .replace(/Bearer\\s+[A-Za-z0-9._~-]+/gi, "Bearer [redacted]")
-    .replace(/\\s+/g, " ")
+    .replace(/https?:\/\/[^\s"'<>]+/gi, "[RPC endpoint]")
+    .replace(/((?:api[_-]?key|apikey|token|secret|project[_-]?id)=)[^&\s]+/gi, "$1[redacted]")
+    .replace(/Bearer\s+[A-Za-z0-9._~-]+/gi, "Bearer [redacted]")
+    .replace(/\s+/g, " ")
     .trim();
   return safe.length > 240 ? safe.slice(0, 237) + "..." : safe || "Ethereum read request failed";
 }
