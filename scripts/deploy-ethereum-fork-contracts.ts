@@ -15,7 +15,7 @@ export const ETHEREUM_V3_STRATEGY_ID = ethers.keccak256(
 
 export async function deployEthereumForkContracts() {
   const network = await ethers.provider.getNetwork();
-  if (network.chainId !== 31337n || !process.env.ETHEREUM_FORK_RPC_URL) {
+  if (network.chainId !== 31337n || process.env.ETHEREUM_FORK_MODE !== "1" || !process.env.ETHEREUM_FORK_RPC_URL) {
     throw new Error("Refusing deployment: configure ETHEREUM_FORK_RPC_URL and run on local fork chain ID 31337.");
   }
 
