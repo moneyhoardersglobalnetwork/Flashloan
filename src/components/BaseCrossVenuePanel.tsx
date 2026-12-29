@@ -109,6 +109,7 @@ export default function BaseCrossVenuePanel() {
         </button>
         <span>Checks both venue directions, two fee tiers, and stable/volatile Aerodrome pools.</span>
       </div>
+      {!rpcUrl.trim() && <p className="quote-disclaimer" role="status">Setup required: configure <code>VITE_BASE_READ_RPC_URL</code> in the deployment environment, or paste a public read-only Base RPC endpoint above. Never paste a private key or signing secret. The endpoint is browser-visible.</p>}
       {error && <p className="quote-error" role="alert">{error}</p>}
       {result && (
         <div className="cross-venue-result" aria-live="polite">
