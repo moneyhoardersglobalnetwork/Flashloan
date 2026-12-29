@@ -29,8 +29,8 @@ try {
           failures.push("preview server did not serve the expected research-console HTML");
         }
         if (!/read-only/i.test(html)) failures.push("preview HTML is missing the read-only description");
-        if (!/<meta\\s+name=["']viewport["']/i.test(html)) failures.push("preview HTML is missing the responsive viewport declaration");
-        if (!/<div\\s+id=["']root["']\\s*>/i.test(html)) failures.push("preview HTML is missing the React root mount element");
+        if (!/<meta\s+name=["']viewport["']/i.test(html)) failures.push("preview HTML is missing the responsive viewport declaration");
+        if (!/<div\s+id=["']root["']\s*>/i.test(html)) failures.push("preview HTML is missing the React root mount element");
         const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map(match => match[1]);
         if (assets.length === 0) failures.push("preview HTML did not reference emitted JS or CSS assets");
 
