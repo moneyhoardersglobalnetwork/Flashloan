@@ -33,7 +33,7 @@ interface IFlashLoanStrategyExecutor {
     function execute(address asset, uint256 amount, bytes calldata params) external;
 }
 
-/// @title AaveV3Ethereum forkFlashEngine
+/// @title AaveV3EthereumForkFlashEngine
 /// @notice Single-asset Aave V3 flash-loan receiver for Ethereum fork (chain ID 31337).
 /// @dev This is an execution kernel, not a ready-made arbitrage strategy. Only a
 ///      separately reviewed immutable strategy executor can perform the trade.
