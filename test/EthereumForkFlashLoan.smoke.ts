@@ -4,7 +4,7 @@ import {
   deployEthereumForkContracts,
   ETHEREUM_FORK_ADDRESSES,
   ETHEREUM_V3_STRATEGY_ID,
-} from "../scripts/deploy-ethereum-fork-contracts";
+} from "../scripts/deploy-ethereum-fork-contracts";\nimport { ETHEREUM_ADDRESSES, getUniswapV4EthUsdcPoolId } from "../src/engine/ethereumResearch";
 
 const forkSuite = process.env.ETHEREUM_FORK_MODE === "1" && process.env.ETHEREUM_FORK_RPC_URL ? describe : describe.skip;
 
@@ -42,6 +42,44 @@ forkSuite("Ethereum mainnet fork flash-loan smoke", function () {
       console.log(`asset=${asset} flashLoanEnabled=${enabled} available=${balance}`);
     }
     expect(await pool.FLASHLOAN_PREMIUM_TOTAL()).to.be.greaterThan(0n);
+  });
+
+  it("reads and quotes the official Uniswap V4 ETH/USDC volatile-hook pool", async () => {
+    const poolId = getUniswapV4EthUsdcPoolId();
+    const stateView = new ethers.Contract(
+      ETHEREUM_ADDRESSES.uniswapV4StateView,
+      [
+        "function getSlot0(bytes32 poolId) view returns (uint160 sqrtPriceX96,int24 tick,uint24 protocolFee,uint24 lpFee)",
+        "function getLiquidity(bytes32 poolId) view returns (uint128 liquidity)",
+      ],
+      ethers.provider,
+    );
+    const [slot0, liquidity] = await Promise.all([
+      stateView.getSlot0(poolId),
+      stateView.getLiquidity(poolId),
+    ]);
+    expect(slot0.sqrtPriceX96).to.be.greaterThan(0n);
+    expect(liquidity).to.be.greaterThan(0n);
+
+    const quoter = new ethers.Contract(
+      ETHEREUM_ADDRESSES.uniswapV4Quoter,
+      ["function quoteExactInputSingle(((address currency0,address currency1,uint24 fee,int24 tickSpacing,address hooks) poolKey,bool zeroForOne,uint128 exactAmount,bytes hookData) params) returns (uint256 amountOut,uint256 gasEstimate)"],
+      ethers.provider,
+    );
+    const quote = await quoter.quoteExactInputSingle.staticCall({
+      poolKey: {
+        currency0: ethers.ZeroAddress,
+        currency1: ETHEREUM_ADDRESSES.usdc,
+        fee: 0x800000,
+        tickSpacing: 4,
+        hooks: ETHEREUM_ADDRESSES.uniswapV4VolatileHook,
+      },
+      zeroForOne: true,
+      exactAmount: ethers.parseEther("0.01"),
+      hookData: "0x",
+    });
+    expect(quote.amountOut).to.be.greaterThan(0n);
+    console.log(`Uniswap V4 ETH/USDC quote: ${quote.amountOut} USDC base units at pool ${poolId}`);
   });
 
   it("executes a real Aave callback and Uniswap V3 two-leg swap, then atomically rejects an impossible profit floor", async function () {
