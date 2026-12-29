@@ -2,7 +2,7 @@
 
 ## Target
 
-Operational deployment, smoke-review, environment, and rollback steps for the public research site are documented in [`READ_ONLY_BETA_OPERATIONS.md`](./READ_ONLY_BETA_OPERATIONS.md).
+Operational deployment, smoke-review, environment, and rollback steps for the public research site are documented in [`READ_ONLY_BETA_OPERATIONS.md`](./READ_ONLY_BETA_OPERATIONS.md) and the provider-neutral [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
 The January 1, 2027 target is a **public research / read-only beta**, provided all applicable release checks pass. It is not authorization to deploy contracts, submit transactions, connect a funded signer, or operate a real-money flash-loan strategy.
 
