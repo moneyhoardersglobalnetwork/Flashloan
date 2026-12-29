@@ -80,6 +80,7 @@ export async function deployEthereumForkContracts() {
   for (const [tokenA, tokenB] of [
     [ETHEREUM_FORK_ADDRESSES.weth, ETHEREUM_FORK_ADDRESSES.usdc],
     [ETHEREUM_FORK_ADDRESSES.link, ETHEREUM_FORK_ADDRESSES.usdc],
+    [ETHEREUM_FORK_ADDRESSES.weth, ETHEREUM_FORK_ADDRESSES.link],
   ]) {
     for (const fee of [100, 500, 3000, 10000]) {
       const pool = await factory.getPool(tokenA, tokenB, fee);
