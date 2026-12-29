@@ -4,7 +4,8 @@ import "@nomicfoundation/hardhat-ethers";
 import "@nomicfoundation/hardhat-chai-matchers";
 import "dotenv/config";
 
-const baseForkUrl = process.env.BASE_FORK_RPC_URL;
+const ethereumForkUrl = process.env.ETHEREUM_FORK_RPC_URL;
+const hardhatChainId = ethereumForkUrl ? 31337 : 8453;
 
 const config: HardhatUserConfig = {
   solidity: {
@@ -16,23 +17,13 @@ const config: HardhatUserConfig = {
   },
   networks: {
     hardhat: {
-      chainId: 8453,
-      // Base is an OP Stack chain that Hardhat does not currently recognize
-      // in its built-in fork hardfork history. The forked Base head is
-      // post-Cancun, so explicitly select Cancun for historical fork calls.
-      chains: {
-        8453: {
-          hardforkHistory: {
-            cancun: 0
-          }
-        }
-      },
-      ...(baseForkUrl
+      chainId: hardhatChainId,
+      ...(ethereumForkUrl
         ? {
             forking: {
-              url: baseForkUrl,
-              ...(process.env.BASE_FORK_BLOCK
-                ? { blockNumber: Number(process.env.BASE_FORK_BLOCK) }
+              url: ethereumForkUrl,
+              ...(process.env.ETHEREUM_FORK_BLOCK
+                ? { blockNumber: Number(process.env.ETHEREUM_FORK_BLOCK) }
                 : {})
             }
           }
@@ -45,7 +36,7 @@ const config: HardhatUserConfig = {
     cache: "./cache",
     artifacts: "./artifacts"
   },
-  mocha: { timeout: 120_000 }
+  mocha: { timeout: 180_000 }
 };
 
 export default config;
