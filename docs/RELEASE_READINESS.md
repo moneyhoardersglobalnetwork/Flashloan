@@ -103,3 +103,4 @@ On January 1, release only the scope whose gates are complete. If Track A is not
 - [ ] Unavailable attempts are grouped into provider, venue, snapshot, and other categories, with a per-route category and sanitized reason.
 - [ ] Category labels are documented as best-effort text heuristics, not authoritative root-cause analysis or proof of pool liquidity.
 - [ ] Automated tests cover provider, venue, snapshot, unknown, and aggregate category counts.
+\n\n### Responsive navigation accessibility gate\n\n- [ ] At mobile widths, verify the navigation open/close controls have clear accessible names, the open control reports `aria-expanded` and `aria-controls`, and Escape closes the drawer.\n- [ ] Verify the navigation remains keyboard-operable and does not obscure the page at desktop widths. The production preview smoke check confirms the accessible labels and ARIA attributes are present in the shipped bundle; it is not a full browser-based accessibility audit.\n
