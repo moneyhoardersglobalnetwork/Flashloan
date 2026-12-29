@@ -56,6 +56,7 @@ export interface EthereumSnapshot {
   aavePremiumBps: bigint;
   flashLoanEnabled: boolean;
   availableLiquidity: bigint;
+  reserves: Record<BorrowAsset, { flashLoanEnabled: boolean; availableLiquidity: bigint }>;
 }
 
 export interface EthereumRouteCandidate {
@@ -122,13 +123,26 @@ async function readSnapshot(provider: JsonRpcProvider, asset: string): Promise<E
     throw new Error("The Aave Pool address has no contract code at the selected block");
   }
   const pool = new Contract(aavePool, AAVE_POOL_ABI, provider);
-  const [aavePremiumBps, reserveConfiguration, availableLiquidity] = await Promise.all([
+  const [aavePremiumBps, wethConfiguration, linkConfiguration, wethLiquidity, linkLiquidity] = await Promise.all([
     pool.FLASHLOAN_PREMIUM_TOTAL({ blockTag: blockNumber }),
-    pool.getConfiguration(asset, { blockTag: blockNumber }),
-    new Contract(asset, ERC20_ABI, provider).balanceOf(aavePool, { blockTag: blockNumber }),
+    pool.getConfiguration(ETHEREUM_ADDRESSES.weth, { blockTag: blockNumber }),
+    pool.getConfiguration(ETHEREUM_ADDRESSES.link, { blockTag: blockNumber }),
+    new Contract(ETHEREUM_ADDRESSES.weth, ERC20_ABI, provider).balanceOf(aavePool, { blockTag: blockNumber }),
+    new Contract(ETHEREUM_ADDRESSES.link, ERC20_ABI, provider).balanceOf(aavePool, { blockTag: blockNumber }),
   ]);
-  const configBits = BigInt(reserveConfiguration);
-  const flashLoanEnabled = (configBits & (1n << 63n)) !== 0n;
+  const reserves = {
+    WETH: {
+      flashLoanEnabled: (BigInt(wethConfiguration) & (1n << 63n)) !== 0n,
+      availableLiquidity: BigInt(wethLiquidity),
+    },
+    LINK: {
+      flashLoanEnabled: (BigInt(linkConfiguration) & (1n << 63n)) !== 0n,
+      availableLiquidity: BigInt(linkLiquidity),
+    },
+  };
+  const selectedAsset: BorrowAsset = asset.toLowerCase() === ETHEREUM_ADDRESSES.weth.toLowerCase() ? "WETH" : "LINK";
+  const selectedReserve = reserves[selectedAsset];
+
   const feeData = await provider.getFeeData();
   const maxFeePerGas = feeData.maxFeePerGas ?? feeData.gasPrice;
   if (maxFeePerGas === null) throw new Error("The RPC did not return an Ethereum gas-price estimate");
@@ -142,8 +156,9 @@ async function readSnapshot(provider: JsonRpcProvider, asset: string): Promise<E
     maxFeePerGas,
     aavePool,
     aavePremiumBps: BigInt(aavePremiumBps),
-    flashLoanEnabled,
-    availableLiquidity: BigInt(availableLiquidity),
+    flashLoanEnabled: selectedReserve.flashLoanEnabled,
+    availableLiquidity: selectedReserve.availableLiquidity,
+    reserves,
   };
 }
 
