@@ -226,7 +226,7 @@ export async function scanEthereumRoutes(args: {
     const unavailable: string[] = [];
     const attempts: Array<{ buy: Venue; sell: Venue }> = [];
     for (const buy of venues) for (const sell of venues) {
-      if (buy.name !== sell.name) attempts.push({ buy, sell });
+      if (buy.name !== sell.name || (buy.name === "Uniswap V3" && buy.fee !== sell.fee)) attempts.push({ buy, sell });
     }
 
     let nextAttempt = 0;
