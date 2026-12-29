@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  AbiCoder, BrowserProvider, Contract, formatEther, formatUnits, keccak256, parseUnits, toUtf8Bytes,
+  AbiCoder, BrowserProvider, Contract, formatEther, keccak256, parseUnits, toUtf8Bytes,
 } from "ethers";
 import {
   Activity, ArrowDownRight, ArrowLeftRight, ArrowUpRight, CheckCircle2, CircleAlert,
@@ -33,7 +33,6 @@ const STRATEGY_ID = keccak256(toUtf8Bytes("ethereum-uniswap-v3-round-trip-v1"));
 const ENGINE_ABI = [
   "function startFlashLoan(address asset,uint256 amount,bytes32 strategyId,bytes params,uint256 minProfit,uint256 maxPremium,uint256 deadline) external",
 ];
-const PARAMS_ABI = ["tuple(address intermediateToken,uint24 firstFee,uint24 secondFee,uint256 minIntermediateOut,uint256 minFinalOut,uint256 deadline)"];
 
 const VENUES = [
   { name: "Uniswap V4", tag: "NEXT-GEN LIQUIDITY", state: "POOL DISCOVERY", color: "violet", href: "https://developers.uniswap.org/docs/protocols/v4/deployments", detail: "PoolManager + Quoter verified. Pool-key and hook discovery is the next adapter step.", tvl: "Shared PoolManager" },
@@ -193,11 +192,14 @@ export default function App() {
   useEffect(() => {
     void refreshMarkets();
     void syncWallet();
+    void scan();
+    const marketRefresh = window.setInterval(() => { void refreshMarkets(); }, 30_000);
     const onAccounts = () => { void syncWallet(); };
     const onChain = () => { void syncWallet(); };
     window.ethereum?.on?.("accountsChanged", onAccounts);
     window.ethereum?.on?.("chainChanged", onChain);
     return () => {
+      window.clearInterval(marketRefresh);
       window.ethereum?.removeListener?.("accountsChanged", onAccounts);
       window.ethereum?.removeListener?.("chainChanged", onChain);
     };
@@ -229,7 +231,7 @@ export default function App() {
             <div className="hero-actions"><a href="#scanner" className="hero-cta">Explore opportunities <ArrowDownRight size={16}/></a><span><ShieldCheck size={15}/> Fork-first execution workflow</span></div>
           </div>
           <div className="hero-visual">
-            <div className="visual-top"><span>MARKET PULSE</span><span className="pulse-status"><i/> LIVE DATA</span></div>
+            <div className="visual-top"><span>MARKET PULSE</span><span className="pulse-status"><i/> MARKET FEED</span></div>
             <div className="pulse-chart"><svg viewBox="0 0 480 160" role="img" aria-label="Decorative market pulse chart"><defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#5b8cff" stopOpacity=".35"/><stop offset="100%" stopColor="#5b8cff" stopOpacity="0"/></linearGradient></defs><path d="M0 118 C30 112 32 85 60 91 S93 121 119 92 S155 82 177 96 S214 44 240 65 S275 85 297 53 S333 71 354 40 S390 53 410 28 S449 45 480 10 L480 160 L0 160Z" fill="url(#area)"/><path d="M0 118 C30 112 32 85 60 91 S93 121 119 92 S155 82 177 96 S214 44 240 65 S275 85 297 53 S333 71 354 40 S390 53 410 28 S449 45 480 10" fill="none" stroke="#79a5ff" strokeWidth="3" strokeLinecap="round"/></svg></div>
             <div className="visual-bottom"><div><small>PRIMARY ASSET</small><b>WETH <span>↗</span></b></div><div><small>SECONDARY ASSET</small><b>LINK <span>↗</span></b></div><div><small>NETWORK</small><b>ETHEREUM <span>◆</span></b></div></div>
             <div className="hero-glow"><Sparkles size={18}/></div>
@@ -292,7 +294,7 @@ export default function App() {
               {walletAccount ? <button className="secondary-button" onClick={switchToLocalFork} disabled={isForkWallet}>{isForkWallet ? "Connected to local fork" : "Switch to local fork"}</button> : <button className="secondary-button" onClick={connectWallet}>Connect wallet</button>}
               <div className="execution-fields"><label><span>Minimum net profit ({asset})</span><input value={minProfit} onChange={event => setMinProfit(event.target.value)} inputMode="decimal"/></label><label><span>Max slippage (bps)</span><input value={slippageBps} onChange={event => setSlippageBps(event.target.value)} inputMode="numeric"/></label></div>
               <button className="execute-button" onClick={executeForkRoute} disabled={!canExecute || executionState === "submitting"}>{executionState === "submitting" ? <><RefreshCw size={15} className="spin"/> Submitting fork transaction…</> : <><Zap size={15}/> Execute selected route on fork</>}</button>
-              {!engineAddress ? <div className="execution-lock"><LockKeyhole size={14}/><span>Ethereum test engine deployment is not configured yet. Wallet connection and market scanning are active; fork transactions unlock when the audited test harness address is configured.</span></div>
+              {!engineAddress ? <div className="execution-lock"><LockKeyhole size={14}/><span>Ethereum test engine deployment is not configured yet. Wallet connection and market scanning are active; fork transactions unlock when the local fork engine address is configured.</span></div>
                 : isMainnetWallet ? <div className="execution-lock"><ShieldCheck size={14}/><span>Mainnet broadcasting is deliberately disabled. Switch to chain 31337 and use a local fork deployment.</span></div>
                 : !isForkWallet ? <div className="execution-lock"><Network size={14}/><span>Execution requires the local Ethereum fork (chain ID 31337).</span></div>
                 : !selected || selected.buyVenue !== "Uniswap V3" || selected.sellVenue !== "Uniswap V3" ? <div className="execution-lock"><CircleAlert size={14}/><span>The first test executor supports Uniswap V3 two-leg routes only. Select a supported V3/V3 route.</span></div>
