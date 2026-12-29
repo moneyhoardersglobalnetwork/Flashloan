@@ -1,6 +1,7 @@
 import { expect } from "chai";
 import {
   normalizeChainlinkUsdAnswer,
+  validateChainlinkFeedMetadata,
   validateChainlinkUsdRound,
   type ChainlinkRoundData,
 } from "../src/engine/baseChainlinkPrice";
@@ -11,6 +12,23 @@ const freshRound: ChainlinkRoundData = {
   updatedAt: 1_800_000_000n,
   answeredInRound: 25n,
 };
+
+describe("Base Chainlink feed metadata validation", function () {
+  it("normalizes a non-empty feed description and supported decimal precision", function () {
+    expect(validateChainlinkFeedMetadata("  ETH / USD  ", 8)).to.deep.equal({
+      description: "ETH / USD",
+      decimals: 8,
+    });
+    expect(validateChainlinkFeedMetadata("WETH / USD", 18).decimals).to.equal(18);
+  });
+
+  it("rejects empty descriptions and unsupported decimal precision", function () {
+    expect(() => validateChainlinkFeedMetadata("", 8)).to.throw("description is empty");
+    expect(() => validateChainlinkFeedMetadata("ETH / USD", -1)).to.throw("decimals");
+    expect(() => validateChainlinkFeedMetadata("ETH / USD", 19)).to.throw("decimals");
+    expect(() => validateChainlinkFeedMetadata("ETH / USD", Number.NaN)).to.throw("decimals");
+  });
+});
 
 describe("Base Chainlink USD feed validation", function () {
   it("normalizes feed answers above and below eight decimals", function () {
