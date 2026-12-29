@@ -66,6 +66,8 @@ export interface EthereumRouteCandidate {
   sellFeeTier: number | null;
   amountIn: bigint;
   intermediateAmount: bigint;
+  intermediateToken: string;
+  intermediateSymbol: "USDC" | "WETH" | "LINK";
   amountOut: bigint;
   grossDelta: bigint;
   flashLoanPremium: bigint;
