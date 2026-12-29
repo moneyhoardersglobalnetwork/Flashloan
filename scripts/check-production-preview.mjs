@@ -66,7 +66,11 @@ try {
               "Base research overview",
               "Base read-only quote",
               "Base Aave V3 flash-loan premium",
-              "Base multi-venue opportunity scanner",\n              "Open navigation menu",\n              "Close navigation menu",\n              "aria-controls",\n              "aria-expanded",
+              "Base multi-venue opportunity scanner",
+              "Open navigation menu",
+              "Close navigation menu",
+              "aria-controls",
+              "aria-expanded",
             ];
             for (const phrase of requiredResearchCopy) {
               if (!bundle.includes(phrase)) {
