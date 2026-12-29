@@ -4,8 +4,12 @@ import "@nomicfoundation/hardhat-ethers";
 import "@nomicfoundation/hardhat-chai-matchers";
 import "dotenv/config";
 
-const ethereumForkUrl = process.env.ETHEREUM_FORK_RPC_URL;
-const hardhatChainId = ethereumForkUrl ? 31337 : 8453;
+const ethereumForkMode = process.env.ETHEREUM_FORK_MODE === "1";
+const ethereumForkUrl = ethereumForkMode ? process.env.ETHEREUM_FORK_RPC_URL : undefined;
+if (ethereumForkMode && !ethereumForkUrl) {
+  throw new Error("ETHEREUM_FORK_MODE=1 requires ETHEREUM_FORK_RPC_URL.");
+}
+const hardhatChainId = ethereumForkMode ? 31337 : 8453;
 
 const config: HardhatUserConfig = {
   solidity: {
