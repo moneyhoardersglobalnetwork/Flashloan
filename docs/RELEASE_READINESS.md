@@ -21,7 +21,7 @@ Permitted scope:
 - No wallet signing, transaction submission, contract deployment, or automated execution.
 
 Required before release:
-- CI compile, tests, dashboard build, production dependency audit, read-only source guard, and production artifact and HTTP preview smoke checks all green.
+- CI compile, tests, dashboard build, production dependency audit, read-only source guard, and production artifact and HTTP preview smoke checks all green. The HTTP preview check must also confirm the shipped JavaScript contains the visible execution-disabled, no-wallet-signing, and no-guaranteed-profit disclosures.
 - Run the opt-in Base fork checks from a clean clone, including the combined Aave + two-leg Uniswap integration case.
 - Review all displayed estimates and error states for stale data, missing feeds, RPC failure, and unavailable pools.
 - Confirm intermediate-token symbols and decimals are read at the pinned scan block and that missing/invalid metadata fails safely to raw base-unit display.
