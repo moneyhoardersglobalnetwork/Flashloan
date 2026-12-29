@@ -15,7 +15,7 @@ The application is a Vite-built static frontend.
 | Setting | Required value |
 | --- | --- |
 | Install command | `npm ci` |
-| Build command | `npm run build && npm run check:production` |
+| Build command | `npm run build && npm run check:production && npm run check:production:preview` |
 | Publish/output directory | `dist` |
 | Runtime | Static files over HTTPS |
 | Client-side route fallback | Serve `index.html` for application routes if client-side routing is introduced |
