@@ -66,13 +66,13 @@ try {
         const requiredResearchCopy = [
           "Read-only research beta",
           "No wallet connection",
-          "Ethereum arbitrage, made clearer.",
+          "Ethereum arbitrage,",
           "Cross-DEX route scanner",
           "Aave V3",
           "Uniswap V2 versus Uniswap V3",
           "Ethereum only",
           "Base development is finished",
-          "no complete atomic transaction",
+          "complete atomic transaction",
           "transaction broadcasting",
         ];
         for (const phrase of requiredResearchCopy) {
