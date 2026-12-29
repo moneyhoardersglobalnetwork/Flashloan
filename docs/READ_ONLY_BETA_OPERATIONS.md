@@ -4,6 +4,8 @@ This runbook applies only to the public Base research dashboard. It does not aut
 
 ## 1. Release candidate checks
 
+Use [`DEPLOYMENT.md`](./DEPLOYMENT.md) for the provider-neutral static-hosting contract, build-time RPC configuration, deployment smoke review, and rollback checklist. No hosting provider has been selected by this guide; do not add provider-specific manifests or credentials until the project owner confirms the target.
+
 Run from a clean checkout of the reviewed release commit. Record the exact source revision with `git rev-parse HEAD`:
 
 ```powershell
