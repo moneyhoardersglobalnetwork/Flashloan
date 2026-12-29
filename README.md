@@ -96,7 +96,7 @@ This is meaningful local-fork integration evidence. It is not a Base Mainnet tra
 - Standard exact-balance ERC-20s only; fee-on-transfer, rebasing, and other non-standard token behaviors are unsupported.
 - Quotes and profitability estimates depend on caller inputs, market state, gas assumptions, and price feeds. They are not execution guarantees.
 
-See [Release readiness](docs/RELEASE_READINESS.md), [Read-only beta operations runbook](docs/READ_ONLY_BETA_OPERATIONS.md), [Architecture](docs/ARCHITECTURE.md), and [Security model](docs/SECURITY.md) for detailed gates. Public release requires the read-only beta checks to pass. Any future mainnet execution requires separate static analysis, fuzz/invariant testing, adversarial fork validation, independent audit and remediation, operational controls, and explicit authorization.
+See [Release readiness](docs/RELEASE_READINESS.md), [provider-neutral deployment guide](docs/DEPLOYMENT.md), [read-only beta operations runbook](docs/READ_ONLY_BETA_OPERATIONS.md), [Architecture](docs/ARCHITECTURE.md), and [Security model](docs/SECURITY.md) for detailed gates. Public release requires the read-only beta checks to pass. Any future mainnet execution requires separate static analysis, fuzz/invariant testing, adversarial fork validation, independent audit and remediation, operational controls, and explicit authorization.
 
 ## Project documents
 
