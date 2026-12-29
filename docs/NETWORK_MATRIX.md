@@ -15,7 +15,7 @@ The following are initial integration references. They must still be checked for
 | Uniswap V2 | Router02 | `0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D` | Read-only getAmountsOut |
 | Uniswap V3 | Factory | `0x1F98431c8aD98523631AE4a59f267346ea31F984` | Official factory reference |
 | Uniswap V3 | QuoterV2 | `0x61fFE014bA17989E743c5F6cB21bF9697530B21e` | Read-only quoteExactInputSingle |
-| Uniswap V3 | SwapRouter02 | `0x68b3465833fb72A70ecDF485E0E4C7bD8665Fc45` | Not called by the dashboard |
+| Uniswap V3 | SwapRouter02 | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` | Not called by the dashboard |
 
 Token references:
 
