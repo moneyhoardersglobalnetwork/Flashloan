@@ -17,12 +17,15 @@ A multi-chain EVM system to discover, simulate, approve, and execute atomic DeFi
 - Observability: structured logs, metrics, opportunity lifecycle, simulation outcomes, and revert reasons.
 
 ### On-chain execution plane
-- FlashLoanExecutor: narrow entry point; accepts only configured strategy IDs and lender adapters.
-- Lender adapters: Aave V3 first; Balancer V3 only after per-chain deployment and settlement verification.
-- Strategy modules: arbitrage, liquidation, and future reviewed modules.
-- DEX adapters: small, explicitly supported router/pool set; no arbitrary target calls.
-- Token/protocol registry: explicit allowlists, events, pause controls.
-- Repayment and profit verifier: enforces lender settlement and minimum retained profit.
+- `FlashLoanPolicyRegistry`: explicit operator, lender, token, and strategy allowlists with pause controls.
+- `DexExecutionPolicy`: fail-closed router, pool, token, and per-router selector allowlists; rejects zero swap bounds, identical tokens, malformed/oversized calldata, and paused validation.
+- `UniswapV3SingleHopAdapter`: Base-only typed SwapRouter02 exact-input single-hop adapter. Only its immutable executor may call it; it resolves pools through the configured Uniswap V3 factory, validates the exact router selector and allowlisted pool/tokens, enforces deadline/minimum output, uses exact temporary approvals, and checks input/output balance deltas. It does not accept arbitrary calldata or caller-selected recipients.
+- `AaveV3BaseFlashEngine`: first single-asset Aave V3 `flashLoanSimple` receiver kernel on Base. It resolves the current Pool through the addresses provider, authenticates the callback sender and initiator, binds callback parameters to the active operation, enforces premium/deadline bounds, uses temporary exact approvals, and checks minimum retained profit before authorizing repayment.
+- `BaseUniswapV3RoundTripExecutor`: test-focused Base-only prototype that receives the engine's temporary borrowed-asset allowance and performs two typed Uniswap V3 swaps (asset → intermediate → asset) through one bound adapter. Deployment is staged to avoid a constructor-time circular code check: deploy executor, deploy adapter with executor address, bind adapter once, deploy engine, then bind engine once. It enforces per-leg minimum outputs and exact intermediate/borrowed-asset balance restoration. This is a same-venue round-trip primitive, not arbitrage or a profitability guarantee. Unit tests use mock Aave/router contracts, and an opt-in Base fork integration test has successfully exercised both real Uniswap V3 legs inside a real Aave callback on a local fork with an atomic profit-floor rollback.
+- Immutable strategy executor: receives a temporary allowance for the borrowed amount. It is a trust boundary and must be reviewed and constrained before any production strategy is added.
+- Typed strategy modules and DEX adapters: still not implemented. `DexExecutionPolicy` is a policy primitive only; it does not decode router-specific calldata, quote routes, enforce price impact, or make external calls. A typed adapter must validate every encoded argument and only then call an explicitly approved venue. No arbitrary target calls or delegatecall.
+
+The current engine is a kernel, not a complete trading system. It does not itself calculate quotes, enforce venue-specific slippage, or implement arbitrage/liquidation logic; those checks belong in a future reviewed strategy executor and must be tested independently.
 
 ## Execution lifecycle
 
@@ -58,8 +61,9 @@ Use a shared EVM core and per-chain configuration. Each chain config explicitly 
 
 ## Technology direction
 
-- Solidity contracts; Foundry for unit, fuzz, invariant, and fork testing.
-- TypeScript and viem for reads, simulation orchestration, and transaction construction.
+- Solidity contracts; Hardhat with TypeScript and npm for compilation, unit tests, fork tests, and local development.
+- React + Vite + TypeScript for the operator dashboard; ethers/viem adapters for read-only chain data and local-fork simulation.
+- The dashboard remains demo-only until it is connected to validated data services; it does not broadcast transactions.
 - PostgreSQL-compatible storage for chain configs, opportunities, approvals, simulations, and audit events. Never store secrets in the database.
 - Pin compiler, dependency, and toolchain versions; use lockfiles and reproducible CI.
 

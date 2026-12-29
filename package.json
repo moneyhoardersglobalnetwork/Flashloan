@@ -1,0 +1,48 @@
+{
+  "name": "flashloan",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "contracts:compile": "hardhat compile",
+    "contracts:test": "hardhat test",
+    "contracts:node": "hardhat node",
+    "test": "hardhat test",
+    "test:ui": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit",
+    "clean": "hardhat clean",
+    "test:fork": "hardhat test test/BaseAaveFork.smoke.ts",
+    "test:fork:uniswap": "hardhat test test/BaseUniswapFork.smoke.ts",
+    "test:fork:aerodrome": "hardhat test test/BaseAerodromeFork.smoke.ts",
+    "test:fork:all": "hardhat test test/BaseAaveFork.smoke.ts test/BaseUniswapFork.smoke.ts test/BaseAerodromeFork.smoke.ts",
+    "check:readonly": "node scripts/check-read-only-dashboard.mjs",
+    "check:production": "node scripts/check-production-build.mjs",
+    "check:production:preview": "node scripts/check-production-preview.mjs"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@types/node": "^22.13.4",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "hardhat": "^2.22.17",
+    "typescript": "~5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.5",
+    "@nomicfoundation/hardhat-chai-matchers": "^2.0.8",
+    "@types/mocha": "^10.0.10"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.1.0",
+    "ethers": "^6.13.5",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "dotenv": "^16.4.7"
+  }
+}
