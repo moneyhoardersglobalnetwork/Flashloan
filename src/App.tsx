@@ -4,7 +4,7 @@ import {
 } from "ethers";
 import {
   Activity, ArrowDownRight, ArrowLeftRight, ArrowUpRight, CheckCircle2, CircleAlert,
-  Clock3, ExternalLink, Gauge, Layers3, LockKeyhole, Network, RefreshCw, ShieldCheck,
+  Clock3, ExternalLink, Gauge, Layers3, LockKeyhole, Network, Radio, RefreshCw, ShieldCheck,
   Sparkles, TrendingUp, Wallet, Zap,
 } from "lucide-react";
 import {
@@ -288,7 +288,7 @@ export default function App() {
           <aside className="side-column">
             <div className="panel execution-panel"><div className="exec-heading"><span className="exec-icon"><Zap size={18}/></span><div><div className="section-kicker">STRATEGY LAB</div><h3>Fork execution</h3></div><span className="fork-only">FORK ONLY</span></div>
               <p>Connect your wallet to the local Ethereum mainnet fork and run a guarded Uniswap V3 flash-loan route.</p>
-              <div className="wallet-state"><div className="wallet-state-icon"><Wallet size={16}/></div><div><b>{walletAccount ? shortAddress(walletAccount) : "Wallet not connected"}</b><small>{walletChainId === FORK_CHAIN_ID ? "Local fork · chain 31337" : walletChainId === MAINNET_CHAIN_ID ? `Mainnet · ${Number(walletBalance).toFixed(4)} ETH · execution locked` : walletChainId ? `Chain ID ${walletChainId} · ${Number(walletBalance).toFixed(4)} ETH` : "Connect MetaMask or another EIP-1193 wallet"}</small></div><span className={walletAccount ? "wallet-dot connected" : "wallet-dot"}/></div>
+              <div className="wallet-state"><div className="wallet-state-icon"><Wallet size={16}/></div><div><b>{walletAccount ? shortAddress(walletAccount) : "Wallet not connected"}</b><small>{walletChainId === FORK_EXECUTION_CHAIN_ID ? "Local fork · chain 31337" : walletChainId === MAINNET_CHAIN_ID ? `Mainnet · ${Number(walletBalance).toFixed(4)} ETH · execution locked` : walletChainId ? `Chain ID ${walletChainId} · ${Number(walletBalance).toFixed(4)} ETH` : "Connect MetaMask or another EIP-1193 wallet"}</small></div><span className={walletAccount ? "wallet-dot connected" : "wallet-dot"}/></div>
               {walletAccount ? <button className="secondary-button" onClick={switchToLocalFork} disabled={isForkWallet}>{isForkWallet ? "Connected to local fork" : "Switch to local fork"}</button> : <button className="secondary-button" onClick={connectWallet}>Connect wallet</button>}
               <div className="execution-fields"><label><span>Minimum net profit ({asset})</span><input value={minProfit} onChange={event => setMinProfit(event.target.value)} inputMode="decimal"/></label><label><span>Max slippage (bps)</span><input value={slippageBps} onChange={event => setSlippageBps(event.target.value)} inputMode="numeric"/></label></div>
               <button className="execute-button" onClick={executeForkRoute} disabled={!canExecute || executionState === "submitting"}>{executionState === "submitting" ? <><RefreshCw size={15} className="spin"/> Submitting fork transaction…</> : <><Zap size={15}/> Execute selected route on fork</>}</button>
