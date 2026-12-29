@@ -22,8 +22,8 @@ The dashboard includes DexScreener market context, token price/24h change/volume
 - DexScreener API provides market price, 24h price change, tracked pair liquidity, volume and pool links.
 - Aave V3 Ethereum PoolAddressesProvider resolves the active Pool at the pinned scan block.
 - The engine reads the Aave flash-loan premium, reserve flash-loan-enabled bit and available token balance for WETH or LINK.
-- Uniswap V2 Router02, Uniswap V3 QuoterV2 and PancakeSwap V3 QuoterV2 provide cross-venue quotes through USDC.
-- Uniswap V3 and PancakeSwap V3 fee tiers are queried independently; unavailable pools are surfaced rather than treated as zero-cost routes.
+- Uniswap V2 Router02, Uniswap V3 QuoterV2, the official Uniswap V4 ETH/USDC volatile-hook pool and PancakeSwap V3 QuoterV2 provide cross-venue quotes through USDC.
+- Uniswap V3 and PancakeSwap V3 fee tiers are queried independently; the V4 hook pool uses its dynamic-fee key. Unavailable pools are surfaced rather than treated as zero-cost routes.
 - Every route uses the same pinned block; the block hash is rechecked after quotes are collected.
 - Quote results and net-return estimates are not transaction simulations or profit guarantees.
 
@@ -37,6 +37,9 @@ The dashboard includes DexScreener market context, token price/24h change/volume
 | PancakeSwap V3 QuoterV2 | `0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997` |
 | Uniswap V4 PoolManager | `0x000000000004444c5dc75cB358380D2e3dE08A90` |
 | Uniswap V4 Quoter | `0x99bd42B2B22e531f283b7F8a86dFf631EB16A9D1` |
+| Uniswap V4 StateView | `0x7ffe42c4a5deea5b0fec41c94c136cf115597227` |
+| Uniswap V4 VolatilePairHook | `0x000022Ec4eBD6b12294396E852E4C3876b253Cc0` |
+| Uniswap V4 ETH/USDC Pool ID | `0x98316e8405502774a5d0a0761276b5d26505a8195c1905169864008d5e7a3eea` |
 | Curve Router v2 | `0x45312ea0eFf7E09C83CBE249fa1d7598c4C8cd4e` |
 | Balancer V2 Vault | `0xBA12222222228d8Ba445958a75a0704d566BF2C8` |
 | PancakeSwap V3 Factory | `0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865` |
