@@ -231,6 +231,85 @@ async function quoteV4EthUsdc(
   return output;
 }
 
+async function discoverVenuesForPair(
+  provider: JsonRpcProvider,
+  tokenIn: string,
+  tokenOut: string,
+  blockNumber: number,
+  includeV4: boolean,
+  unavailable: string[],
+): Promise<Venue[]> {
+  const venues: Venue[] = [];
+  const v2Factory = new Contract(
+    ETHEREUM_ADDRESSES.uniswapV2Factory,
+    ["function getPair(address tokenA,address tokenB) view returns (address pair)"],
+    provider,
+  );
+  const uniFactory = new Contract(
+    "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+    ["function getPool(address tokenA,address tokenB,uint24 fee) view returns (address pool)"],
+    provider,
+  );
+  const pancakeFactory = new Contract(
+    ETHEREUM_ADDRESSES.pancakeV3Factory,
+    ["function getPool(address tokenA,address tokenB,uint24 fee) view returns (address pool)"],
+    provider,
+  );
+
+  try {
+    const pair = await v2Factory.getPair(tokenIn, tokenOut, { blockTag: blockNumber });
+    if (String(pair).toLowerCase() !== ZeroAddress.toLowerCase()) {
+      venues.push({
+        name: "Uniswap V2", fee: null,
+        quote: (a, b, amount) => quoteV2(provider, a, b, amount, blockNumber),
+      });
+    }
+  } catch (error) {
+    unavailable.push(`Uniswap V2 pair discovery: ${summarizeEthereumError(error)}`);
+  }
+
+  const uniFees = [100, 500, 3_000, 10_000];
+  const pancakeFees = [100, 500, 2_500, 10_000];
+  const uniPools = await Promise.allSettled(uniFees.map(fee => uniFactory.getPool(tokenIn, tokenOut, fee, { blockTag: blockNumber })));
+  uniPools.forEach((result, index) => {
+    if (result.status === "fulfilled" && String(result.value).toLowerCase() !== ZeroAddress.toLowerCase()) {
+      const fee = uniFees[index];
+      venues.push({
+        name: "Uniswap V3", fee,
+        quote: (a, b, amount) => quoteV3(provider, ETHEREUM_ADDRESSES.uniswapV3QuoterV2, a, b, amount, fee, blockNumber),
+      });
+    } else if (result.status === "rejected") {
+      unavailable.push(`Uniswap V3 ${uniFees[index]} pool discovery: ${summarizeEthereumError(result.reason)}`);
+    }
+  });
+
+  const pancakePools = await Promise.allSettled(pancakeFees.map(fee => pancakeFactory.getPool(tokenIn, tokenOut, fee, { blockTag: blockNumber })));
+  pancakePools.forEach((result, index) => {
+    if (result.status === "fulfilled" && String(result.value).toLowerCase() !== ZeroAddress.toLowerCase()) {
+      const fee = pancakeFees[index];
+      venues.push({
+        name: "PancakeSwap V3", fee,
+        quote: (a, b, amount) => quoteV3(provider, ETHEREUM_ADDRESSES.pancakeV3QuoterV2, a, b, amount, fee, blockNumber),
+      });
+    } else if (result.status === "rejected") {
+      unavailable.push(`PancakeSwap V3 ${pancakeFees[index]} pool discovery: ${summarizeEthereumError(result.reason)}`);
+    }
+  });
+
+  if (includeV4) {
+    try {
+      await readUniswapV4EthUsdcPool(provider, blockNumber);
+      venues.push({
+        name: "Uniswap V4", fee: null,
+        quote: (a, b, amount) => quoteV4EthUsdc(provider, a, b, amount, blockNumber),
+      });
+    } catch (error) {
+      unavailable.push(`Uniswap V4 ETH/USDC pool: ${summarizeEthereumError(error)}`);
+    }
+  }
+  return venues;
+}
+
 async function quoteGasInAsset(
   provider: JsonRpcProvider,
   borrowedAsset: string,
@@ -273,50 +352,44 @@ export async function scanEthereumRoutes(args: {
     const premium = premiumFor(borrowedAmount, snapshot.aavePremiumBps);
     const gasCost = gasUnits * snapshot.maxFeePerGas;
     const usdc = ETHEREUM_ADDRESSES.usdc;
-    const uniFeeTiers = [100, 500, 3_000, 10_000];
-    const pancakeFeeTiers = [100, 500, 2_500, 10_000];
     const gasCostInAsset = args.borrowedAsset === "WETH"
       ? gasCost
-      : await quoteGasInAsset(provider, tokenIn, gasCost, snapshot.blockNumber, [...uniFeeTiers, ...pancakeFeeTiers]);
-    const venues: Venue[] = [
-      ...(args.borrowedAsset === "WETH" ? [{
-        name: "Uniswap V4" as const,
-        fee: null,
-        quote: (a: string, b: string, n: bigint) => quoteV4EthUsdc(provider, a, b, n, snapshot.blockNumber),
-      }] : []),
-
-      { name: "Uniswap V2", fee: null, quote: (a, b, n) => quoteV2(provider, a, b, n, snapshot.blockNumber) },
-      ...uniFeeTiers.map(fee => ({
-        name: "Uniswap V3" as const, fee,
-        quote: (a: string, b: string, n: bigint) => quoteV3(provider, ETHEREUM_ADDRESSES.uniswapV3QuoterV2, a, b, n, fee, snapshot.blockNumber),
-      })),
-      ...pancakeFeeTiers.map(fee => ({
-        name: "PancakeSwap V3" as const, fee,
-        quote: (a: string, b: string, n: bigint) => quoteV3(provider, ETHEREUM_ADDRESSES.pancakeV3QuoterV2, a, b, n, fee, snapshot.blockNumber),
-      })),
-    ];
+      : await quoteGasInAsset(provider, tokenIn, gasCost, snapshot.blockNumber, [100, 500, 3_000, 10_000, 2_500]);
     const candidates: EthereumRouteCandidate[] = [];
     const unavailable: string[] = [];
-    if (args.borrowedAsset === "WETH") {
-      try {
-        await readUniswapV4EthUsdcPool(provider, snapshot.blockNumber);
-      } catch (error) {
-        unavailable.push(`Uniswap V4 ETH/USDC pool: ${summarizeEthereumError(error)}`);
+    const intermediatePaths: Array<{ token: string; symbol: "USDC" | "WETH" | "LINK" }> = [
+      { token: ETHEREUM_ADDRESSES.usdc, symbol: "USDC" },
+      {
+        token: args.borrowedAsset === "WETH" ? ETHEREUM_ADDRESSES.link : ETHEREUM_ADDRESSES.weth,
+        symbol: args.borrowedAsset === "WETH" ? "LINK" : "WETH",
+      },
+    ];
+    const attempts: Array<{ buy: Venue; sell: Venue; intermediateToken: string; intermediateSymbol: "USDC" | "WETH" | "LINK" }> = [];
+    for (const path of intermediatePaths) {
+      const includeV4 = args.borrowedAsset === "WETH" && path.symbol === "USDC";
+      const venues = await discoverVenuesForPair(provider, tokenIn, path.token, snapshot.blockNumber, includeV4, unavailable);
+      if (venues.length < 2) {
+        unavailable.push(`No cross-venue pool combination found for ${args.borrowedAsset}/${path.symbol} at block ${snapshot.blockNumber}`);
       }
-    }
-    const attempts: Array<{ buy: Venue; sell: Venue }> = [];
-    for (const buy of venues) for (const sell of venues) {
-      if (buy.name !== sell.name || (buy.name === "Uniswap V3" && buy.fee !== sell.fee)) attempts.push({ buy, sell });
+      for (const buy of venues) for (const sell of venues) {
+        const crossVenue = buy.name !== sell.name;
+        const feeTierRoundTrip = buy.name === sell.name
+          && (buy.name === "Uniswap V3" || buy.name === "PancakeSwap V3")
+          && buy.fee !== sell.fee;
+        if (crossVenue || feeTierRoundTrip) {
+          attempts.push({ buy, sell, intermediateToken: path.token, intermediateSymbol: path.symbol });
+        }
+      }
     }
 
     let nextAttempt = 0;
     const worker = async () => {
       while (nextAttempt < attempts.length) {
-        const { buy, sell } = attempts[nextAttempt++];
-        const routeName = `${buy.name}${buy.fee ? ` ${buy.fee}` : ""} → ${sell.name}${sell.fee ? ` ${sell.fee}` : ""}`;
+        const { buy, sell, intermediateToken, intermediateSymbol } = attempts[nextAttempt++];
+        const routeName = `${buy.name}${buy.fee ? ` ${buy.fee}` : ""} → ${sell.name}${sell.fee ? ` ${sell.fee}` : ""} via ${intermediateSymbol}`;
         try {
-          const intermediateAmount = await buy.quote(tokenIn, usdc, borrowedAmount);
-          const amountOut = await sell.quote(usdc, tokenIn, intermediateAmount);
+          const intermediateAmount = await buy.quote(tokenIn, intermediateToken, borrowedAmount);
+          const amountOut = await sell.quote(intermediateToken, tokenIn, intermediateAmount);
           candidates.push({
             id: routeName,
             buyVenue: buy.name,
@@ -325,6 +398,8 @@ export async function scanEthereumRoutes(args: {
             sellFeeTier: sell.fee,
             amountIn: borrowedAmount,
             intermediateAmount,
+            intermediateToken,
+            intermediateSymbol,
             amountOut,
             grossDelta: amountOut - borrowedAmount,
             flashLoanPremium: premium,
