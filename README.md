@@ -26,6 +26,8 @@ Open http://localhost:5173.
 
 ## Environment
 
+For local dashboard development, copy `.env.example` to `.env` and set `VITE_BASE_READ_RPC_URL` to a browser-safe, read-only Base endpoint. On Windows PowerShell: `Copy-Item .env.example .env`, then edit `.env` and run `npm run dev` (restart Vite after changing environment values). For a hosted beta, configure the same variable in the hosting provider build environment and rebuild/redeploy; do not commit `.env`.
+
 Copy `.env.example` to `.env` for local fork tests.
 
 - `BASE_FORK_RPC_URL`: Base RPC endpoint used by Hardhat to create a **local fork**.
