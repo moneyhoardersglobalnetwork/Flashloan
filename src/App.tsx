@@ -13,6 +13,7 @@ import {
   type BorrowAsset, type EthereumRouteCandidate, type EthereumScanResult,
 } from "./engine/ethereumResearch";
 import { fetchEthereumMarket, type MarketSnapshot } from "./engine/marketData";
+import { canExecuteOnChain, FORK_EXECUTION_CHAIN_ID, MAINNET_CHAIN_ID } from "./engine/executionPolicy";
 
 declare const __ETHEREUM_READ_RPC_URL__: string;
 declare const __ETHEREUM_FLASH_ENGINE_ADDRESS__: string;
@@ -28,8 +29,6 @@ const configuredRpc = typeof __ETHEREUM_READ_RPC_URL__ === "string" && __ETHEREU
   ? __ETHEREUM_READ_RPC_URL__ : ETHEREUM_RPC_FALLBACK;
 const engineAddress = typeof __ETHEREUM_FLASH_ENGINE_ADDRESS__ === "string"
   ? __ETHEREUM_FLASH_ENGINE_ADDRESS__ : "";
-const FORK_CHAIN_ID = 31337;
-const MAINNET_CHAIN_ID = 1;
 const STRATEGY_ID = keccak256(toUtf8Bytes("ethereum-uniswap-v3-round-trip-v1"));
 const ENGINE_ABI = [
   "function startFlashLoan(address asset,uint256 amount,bytes32 strategyId,bytes params,uint256 minProfit,uint256 maxPremium,uint256 deadline) external",
@@ -89,9 +88,9 @@ export default function App() {
   const assetAddress = asset === "WETH" ? ETHEREUM_ADDRESSES.weth : ETHEREUM_ADDRESSES.link;
   const assetPrice = markets.find(market => market.token === asset)?.priceUsd ?? null;
   const marketValue = assetPrice && Number(amount) > 0 ? assetPrice * Number(amount) : null;
-  const isForkWallet = walletChainId === FORK_CHAIN_ID;
+  const isForkWallet = walletChainId === FORK_EXECUTION_CHAIN_ID;
   const isMainnetWallet = walletChainId === MAINNET_CHAIN_ID;
-  const canExecute = Boolean(walletAccount && isForkWallet && engineAddress && selected
+  const canExecute = Boolean(walletAccount && canExecuteOnChain(walletChainId, engineAddress) && selected
     && selected.buyVenue === "Uniswap V3" && selected.sellVenue === "Uniswap V3"
     && selected.buyFeeTier && selected.sellFeeTier
     && selected.estimatedNet > 0n && result?.snapshot.flashLoanEnabled);
@@ -165,7 +164,7 @@ export default function App() {
       const provider = new BrowserProvider(window.ethereum as never);
       const signer = await provider.getSigner();
       const network = await provider.getNetwork();
-      if (Number(network.chainId) !== FORK_CHAIN_ID) throw new Error("Execution is restricted to the local Ethereum fork (chain ID 31337).");
+      if (Number(network.chainId) !== FORK_EXECUTION_CHAIN_ID) throw new Error("Execution is restricted to the local Ethereum fork (chain ID 31337).");
       const slippage = BigInt(slippageBps);
       if (slippage < 1n || slippage > 300n) throw new Error("Slippage must be between 1 and 300 bps.");
       const deadline = Math.floor(Date.now() / 1000) + 90;
