@@ -53,7 +53,7 @@ export interface BaseChainlinkFeedMetadata {
  * prove the underlying asset pair or replace official feed-directory verification.
  */
 export async function readBaseChainlinkFeedMetadata(
-  request: Omit<ReadBaseChainlinkUsdPriceRequest, "roundingMode">,
+  request: Pick<ReadBaseChainlinkUsdPriceRequest, "rpcUrl" | "feedAddress" | "blockNumber">,
 ): Promise<BaseChainlinkFeedMetadata> {
   if (!request.rpcUrl.trim()) throw new Error("A Base RPC URL is required");
   if (!isAddress(request.feedAddress)) throw new Error("Chainlink feed address must be valid");
