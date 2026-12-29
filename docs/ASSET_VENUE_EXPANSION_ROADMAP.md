@@ -16,7 +16,7 @@ Ethereum Mainnet only. WETH is the primary flash-loan asset; LINK is the second.
 
 ## Next venue integrations
 
-1. Uniswap V4: discover WETH/USDC, LINK/USDC and WETH/LINK pool keys including fee, tick spacing and hook address; query StateView for initialized pools and use the official Quoter. Reject unsupported hooks explicitly.
+1. Uniswap V4: extend beyond the current official ETH/USDC VolatilePairHook quote to discover LINK/USDC and WETH/LINK pool keys including fee, tick spacing and hook address; query StateView for initialized pools and use the official Quoter. Reject unsupported hooks explicitly.
 2. Curve: enumerate Ethereum pools and coin indices; add typed get_dy-style quotes per pool family; focus on stable/correlated pairs and verify depth.
 3. Balancer: enumerate Vault pools and tokens; implement pool-ID-aware queryBatchSwap/quote support with exact pool specialization and pinned block.
 4. PancakeSwap execution: build and fork-test a typed Pancake V3 adapter. Do not reuse Uniswap router ABI assumptions without verifying exact router semantics.
