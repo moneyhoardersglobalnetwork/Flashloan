@@ -25,10 +25,12 @@ jobs:
         run: npm run contracts:compile
       - name: Run Hardhat tests
         run: npm test
+      - name: Run dashboard policy tests
+        run: npm run test:ui
       - name: Build dashboard
         run: npm run build
-      - name: Enforce read-only dashboard boundary
-        run: npm run check:readonly
+      - name: Enforce fork-only execution boundary
+        run: npm run check:execution-boundary
       - name: Smoke-check production build artifacts
         run: npm run check:production
       - name: Smoke-test production preview over HTTP
@@ -49,8 +51,8 @@ jobs:
         run: npm ci --include=optional --no-audit --no-fund
       - name: Build dashboard
         run: npm run build
-      - name: Enforce read-only dashboard boundary
-        run: npm run check:readonly
+      - name: Enforce fork-only execution boundary
+        run: npm run check:execution-boundary
       - name: Smoke-check production build artifacts
         run: npm run check:production
       - name: Smoke-test production preview over HTTP
