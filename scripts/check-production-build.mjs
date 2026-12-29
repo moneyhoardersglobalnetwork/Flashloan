@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { readFile, readdir, stat } from "node:fs/promises";
-import { resolve, relative } from "node:path";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 
 const dist = resolve("dist");
 const indexPath = resolve(dist, "index.html");
@@ -25,7 +25,9 @@ if (!existsSync(indexPath)) {
     }
     const normalized = asset.replace(/^\//, "");
     const path = resolve(dist, normalized);
-    if (!path.startsWith(dist + "/") || !existsSync(path) || !(await stat(path)).isFile()) {
+    const relativeAssetPath = relative(dist, path);
+    const escapesDist = relativeAssetPath === ".." || relativeAssetPath.startsWith(`..${sep}`) || isAbsolute(relativeAssetPath);
+    if (escapesDist || !existsSync(path) || !(await stat(path)).isFile()) {
       failures.push(`referenced production asset is missing or escapes dist/: ${asset}`);
     }
   }
