@@ -6,7 +6,7 @@ import {
   ETHEREUM_V3_STRATEGY_ID,
 } from "../scripts/deploy-ethereum-fork-contracts";
 
-const forkSuite = process.env.ETHEREUM_FORK_RPC_URL ? describe : describe.skip;
+const forkSuite = process.env.ETHEREUM_FORK_MODE === "1" && process.env.ETHEREUM_FORK_RPC_URL ? describe : describe.skip;
 
 forkSuite("Ethereum mainnet fork flash-loan smoke", function () {
   this.timeout(180_000);
