@@ -32,8 +32,20 @@ if (!existsSync(indexPath)) {
     }
   }
   const assetsDir = resolve(dist, "assets");
-  if (!existsSync(assetsDir) || (await readdir(assetsDir)).filter(name => /\.js$/.test(name)).length === 0) {
+  const javascriptAssets = existsSync(assetsDir)
+    ? (await readdir(assetsDir)).filter(name => /\.js$/.test(name))
+    : [];
+  if (javascriptAssets.length === 0) {
     failures.push("production assets directory contains no JavaScript bundle");
+  }
+
+  const maxJavaScriptBytes = 500 * 1024;
+  for (const asset of javascriptAssets) {
+    const assetPath = resolve(assetsDir, asset);
+    const { size } = await stat(assetPath);
+    if (size > maxJavaScriptBytes) {
+      failures.push(`JavaScript chunk exceeds the 500 KiB production budget (${size} bytes): ${asset}`);
+    }
   }
 }
 
