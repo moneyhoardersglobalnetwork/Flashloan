@@ -4,7 +4,7 @@ Ethereum L1 flash-loan arbitrage terminal focused on **WETH (primary)** and **LI
 
 ## Product direction
 
-Ethereum Mainnet is the sole market-data and route-discovery network. Base development is finished for this application. The terminal compares WETH/USDC and LINK/USDC routes across Uniswap V2, Uniswap V3, Uniswap V4 (ETH/USDC volatile-hook pool) and PancakeSwap V3, with Curve and Balancer pool discovery presented in the venue workspace.
+Ethereum Mainnet is the sole market-data and route-discovery network. Base development is finished for this application. The terminal compares WETH/USDC, LINK/USDC and direct WETH/LINK routes across Uniswap V2, Uniswap V3, Uniswap V4 (ETH/USDC volatile-hook pool) and PancakeSwap V3, with Curve and Balancer pool discovery presented in the venue workspace.
 
 The dashboard includes DexScreener market context, token price/24h change/volume/liquidity summaries, Aave V3 reserve status, pinned-block DEX quotes, route costs, wallet connection, and a local-fork execution panel.
 
@@ -22,7 +22,7 @@ The dashboard includes DexScreener market context, token price/24h change/volume
 - DexScreener API provides market price, 24h price change, tracked pair liquidity, volume and pool links.
 - Aave V3 Ethereum PoolAddressesProvider resolves the active Pool at the pinned scan block.
 - The engine reads the Aave flash-loan premium, reserve flash-loan-enabled bit and available token balance for WETH or LINK.
-- Uniswap V2 Router02, Uniswap V3 QuoterV2, the official Uniswap V4 ETH/USDC volatile-hook pool and PancakeSwap V3 QuoterV2 provide cross-venue quotes through USDC.
+- Uniswap V2 Router02, Uniswap V3 QuoterV2, the official Uniswap V4 ETH/USDC volatile-hook pool and PancakeSwap V3 QuoterV2 provide cross-venue quotes through USDC and direct WETH/LINK pools.
 - Uniswap V3 and PancakeSwap V3 fee tiers are queried independently; the V4 hook pool uses its dynamic-fee key. Unavailable pools are surfaced rather than treated as zero-cost routes.
 - Every route uses the same pinned block; the block hash is rechecked after quotes are collected.
 - Quote results and net-return estimates are not transaction simulations or profit guarantees.
