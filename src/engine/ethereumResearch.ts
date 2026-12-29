@@ -177,7 +177,7 @@ function getUniswapV4EthUsdcPoolKey() {
   };
 }
 
-function getUniswapV4EthUsdcPoolId(): string {
+export function getUniswapV4EthUsdcPoolId(): string {
   const poolKey = getUniswapV4EthUsdcPoolKey();
   return keccak256(AbiCoder.defaultAbiCoder().encode(
     ["address", "address", "uint24", "int24", "address"],
