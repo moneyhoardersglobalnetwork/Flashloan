@@ -165,6 +165,7 @@ export default function App() {
       const signer = await provider.getSigner();
       const network = await provider.getNetwork();
       if (Number(network.chainId) !== FORK_EXECUTION_CHAIN_ID) throw new Error("Execution is restricted to the local Ethereum fork (chain ID 31337).");
+      if (await provider.getCode(engineAddress) === "0x") throw new Error("No fork engine contract code exists at the configured address. Deploy the local fork engine first.");
       const slippage = BigInt(slippageBps);
       if (slippage < 1n || slippage > 300n) throw new Error("Slippage must be between 1 and 300 bps.");
       const deadline = Math.floor(Date.now() / 1000) + 90;
