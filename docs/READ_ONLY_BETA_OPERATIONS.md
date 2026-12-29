@@ -13,6 +13,7 @@ npm run check:readonly
 npm run contracts:compile
 npm test
 npm run build
+npm run check:production
 ```
 
 The optional Base fork suites require a separately configured `BASE_FORK_RPC_URL`:
@@ -53,6 +54,7 @@ The batch ranking evaluates all candidates from one pinned scan with shared assu
 On the exact production build:
 
 - Confirm the page identifies itself as read-only research.
+- Run `npm run check:production` against the exact production build; it verifies the HTML title/description and that all referenced local JavaScript/CSS assets exist inside `dist/`. This structural check supplements, but does not replace, a browser smoke review.
 - Confirm no wallet-connect, sign, approve, deploy, send-transaction, or execution control is present.
 - Confirm a valid Base read endpoint can read the network and current block.
 - Confirm invalid RPC, wrong chain ID, missing feeds, invalid feed addresses, stale feeds, stale quotes, unavailable pools, and RPC failures produce visible fail-closed errors.
