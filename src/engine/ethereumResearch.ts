@@ -208,13 +208,16 @@ export async function scanEthereumRoutes(args: {
     const usdc = ETHEREUM_ADDRESSES.usdc;
     const uniFeeTiers = [100, 500, 3_000, 10_000];
     const pancakeFeeTiers = [100, 500, 2_500, 10_000];
+    const gasCostInAsset = args.borrowedAsset === "WETH"
+      ? gasCost
+      : await quoteGasInAsset(provider, tokenIn, gasCost, snapshot.blockNumber, [...uniFeeTiers, ...pancakeFeeTiers]);
     const venues: Venue[] = [
       { name: "Uniswap V2", fee: null, quote: (a, b, n) => quoteV2(provider, a, b, n, snapshot.blockNumber) },
-      ...feeTiers.map(fee => ({
+      ...uniFeeTiers.map(fee => ({
         name: "Uniswap V3" as const, fee,
         quote: (a: string, b: string, n: bigint) => quoteV3(provider, ETHEREUM_ADDRESSES.uniswapV3QuoterV2, a, b, n, fee, snapshot.blockNumber),
       })),
-      ...feeTiers.map(fee => ({
+      ...pancakeFeeTiers.map(fee => ({
         name: "PancakeSwap V3" as const, fee,
         quote: (a: string, b: string, n: bigint) => quoteV3(provider, ETHEREUM_ADDRESSES.pancakeV3QuoterV2, a, b, n, fee, snapshot.blockNumber),
       })),
@@ -226,30 +229,35 @@ export async function scanEthereumRoutes(args: {
       if (buy.name !== sell.name) attempts.push({ buy, sell });
     }
 
-    for (const { buy, sell } of attempts) {
-      const routeName = `${buy.name}${buy.fee ? ` ${buy.fee}` : ""} → ${sell.name}${sell.fee ? ` ${sell.fee}` : ""}`;
-      try {
-        const intermediateAmount = await buy.quote(tokenIn, usdc, borrowedAmount);
-        const amountOut = await sell.quote(usdc, tokenIn, intermediateAmount);
-        candidates.push({
-          id: routeName,
-          buyVenue: buy.name,
-          sellVenue: sell.name,
-          buyFeeTier: buy.fee,
-          sellFeeTier: sell.fee,
-          amountIn: borrowedAmount,
-          intermediateAmount,
-          amountOut,
-          grossDelta: amountOut - borrowedAmount,
-          flashLoanPremium: premium,
-          gasCost,
-          estimatedNet: amountOut - borrowedAmount - premium - gasCost,
-          blockNumber: snapshot.blockNumber,
-        });
-      } catch (error) {
-        unavailable.push(`${routeName}: ${summarizeEthereumError(error)}`);
+    let nextAttempt = 0;
+    const worker = async () => {
+      while (nextAttempt < attempts.length) {
+        const { buy, sell } = attempts[nextAttempt++];
+        const routeName = `${buy.name}${buy.fee ? ` ${buy.fee}` : ""} → ${sell.name}${sell.fee ? ` ${sell.fee}` : ""}`;
+        try {
+          const intermediateAmount = await buy.quote(tokenIn, usdc, borrowedAmount);
+          const amountOut = await sell.quote(usdc, tokenIn, intermediateAmount);
+          candidates.push({
+            id: routeName,
+            buyVenue: buy.name,
+            sellVenue: sell.name,
+            buyFeeTier: buy.fee,
+            sellFeeTier: sell.fee,
+            amountIn: borrowedAmount,
+            intermediateAmount,
+            amountOut,
+            grossDelta: amountOut - borrowedAmount,
+            flashLoanPremium: premium,
+            gasCost: gasCostInAsset,
+            estimatedNet: amountOut - borrowedAmount - premium - gasCostInAsset,
+            blockNumber: snapshot.blockNumber,
+          });
+        } catch (error) {
+          unavailable.push(`${routeName}: ${summarizeEthereumError(error)}`);
+        }
       }
-    }
+    };
+    await Promise.all(Array.from({ length: 3 }, () => worker()));
 
     const confirmedBlock = await provider.getBlock(snapshot.blockNumber);
     if (confirmedBlock?.hash !== snapshot.blockHash) {
