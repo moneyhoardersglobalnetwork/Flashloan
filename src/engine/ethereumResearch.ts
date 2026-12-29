@@ -22,7 +22,7 @@ export const ETHEREUM_ADDRESSES = {
 } as const;
 
 export type BorrowAsset = "WETH" | "LINK";
-export type DexName = "Uniswap V2" | "Uniswap V3" | "PancakeSwap V3";
+export type DexName = "Uniswap V2" | "Uniswap V3" | "Uniswap V4" | "PancakeSwap V3";
 
 const PROVIDER_ABI = ["function getPool() view returns (address)"];
 const AAVE_POOL_ABI = [
@@ -33,7 +33,14 @@ const ERC20_ABI = ["function balanceOf(address owner) view returns (uint256)"];
 const V2_ROUTER_ABI = [
   "function getAmountsOut(uint256 amountIn,address[] calldata path) view returns (uint256[] memory amounts)",
 ];
-const V4_QUOTER_ABI = [\n  "function quoteExactInputSingle(((address currency0,address currency1,uint24 fee,int24 tickSpacing,address hooks) poolKey,bool zeroForOne,uint128 exactAmount,bytes hookData) params) returns (uint256 amountOut,uint256 gasEstimate)",\n];\nconst V4_STATE_VIEW_ABI = [\n  "function getSlot0(bytes32 poolId) view returns (uint160 sqrtPriceX96,int24 tick,uint24 protocolFee,uint24 lpFee)",\n  "function getLiquidity(bytes32 poolId) view returns (uint128 liquidity)",\n];\nconst V3_QUOTER_ABI = [
+const V4_QUOTER_ABI = [
+  "function quoteExactInputSingle(((address currency0,address currency1,uint24 fee,int24 tickSpacing,address hooks) poolKey,bool zeroForOne,uint128 exactAmount,bytes hookData) params) returns (uint256 amountOut,uint256 gasEstimate)",
+];
+const V4_STATE_VIEW_ABI = [
+  "function getSlot0(bytes32 poolId) view returns (uint160 sqrtPriceX96,int24 tick,uint24 protocolFee,uint24 lpFee)",
+  "function getLiquidity(bytes32 poolId) view returns (uint128 liquidity)",
+];
+const V3_QUOTER_ABI = [
   "function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut,uint160 sqrtPriceX96After,uint32 initializedTicksCrossed,uint256 gasEstimate)",
 ];
 
