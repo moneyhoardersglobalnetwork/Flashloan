@@ -48,6 +48,23 @@ export interface BaseChainlinkFeedMetadata {
 }
 
 /**
+ * Validate the operator-facing metadata returned by an AggregatorV3 feed.
+ * A description is a label for review, not cryptographic proof of asset identity.
+ */
+export function validateChainlinkFeedMetadata(
+  descriptionValue: unknown,
+  decimalsValue: unknown,
+): { description: string; decimals: number } {
+  const description = String(descriptionValue ?? "").trim();
+  const decimals = Number(decimalsValue);
+  if (!description) throw new Error("Chainlink feed description is empty");
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) {
+    throw new Error("Chainlink feed decimals are outside the supported range");
+  }
+  return { description, decimals };
+}
+
+/**
  * Read on-chain Chainlink feed metadata at a pinned Base block.
  * The description is operator-review evidence only; it does not cryptographically
  * prove the underlying asset pair or replace official feed-directory verification.
@@ -78,12 +95,7 @@ export async function readBaseChainlinkFeedMetadata(
       feed.description({ blockTag: blockNumber }),
       feed.decimals({ blockTag: blockNumber }),
     ]);
-    const description = String(descriptionValue).trim();
-    const decimals = Number(decimalsValue);
-    if (!description) throw new Error("Chainlink feed description is empty");
-    if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) {
-      throw new Error("Chainlink feed decimals are outside the supported range");
-    }
+    const { description, decimals } = validateChainlinkFeedMetadata(descriptionValue, decimalsValue);
     const confirmedBlock = await provider.getBlock(blockNumber);
     if (confirmedBlock?.hash !== block.hash) throw new Error("Feed metadata block changed during request; discard and retry");
     return { chainId: BASE_CHAIN_ID, feedAddress, description, decimals, blockNumber, blockHash: block.hash };
