@@ -16,7 +16,7 @@ FlashLoan is an Ethereum Mainnet liquidity and arbitrage terminal. WETH is the p
 
 ## Venue expansion
 
-Uniswap V4, Curve and Balancer are represented in the venue workspace but are not yet active direct quote adapters. V4 needs pool-key/hook discovery and Quoter parameter construction. Curve and Balancer need pool-specific route discovery, math and pinned-block quote adapters. Do not label these as quote-enabled until tests pass.
+Uniswap V4 has a direct pinned-block Quoter adapter for the official ETH/USDC VolatilePairHook pool. The route uses native ETH as a 1:1 proxy for borrowed WETH; wrap/unwrap execution and its extra gas are not yet simulated. LINK-specific V4 pools still need discovery. Curve and Balancer need pool-specific route discovery, math and pinned-block quote adapters. Do not label these as quote-enabled until tests pass.
 
 ## Wallet and execution plane
 
