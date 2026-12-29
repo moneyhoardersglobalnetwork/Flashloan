@@ -21,6 +21,7 @@ const checks = [
   [/block\.chainid != FORK_CHAIN_ID/.test(executor), "round-trip executor must hard-revert outside chain 31337"],
   [/block\.chainid != FORK_CHAIN_ID/.test(adapter), "Uniswap adapter must hard-revert outside chain 31337"],
   [/expect\(canExecuteOnChain\(1, ENGINE\)\)\.toBe\(false\)/.test(policyTests), "mainnet transaction block must have a regression test"],
+  [/expect\(canExecuteOnChain\(8453, ENGINE\)\)\.toBe\(false\)/.test(policyTests), "Base transaction block must have a regression test"],
   [/expect\(canExecuteOnChain\(11155111, ENGINE\)\)\.toBe\(false\)/.test(policyTests), "public testnet must remain blocked until its own deployment suite exists"],
   [/MAINNET_EXECUTION_ENABLED\s*=\s*true/.test(app) === false, "mainnet execution must remain disabled"],
   [/new\s+Wallet\s*\(/.test(app) === false, "browser must not construct a wallet from a private key"],
